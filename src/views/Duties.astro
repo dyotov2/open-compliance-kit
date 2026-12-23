@@ -45,6 +45,7 @@ const groups = (['management', 'measures', 'incidents', 'state'] as const).map((
         ))}
       </div>
       {key === 'measures' && <p class="small spaced">{c.item12[lang]}</p>}
+      {key === 'state' && <p class="small spaced">{c.restricted[lang]}</p>}
     </section>
   ))}
   <section class="no-print">

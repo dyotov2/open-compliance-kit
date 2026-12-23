@@ -39,6 +39,11 @@ test('all unknown gives a careful answer with things to look up', async ({ page 
   await expect(heading(page)).toHaveText('The Act may apply to you');
   expect(await page.locator('[data-group=findOut] li:visible').count()).toBeGreaterThan(4);
 });
+test('a small clinic with online requests is not told it is outside the Act', async ({ page }) => {
+  await run(page, '/en/check/', { ...small, activities: 'healthcare', electronicPublicServices: 'yes' });
+  await expect(heading(page)).toHaveText('The Act may apply to you');
+  await expect(page.locator('[data-group=findOut] li:visible')).toHaveText([/E-Government Act/]);
+});
 test('a public body gets its result after one question', async ({ page }) => {
   await run(page, '/en/check/', { kind: 'public-body' });
   await expect(heading(page)).toContainText('we do not describe your case yet');

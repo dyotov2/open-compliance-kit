@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import YAML from 'yaml';
-import { type Answers, assess, possibleSizes } from '../src/lib/assess';
+import { type Answers, activities, assess, possibleSizes } from '../src/lib/assess';
 
 const base: Answers = { kind: 'company', activities: ['food'], staff: 'lt50', turnover: 'le10', assets: 'le10',
   sameSizeLastYear: 'yes', groupLinks: 'no', designated: 'no', electronicPublicServices: 'no',
@@ -29,7 +29,14 @@ test.each([
   ['medium hospital with a parent', { activities: ['healthcare'], staff: '50to249', groupLinks: 'yes' }, 'important', ['maybe-essential']],
   ['unlisted company', { activities: ['none'], staff: 'ge250' }, 'not-covered', []],
   ['unlisted, sole provider', { activities: ['none'], soleProvider: 'yes' }, 'not-covered', []],
-  ['private body with public e-services', { activities: ['none'], electronicPublicServices: 'yes' }, 'outside-kit', []],
+  ['private company with public e-services', { activities: ['none'], electronicPublicServices: 'yes' }, 'possible', []],
+  ['private school with critical research', { activities: ['none'], criticalResearch: 'yes' }, 'outside-kit', []],
+  ['medium restaurant chain', { activities: ['food-retail'], staff: '50to249' }, 'possible', ['scope-unclear']],
+  ['small restaurant', { activities: ['food-retail'] }, 'not-covered', ['authority-can-designate']],
+  ['medium plastics maker', { activities: ['chemical-articles'], staff: '50to249' }, 'possible', ['scope-unclear']],
+  ['medium food producer with shops', { activities: ['food', 'food-retail'], staff: '50to249' }, 'important', []],
+  ['registrar that is a sole cloud provider', { activities: ['domain-registration', 'cloud'], soleProvider: 'yes' }, 'possible', ['domain-duties', 'eu-2024-2690']],
+  ['small registrar with cloud', { activities: ['domain-registration', 'cloud'] }, 'limited', ['authority-can-designate', 'eu-2024-2690']],
   ['letter, category unclear', { designated: 'unclear' }, 'important', ['maybe-essential']],
   ['former operator', { designated: 'former-operator' }, 'essential', []],
   ['large bank', { activities: ['banking'], staff: 'ge250' }, 'essential', ['dora']],
@@ -44,7 +51,7 @@ test.each([
 });
 
 const options: { [K in keyof Answers]?: Answers[K][] } = {
-  activities: [['none'], ['food'], ['healthcare']],
+  activities: activities.map((a) => [a.id]),
   staff: ['lt50', '50to249', 'ge250'],
   turnover: ['le10', 'le50', 'gt50'],
   assets: ['le10', 'le43', 'gt43'],
@@ -83,6 +90,11 @@ test('an unknown answer never hides a covered outcome', () => {
         expect(r.findOut, key).toContain(key);
       }
     }
+});
+
+test('a possible result always says what to find out', () => {
+  for (const change of [{ soleProvider: 'yes' }, { safetyImpact: 'yes' }, { electronicPublicServices: 'yes' }] as Partial<Answers>[])
+    expect(assess({ ...base, ...change }).findOut).toEqual(Object.keys(change));
 });
 
 test('only answers that matter are listed to find out', () => {

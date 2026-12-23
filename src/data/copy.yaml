@@ -58,7 +58,7 @@ check:
   unknown: { bg: "Не знам", en: "I do not know" }
   next: { bg: "Напред", en: "Next" }
   back: { bg: "Назад", en: "Back" }
-  finish: { bg: "Покажи резултата", en: "Show the result" }
+  finish: { bg: "Вижте резултата", en: "Show the result" }
   progress: { bg: "Въпрос {n} от {total}", en: "Question {n} of {total}" }
   error: { bg: "Изберете отговор, за да продължите.", en: "Choose an answer to continue." }
   change: { bg: "Променете отговорите", en: "Change your answers" }
@@ -72,10 +72,10 @@ check:
     en: "This is a guide based on your answers, not an official decision. Your status is decided by the law and the competent authorities."
 results:
   outside-kit:
-    title: { bg: "Законът важи за вас, но още не описваме вашия случай", en: "The Act applies to you, but we do not describe your case yet" }
+    title: { bg: "Законът вероятно важи за вас, но още не описваме вашия случай", en: "The Act likely applies to you, but we do not describe your case yet" }
     text:
-      bg: "Публичните организации, съдебната власт и организациите, които предоставят обществени услуги по електронен път или извършват критични научни изследвания, имат собствени правила. Този сайт е за частни фирми. Обърнете се към юрист или към компетентния орган за вашия сектор."
-      en: "Public bodies, the judiciary, and organisations that provide public services electronically or do critical research have rules of their own. This site is for private companies. Ask a lawyer or the competent authority for your sector."
+      bg: "За публичните организации, съдебната власт и учебните заведения с критични научни изследвания има особености, които още не описваме. Обърнете се към юрист или към компетентния орган за вашия сектор."
+      en: "There are special points for public bodies, the judiciary and educational institutions with critical research, which we do not describe yet. Ask a lawyer or the competent authority for your sector."
   essential:
     title: { bg: "Вероятно сте съществен субект", en: "You are likely an essential entity" }
     text:
@@ -109,8 +109,8 @@ flags:
     bg: "Работите във финансовия сектор. За много финансови фирми важи европейският регламент DORA (Регламент (ЕС) 2022/2554), който има свои правила за сигурност и докладване. Проверете кои от тях заместват този закон за вас. Още не ги описваме."
     en: "You work in the financial sector. The EU regulation DORA (Regulation (EU) 2022/2554) applies to many financial companies and has its own security and reporting rules. Check which of them replace this Act for you. We do not describe them yet."
   other-country:
-    bg: "Може да се прилага законът на друга държава от ЕС вместо българския. Проверете правилата там, където е фирмата ви или основното ѝ място на установяване."
-    en: "The law of another EU country may apply instead of the Bulgarian one. Check the rules where your company or its main establishment is."
+    bg: "Може да се прилага законът на друга държава от ЕС вместо българския. Проверете правилата там, където е фирмата ви или основното ѝ място на установяване. Ако имате и други дейности, за тях българският закон пак може да важи."
+    en: "The law of another EU country may apply instead of the Bulgarian one. Check the rules where your company or its main establishment is. If you also have other activities, the Bulgarian Act may still apply to them."
   eu-2024-2690:
     bg: "За някои цифрови услуги има и подробни технически правила на ЕС (Регламент за изпълнение (ЕС) 2024/2690). Проверете дали вашата е сред тях. Още не ги описваме."
     en: "Some digital services also have detailed EU technical rules (Implementing Regulation (EU) 2024/2690). Check whether yours is one of them. We do not describe them yet."
@@ -120,6 +120,12 @@ flags:
   authority-can-designate:
     bg: "Работите в сектор от закона. Държавата може да определи и по-малка фирма за съществен или важен субект, ако услугата ѝ е особено важна. Ако получите такова писмо, направете проверката отново."
     en: "You work in a sector the Act lists. The state can also name a smaller company as an essential or important entity if its service is especially important. If you receive such a letter, take the check again."
+  scope-unclear:
+    bg: "Текстът на закона може да се разбере по различен начин за вашата дейност. При по-широко тълкуване сте в обхвата, а при по-тясно не сте. Попитайте юрист или компетентния орган."
+    en: "The wording of the Act can be read in different ways for your activity. A broad reading covers you and a narrow one does not. Ask a lawyer or the competent authority."
+  domain-duties:
+    bg: "Регистрирате домейни, затова вероятно във всички случаи трябва да поддържате точни данни за тях и да съобщите за себе си на компетентния орган."
+    en: "You register domain names, so in any case you likely have to keep accurate data about them and report your own details to the competent authority."
 findOut:
   activities: { bg: "Дали дейността ви е сред изброените в приложения I и II на закона", en: "Whether your activity is listed in Annexes I and II of the Act" }
   staff: { bg: "Средния брой на персонала за последната приключена година", en: "Your average number of staff for the last completed year" }
@@ -130,9 +136,9 @@ findOut:
     bg: "Колко хора, какъв оборот и какви активи имат фирмите, с които сте свързани. Част от техните стойности или всички може да се добавят към вашите."
     en: "How many people, what turnover and what assets the companies linked to yours have. Some or all of their figures may be added to yours."
   designated: { bg: "Дали сте получавали писмо за статута си по закона", en: "Whether you have received a letter about your status under the Act" }
-  electronicPublicServices: { bg: "Дали ви е възложено да предоставяте обществени услуги по електронен път", en: "Whether you have been given the task of providing public services electronically" }
+  electronicPublicServices: { bg: "Дали предоставяте обществена услуга с онлайн заявления или документи по смисъла на Закона за електронното управление", en: "Whether you provide a public service with online applications or documents under the E-Government Act" }
   criticalResearch: { bg: "Дали научните ви изследвания са критични за някой от секторите в закона", en: "Whether your research is critical for one of the sectors in the Act" }
-  soleProvider: { bg: "Дали има друг доставчик на същата услуга в страната", en: "Whether anyone else in the country provides the same service" }
+  soleProvider: { bg: "Дали има друг доставчик на същата услуга в страната или в района ви", en: "Whether anyone else in the country or in your area provides the same service" }
   safetyImpact: { bg: "Какво би станало с хората и с други важни услуги, ако спрете работа", en: "What would happen to people and other vital services if you stopped working" }
   jurisdiction: { bg: "В коя държава от ЕС е установена фирмата ви или основното ѝ място на установяване", en: "In which EU country your company or its main establishment is" }
 articles:
@@ -173,6 +179,9 @@ duties:
   item12:
     bg: "В чл. 22, ал. 2 има и точка 12. Тя повтаря за кого важат мерките и не добавя ново действие, затова не е отделно задължение тук."
     en: "Art. 22(2) also has an item 12. It repeats who the measures are for and adds no new action, so it is not a separate duty here."
+  restricted:
+    bg: "По чл. 27 Министерският съвет може да ограничи определени технологии. Ако вече ползвате такава, имате до три години да я спрете, а при висок риск за националната сигурност и по-малко."
+    en: "Under Art. 27 the Council of Ministers can restrict certain technologies. If you already use one, you have up to three years to stop, or less if the risk to national security is high."
   incidents: { bg: "Когато се случи инцидент", en: "When an incident happens" }
   state: { bg: "Данни, които давате на държавата", en: "Details you give the state" }
   timeline:

@@ -23,7 +23,7 @@
   annex: 1
   group: other
   sector: { bg: "Енергетика", en: "Energy" }
-  label: { bg: "Природен газ: доставка, разпределение, пренос, съхранение или преработка", en: "Natural gas supply, distribution, transmission, storage or processing" }
+  label: { bg: "Природен или втечнен газ: доставка, разпределение, пренос, съхранение или преработка", en: "Natural or liquefied gas supply, distribution, transmission, storage or processing" }
 - id: hydrogen
   annex: 1
   group: other
@@ -68,7 +68,7 @@
   annex: 1
   group: other
   sector: { bg: "Здравеопазване", en: "Health" }
-  label: { bg: "Разработване или производство на лекарства", en: "Developing or manufacturing medicines" }
+  label: { bg: "Разработване или производство на лекарства или лекарствени вещества", en: "Developing or manufacturing medicines or medicinal substances" }
 - id: critical-devices
   annex: 1
   group: other
@@ -78,12 +78,12 @@
   annex: 1
   group: other
   sector: { bg: "Питейна вода", en: "Drinking water" }
-  label: { bg: "Доставка или разпределение на питейна вода като основна дейност", en: "Supplying or distributing drinking water as a main activity" }
+  label: { bg: "Доставка или разпределение на питейна вода (освен ако е незначителна част от дейността ви)", en: "Supplying or distributing drinking water (unless it is a minor part of your business)" }
 - id: waste-water
   annex: 1
   group: other
   sector: { bg: "Отпадъчни води", en: "Waste water" }
-  label: { bg: "Събиране или пречистване на отпадъчни води като съществена дейност", en: "Collecting or treating waste water as an essential part of the business" }
+  label: { bg: "Събиране, обезвреждане или пречистване на битови или промишлени отпадъчни води (освен ако е незначителна част от дейността ви)", en: "Collecting, disposing of or treating domestic or industrial waste water (unless it is a minor part of your business)" }
 - id: internet-exchange
   annex: 1
   group: other
@@ -93,7 +93,7 @@
   annex: 1
   group: dns
   sector: { bg: "Цифрова инфраструктура", en: "Digital infrastructure" }
-  label: { bg: "DNS услуги за външни клиенти", en: "DNS services for outside customers" }
+  label: { bg: "DNS услуги за външни клиенти (например поддържате DNS сървъри за домейните на клиентите си)", en: "DNS services for outside customers (for example you run the DNS servers for your customers’ domains)" }
 - id: tld
   annex: 1
   group: tld
@@ -128,7 +128,7 @@
   annex: 1
   group: telecom
   sector: { bg: "Цифрова инфраструктура", en: "Digital infrastructure" }
-  label: { bg: "Обществена електронна съобщителна мрежа", en: "Public electronic communications network" }
+  label: { bg: "Обществена електронна съобщителна мрежа (например кабелна, оптична или мобилна)", en: "Public electronic communications network (for example cable, fibre or mobile)" }
 - id: telecom-services
   annex: 1
   group: telecom
@@ -138,7 +138,7 @@
   annex: 1
   group: digital
   sector: { bg: "Управление на ИКТ услуги за бизнеса", en: "ICT service management for businesses" }
-  label: { bg: "Поддръжка или управление на ИТ системи на други фирми", en: "Managing or supporting the IT systems of other companies" }
+  label: { bg: "Инсталиране, поддръжка или управление на ИТ системи на други фирми", en: "Installing, supporting or managing the IT systems of other companies" }
 - id: managed-security
   annex: 1
   group: digital
@@ -158,22 +158,32 @@
   annex: 2
   group: other
   sector: { bg: "Управление на отпадъците", en: "Waste management" }
-  label: { bg: "Управление на отпадъци", en: "Waste management" }
+  label: { bg: "Управление на отпадъци (събиране, превоз, сортиране, рециклиране, обезвреждане или търговия с отпадъци)", en: "Waste management (collecting, transporting, sorting, recycling, disposing of or trading in waste)" }
 - id: chemicals
   annex: 2
   group: other
   sector: { bg: "Химикали", en: "Chemicals" }
-  label: { bg: "Производство или дистрибуция на химикали", en: "Manufacturing or distributing chemicals" }
+  label: { bg: "Производство или търговия с химикали и смеси (например бои, лепила, препарати, торове)", en: "Manufacturing or trading in chemicals and mixtures (for example paints, glues, cleaning products, fertilisers)" }
+- id: chemical-articles
+  annex: 2
+  group: unclear
+  sector: { bg: "Химикали", en: "Chemicals" }
+  label: { bg: "Производство на изделия от химични вещества или смеси (например от пластмаса или каучук)", en: "Making articles from chemical substances or mixtures (for example plastic or rubber products)" }
 - id: food
   annex: 2
   group: other
   sector: { bg: "Храни", en: "Food" }
-  label: { bg: "Производство, преработка или разпространение на храни", en: "Producing, processing or distributing food" }
+  label: { bg: "Производство, преработка или търговия на едро с храни", en: "Producing, processing or wholesaling food" }
+- id: food-retail
+  annex: 2
+  group: unclear
+  sector: { bg: "Храни", en: "Food" }
+  label: { bg: "Магазин за храни, ресторант или кетъринг", en: "Food shop, restaurant or catering" }
 - id: medical-devices
   annex: 2
   group: other
   sector: { bg: "Производство", en: "Manufacturing" }
-  label: { bg: "Производство на медицински изделия", en: "Manufacturing medical devices" }
+  label: { bg: "Производство на медицински изделия, включително за инвитро диагностика", en: "Manufacturing medical devices, including for in vitro diagnostics" }
 - id: electronics
   annex: 2
   group: other
@@ -183,7 +193,7 @@
   annex: 2
   group: other
   sector: { bg: "Производство", en: "Manufacturing" }
-  label: { bg: "Производство на електрически съоръжения", en: "Manufacturing electrical equipment" }
+  label: { bg: "Производство на електрически съоръжения (например кабели, батерии, осветление, домакински уреди)", en: "Manufacturing electrical equipment (for example cables, batteries, lighting, household appliances)" }
 - id: machinery
   annex: 2
   group: other
@@ -198,12 +208,12 @@
   annex: 2
   group: other
   sector: { bg: "Производство", en: "Manufacturing" }
-  label: { bg: "Производство на друго транспортно оборудване", en: "Manufacturing other transport equipment" }
+  label: { bg: "Производство на друго транспортно оборудване (например велосипеди, мотоциклети, кораби, влакове, въздухоплавателни средства)", en: "Manufacturing other transport equipment (for example bicycles, motorcycles, ships, trains, aircraft)" }
 - id: marketplace
   annex: 2
   group: digital
   sector: { bg: "Доставчици на цифрови услуги", en: "Digital providers" }
-  label: { bg: "Онлайн място за търговия, където продават други търговци", en: "Online marketplace where other traders sell" }
+  label: { bg: "Онлайн място за търговия, където продават други търговци или частни лица", en: "Online marketplace where other traders or private individuals sell" }
 - id: search
   annex: 2
   group: digital
@@ -223,7 +233,7 @@
   annex: null
   group: domain-registration
   sector: { bg: "Други дейности", en: "Other activities" }
-  label: { bg: "Регистрация на домейни за клиенти", en: "Registering domain names for customers" }
+  label: { bg: "Регистрация на домейни за клиенти, включително като препродавач", en: "Registering domain names for customers, including as a reseller" }
 - id: other-financial
   annex: null
   group: financial

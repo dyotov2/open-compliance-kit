@@ -5,7 +5,7 @@ export type Tri = 'yes' | 'no' | 'unknown';
 export type Size = 'below' | 'medium' | 'above';
 export type Group =
   | 'telecom' | 'trust-qualified' | 'trust-other' | 'tld' | 'dns' | 'digital'
-  | 'domain-registration' | 'postal' | 'financial' | 'other';
+  | 'domain-registration' | 'postal' | 'financial' | 'unclear' | 'other';
 export interface Activity { id: string; annex: 1 | 2 | null; group: Group; sector: Text; label: Text }
 export const activities: Activity[] = activityData;
 
@@ -26,7 +26,8 @@ export interface Answers {
 }
 export type Main = 'outside-kit' | 'essential' | 'important' | 'limited' | 'possible' | 'not-covered';
 export type Flag =
-  | 'maybe-essential' | 'dora' | 'other-country' | 'eu-2024-2690' | 'second-ordinance' | 'authority-can-designate';
+  | 'maybe-essential' | 'dora' | 'other-country' | 'eu-2024-2690' | 'second-ordinance' | 'authority-can-designate'
+  | 'scope-unclear' | 'domain-duties';
 export interface Result { main: Main; flags: Flag[]; articles: string[]; findOut: (keyof Answers)[] }
 
 const SIZES: Size[] = ['below', 'medium', 'above'];
@@ -44,7 +45,12 @@ const values = {
 } as const;
 
 type Row = Pick<Activity, 'annex' | 'group'>;
-const UNKNOWN_ACTIVITIES: Row[][] = [[], [{ annex: 1, group: 'other' }], [{ annex: 2, group: 'other' }]];
+/** One case per kind of activity with its own rule, so "I do not know" can never hide one. */
+const UNKNOWN_ACTIVITIES: Row[][] = [
+  [], ...([
+    [1, 'other'], [2, 'other'], [1, 'dns'], [1, 'telecom'], [1, 'trust-other'], [null, 'domain-registration'],
+  ] as [Row['annex'], Group][]).map(([annex, group]) => [{ annex, group }]),
+];
 
 /** SME Act, Art. 3. Staff below the limit AND (turnover OR assets) within it. */
 function knownSize(a: Answers): Size {
@@ -89,11 +95,17 @@ function classify(a: Answers, rows: Row[], size: Size): [Main, string[]] {
   if (has('telecom') && size !== 'below') return ['essential', ['4-3', '4a-1-3']];
   if (a.designated === 'important' || a.designated === 'unclear') return ['important', ['4a-2']];
   if (has('telecom', 'trust-other')) return ['important', ['4-3', '4a-2']];
-  if (listed && size !== 'below') return ['important', ['4-2', '4a-2']];
-  if (has('domain-registration')) return ['limited', ['4-5']];
-  if (a.electronicPublicServices === 'yes') return ['outside-kit', ['4-7', '4-8']];
+  // "unclear" rows are activities where the Act can also be read more narrowly.
+  if (rows.some((r) => r.annex !== null && r.group !== 'unclear') && size !== 'below') return ['important', ['4-2', '4a-2']];
   if (a.criticalResearch === 'yes') return ['outside-kit', ['4-6']];
-  if (listed && (a.soleProvider === 'yes' || a.safetyImpact === 'yes')) return ['possible', ['4-3']];
+  const maybe = [
+    ...(listed && size !== 'below' ? ['4-2'] : []),
+    ...(a.electronicPublicServices === 'yes' ? ['4-7', '4-8'] : []),
+    ...(listed && (a.soleProvider === 'yes' || a.safetyImpact === 'yes') ? ['4-3'] : []),
+  ];
+  const domains = has('domain-registration') ? ['4-5'] : [];
+  if (maybe.length) return ['possible', [...maybe, ...domains]];
+  if (domains.length) return ['limited', domains];
   return ['not-covered', ['4-2']];
 }
 
@@ -130,6 +142,11 @@ export function assess(a: Answers): Result {
   if (sizeOpen && a.groupLinks === 'yes') findOut.push('groupLinks');
   if (sizeOpen && a.sameSizeLastYear === 'no') findOut.push('sameSizeLastYear');
 
+  // A "yes" that only makes the Act possible still needs checking.
+  if (main === 'possible')
+    for (const k of ['electronicPublicServices', 'soleProvider', 'safetyImpact'] as const)
+      if (a[k] === 'yes') findOut.push(k);
+
   const articles = unique(hits.flatMap(([, art]) => art));
   const flags: Flag[] = [];
   if (main !== 'outside-kit' && a.jurisdiction !== 'yes') {
@@ -145,9 +162,11 @@ export function assess(a: Answers): Result {
     flags.push('dora');
     articles.push('6a');
   }
-  if (main === 'not-covered') {
-    if (known.some((r) => r.annex !== null)) flags.push('authority-can-designate');
-  } else {
+  if (main === 'possible' && has('unclear')) flags.push('scope-unclear');
+  if (main === 'possible' && a.jurisdiction === 'yes' && has('domain-registration')) flags.push('domain-duties');
+  if ((main === 'not-covered' || main === 'limited') && known.some((r) => r.annex !== null))
+    flags.push('authority-can-designate');
+  if (main !== 'not-covered') {
     if (has('trust-qualified', 'trust-other', 'tld', 'dns', 'digital')) flags.push('eu-2024-2690');
     if (has('telecom', 'trust-qualified', 'trust-other', 'postal')) flags.push('second-ordinance');
   }

@@ -82,16 +82,16 @@ sameSizeLastYear:
 groupLinks:
   title: { bg: "Свързана ли е фирмата ви с други фирми?", en: "Is your company linked to other companies?" }
   help:
-    bg: "Отговорете с „Да“, ако фирмата притежава 25 % или повече от друга фирма, или друга фирма притежава 25 % или повече от вашата. Отговорете с „Да“ и ако един и същ собственик контролира и други фирми в същия или близък бранш."
-    en: "Answer “Yes” if your company owns 25% or more of another company, or another company owns 25% or more of yours. Also answer “Yes” if the same owner controls other companies in the same or a closely related line of business."
+    bg: "Отговорете с „Да“, ако фирмата притежава 25 % или повече от капитала или гласовете в друга фирма, или друга фирма притежава толкова от вашата. Отговорете с „Да“ и ако едната управлява другата по договор или назначава ръководството ѝ. Същото важи, ако един и същ собственик контролира и други фирми в същия бранш или фирми, които са ваши доставчици или клиенти."
+    en: "Answer “Yes” if your company holds 25% or more of the capital or votes in another company, or another company holds that much of yours. Also answer “Yes” if one controls the other by contract or appoints its management. The same goes if one owner also controls other companies in the same line of business, or companies that are your suppliers or customers."
   options:
     no: { bg: "Не", en: "No" }
     yes: { bg: "Да", en: "Yes" }
 electronicPublicServices:
-  title: { bg: "Възложено ли ви е да предоставяте обществени услуги по електронен път?", en: "Have you been given the task of providing public services electronically?" }
+  title: { bg: "Предоставяте ли обществена услуга, за която клиентите могат да подават заявления или да получават документи онлайн?", en: "Do you provide a public service for which customers can apply or receive documents online?" }
   help:
-    bg: "Например ако частна организация издава документи или приема заявления от граждани онлайн от името на държавата. Обикновен уебсайт или онлайн магазин не се брои."
-    en: "For example, a private organisation that issues documents or takes applications from citizens online on behalf of the state. An ordinary website or online shop does not count."
+    bg: "Обществени услуги са например образование, здравеопазване, вода, ток, газ, парно, телекомуникации, поща, банкови, финансови и застрахователни услуги, също и когато ги предлага частна фирма. Отговорете с „Да“ и ако законът ви е възложил публична функция, например сте нотариус или частен съдебен изпълнител. Обикновен уебсайт или онлайн магазин не се брои. Ако не сте сигурни, изберете „Не знам“."
+    en: "Public services are, for example, education, health, water, electricity, gas, heating, telecoms, post, banking, financial and insurance services, also when a private company offers them. Also answer “Yes” if a law gives you a public function, for example you are a notary or a private bailiff. An ordinary website or online shop does not count. If you are not sure, choose “I do not know”."
   options:
     no: { bg: "Не", en: "No" }
     yes: { bg: "Да", en: "Yes" }
@@ -104,7 +104,7 @@ criticalResearch:
     no: { bg: "Не", en: "No" }
     yes: { bg: "Да", en: "Yes" }
 soleProvider:
-  title: { bg: "Единствени ли сте в страната, които предлагат услуга, без която обществото или икономиката трудно могат?", en: "Are you the only one in the country offering a service that society or the economy can hardly do without?" }
+  title: { bg: "Вие ли сте единственият доставчик в страната или в района си на услуга, без която обществото или икономиката трудно могат?", en: "Are you the only provider in the country or in your area of a service that society or the economy can hardly do without?" }
   help:
     bg: "Помислете дали клиентите ви биха могли да намерят друг доставчик, ако спрете работа."
     en: "Think about whether your customers could find another provider if you stopped working."

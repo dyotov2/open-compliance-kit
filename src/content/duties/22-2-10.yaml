@@ -11,7 +11,7 @@ title:
   en: "Two-step sign-in and secure communication"
 meaning:
   bg: >-
-    Законът включва в мерките многофакторно удостоверяване, тоест вход с парола и още едно потвърждение, например код от телефона. Като друга възможност посочва непрекъснато удостоверяване. Включва и защитени гласови, видео и текстови съобщения, както и защитена връзка при спешни случаи вътре в дружеството. Текстът съдържа уточнението „когато е целесъобразно“.
+    Законът включва в мерките многофакторно удостоверяване, тоест вход с парола и още едно потвърждение, например код от телефона. Като друга възможност посочва непрекъснато удостоверяване. Включва и защитени гласови, видео- и текстови съобщения, както и защитена връзка при спешни случаи вътре във фирмата. Текстът съдържа уточнението „когато е целесъобразно“.
   en: >-
     The law includes among the measures multi-factor authentication, which means signing in with a password and one more confirmation, such as a code from your phone. It names continuous authentication as another option. It also includes secure voice, video and text communication, and a secure way to communicate in emergencies inside the company. The text contains the qualifier "where appropriate".
 lowCost:
@@ -21,7 +21,7 @@ lowCost:
     A good start is to turn on two-step sign-in for email, first for administrators and accounting, then for everyone. Microsoft 365 and Google Workspace offer it at no extra cost. Do the same for remote access and other important software. Choose one work app for calls and messages. Agree on a backup way to reach each other if email stops, and keep a printed phone list. These are suggestions and not requirements of Art. 22.
 evidence:
   bg:
-    - "Снимка на екрана, че двойната проверка е включена"
+    - "Снимка на екрана, която показва, че двойната проверка е включена"
     - "Списък на програмите, при които се използва"
     - "Кратко описание на резервния начин за връзка"
   en:
