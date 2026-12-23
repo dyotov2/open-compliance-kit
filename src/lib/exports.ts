@@ -21,11 +21,14 @@ const labels = {
 const inOrder = (duties: Duty[]) => [...duties].sort((a, b) => a.order - b.order);
 export const appliesTo = (d: Duty, lang: Lang) => d.appliesTo.map((w) => labels[lang].who[w]).join(', ');
 
+/** The name of our framework in Probo. The start page and Claude find it by this name. */
+export const frameworkName = (lang: Lang): string => labels[lang].name;
+
 export function toProbo(duties: Duty[], lang: Lang) {
   const t = labels[lang];
   return {
     id: `BG-ZKS-${lang.toUpperCase()}`,
-    name: t.name,
+    name: frameworkName(lang),
     controls: inOrder(duties).map((d) => ({
       id: d.article[lang],
       name: d.title[lang],
