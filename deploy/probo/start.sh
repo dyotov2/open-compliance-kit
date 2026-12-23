@@ -70,6 +70,18 @@ if [ -z "${PROBOD_OPENAI_API_KEY:-}" ] && [ "${PROBOD_AGENT_DEFAULT_PROVIDER:-op
   export PROBOD_OPENAI_API_KEY=not-set PROBOD_OPENAI_BASE_URL=https://127.0.0.1:9/
 fi
 
+# The accounts to create: the owner, and one colleague at a time.
+check_account() { # check_account VARIABLE_PREFIX
+  local email=$1_EMAIL password=$1_PASSWORD
+  [[ ${!email} =~ ^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[A-Za-z]+$ ]] || stop "$email is not an email address."
+  [[ ${!password:-} =~ ^[A-Za-z0-9._-]{16,}$ ]] || stop "$password must have at least 16 letters and digits."
+}
+[ -n "${OWNER_EMAIL:-}" ] || stop "OWNER_EMAIL is empty. Set it to your own email address. It becomes the first account."
+check_account OWNER
+[ -z "${NEW_USER_EMAIL:-}" ] || check_account NEW_USER
+# Nobody can register from the internet, not even in the first minutes.
+export PROBOD_AUTH_DISABLE_SIGNUP="${PROBOD_AUTH_DISABLE_SIGNUP:-true}"
+
 # --- 5. Signing key, made once and kept on the volume ------------------------
 if [ -z "${PROBOD_OAUTH2_SERVER_SIGNING_KEY:-}" ]; then
   [ -z "${RAILWAY_ENVIRONMENT_ID:-}" ] || [ "${RAILWAY_VOLUME_MOUNT_PATH:-}" = /data ] || stop "No volume is attached at /data, so the signing key would be lost at every update. Attach a volume with the mount path /data."
@@ -113,21 +125,60 @@ sql "DO \$\$ BEGIN IF EXISTS (SELECT FROM pg_roles WHERE rolname = 'anon') THEN
 open=$(sql "SELECT count(*) FROM pg_roles WHERE rolname IN ('anon', 'authenticated') AND has_schema_privilege(oid, 'public', 'USAGE')") || open=unknown
 [ "$open" = 0 ] || stop "Supabase's public data API can still read the database. Turn off Enable Data API in your Supabase project and deploy again."
 
-# --- 7. First sign-in without an email server --------------------------------
-# Probo lets nobody sign in before they click a link sent by email. Without an
-# email server that link never arrives. The addresses in CONFIRMED_EMAILS, which
-# only the owner of this Railway project can set, are confirmed here instead.
-if [ -z "${PROBOD_SMTP_ADDR:-}" ]; then
-  [ -n "${CONFIRMED_EMAILS:-}" ] || stop "CONFIRMED_EMAILS is empty and there is no email server, so nobody could sign in. Set it to your own email address."
-  [[ $CONFIRMED_EMAILS =~ ^[A-Za-z0-9@.,_+\ -]+$ ]] || stop "CONFIRMED_EMAILS must be one or more email addresses with commas between them."
-  confirm="UPDATE identities SET email_address_verified = true, updated_at = now()
-    WHERE NOT email_address_verified AND email_address = ANY (string_to_array(replace('$CONFIRMED_EMAILS', ' ', ''), ',')::citext[])"
-  (while sleep 5; do sql "$confirm" || true; done) &
+# --- 7. Create the accounts and the company ----------------------------------
+# Probo has no command for this, and its open registration would let a stranger take
+# the owner's address first. So Probo first runs where only this container can reach
+# it, what is missing is created there, and then it starts for everyone.
+run_probo() { # as the unprivileged user, and never with the account passwords
+  unset DATABASE_URL OWNER_EMAIL OWNER_PASSWORD NEW_USER_EMAIL NEW_USER_PASSWORD PGSSLROOTCERT
+  [ "$(id -u)" = 0 ] || exec /usr/local/bin/entrypoint.sh "$@"
+  export HOME=/home/probo
+  exec setpriv --reuid=probo --regid=probo --init-groups /usr/local/bin/entrypoint.sh "$@"
+}
+exists() { # exists TABLE CONDITION
+  [ "$(sql "SELECT to_regclass('public.$1') IS NOT NULL")" = t ] && [ "$(sql "SELECT count(*) FROM $1 WHERE $2")" != 0 ]
+}
+json() { local v=${1//\\/\\\\}; v=${v//\"/\\\"}; printf '"%s"' "$(tr -d '\000-\037' <<<"$v")"; }
+missing=()
+for who in OWNER NEW_USER; do
+  email=${who}_EMAIL
+  [ -z "${!email:-}" ] || exists identities "email_address = '${!email}'::citext" || missing+=("$who")
+done
+company=; exists organizations true || company=${COMPANY_NAME:-My company}
+if [ ${#missing[@]} -gt 0 ] || [ -n "$company" ]; then
+  # The real host name, so cookies fit, but the connection stays inside this container.
+  name=${PROBOD_BASE_URL#*://}; name=${name%%:*}
+  ask() { curl -s --resolve "$name:18080:127.0.0.1" -b /tmp/jar -c /tmp/jar -H "Origin: $PROBOD_BASE_URL" \
+    -H 'Content-Type: application/json' -d @- "http://$name:18080/api/connect/v1/graphql"; }
+  done_ok() { [[ $answer == *'"id"'* && $answer != *'"errors"'* ]]; }
+  (export PROBOD_API_ADDR=127.0.0.1:18080 PROBOD_AUTH_DISABLE_SIGNUP=false PROBOD_AUTH_COOKIE_SECURE=false; run_probo) &
+  probo=$!
+  for _ in $(seq 240); do
+    curl -fs -o /dev/null http://127.0.0.1:18080/auth/login && break
+    kill -0 $probo 2>/dev/null || stop "Probo stopped while it was preparing the database. The lines above say why."
+    sleep 1
+  done
+  for who in ${missing[@]+"${missing[@]}"}; do
+    email=${who}_EMAIL password=${who}_PASSWORD
+    answer=$(ask <<<"{\"query\":\"mutation(\$i:SignUpInput!){signUp(input:\$i){identity{id}}}\",\"variables\":{\"i\":{\"email\":$(json "${!email}"),\"password\":$(json "${!password}"),\"fullName\":$(json "${!email%%@*}")}}}") || answer=
+    done_ok || stop "The account in $email could not be created."
+    # The owner of this Railway project typed the address, so no emailed link is needed.
+    sql "UPDATE identities SET email_address_verified = true, updated_at = now() WHERE email_address = '${!email}'::citext" \
+      || stop "The account in $email could not be confirmed. Reason given: $(tail -n1 /tmp/db-error)"
+    echo "Created the account in $email. Its password is in $password."
+  done
+  if [ -n "$company" ]; then # Probo refuses this once registration is closed.
+    rm -f /tmp/jar
+    answer=$(ask <<<"{\"query\":\"mutation(\$i:SignInInput!){signIn(input:\$i){session{id}}}\",\"variables\":{\"i\":{\"email\":$(json "$OWNER_EMAIL"),\"password\":$(json "$OWNER_PASSWORD")}}}") || answer=
+    done_ok || stop "The owner could not sign in to create the company. Check OWNER_PASSWORD."
+    answer=$(ask <<<"{\"query\":\"mutation(\$i:CreateOrganizationInput!){createOrganization(input:\$i){organization{id}}}\",\"variables\":{\"i\":{\"name\":$(json "$company")}}}") || answer=
+    done_ok || stop "The company in COMPANY_NAME could not be created."
+    echo "Created the company."
+  fi
+  rm -f /tmp/jar
+  kill -TERM $probo; wait $probo || true
 fi
 
-# --- 8. Hand over to Probo, not as root --------------------------------------
+# --- 8. Hand over to Probo ---------------------------------------------------
 echo "Settings are complete. Starting Probo at $PROBOD_BASE_URL"
-unset DATABASE_URL
-[ "$(id -u)" = 0 ] || exec /usr/local/bin/entrypoint.sh "$@"
-export HOME=/home/probo
-exec setpriv --reuid=probo --regid=probo --init-groups /usr/local/bin/entrypoint.sh "$@"
+run_probo "$@"

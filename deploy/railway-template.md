@@ -18,7 +18,6 @@ The template uses Railway's Postgres 18 inside the company's own project, so the
 | Bucket | Railway bucket | none | none | none |
 | Chrome | image `chromedp/headless-shell:160.0.8195.45` | none | none | none |
 | Probo | `https://github.com/OWNER/REPO`, Root Directory `deploy/probo` | `/data` | yes, port 8080 | `/.well-known/openid-configuration` |
-| Guide | `https://github.com/OWNER/REPO`, Root Directory empty | none | yes, port 8080 | `/` |
 
 Names matter, because the variables below refer to them. Chrome must never get a public address. Anyone who reaches it can control it.
 
@@ -26,7 +25,9 @@ Names matter, because the variables below refer to them. Chrome must never get a
 
 | Variable | Value | Asked from the company |
 |---|---|---|
-| `CONFIRMED_EMAILS` | leave empty and mark as required | yes |
+| `OWNER_EMAIL` | leave empty and mark as required | yes |
+| `COMPANY_NAME` | leave empty and mark as required | yes |
+| `OWNER_PASSWORD` | `${{secret(24, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")}}` | no |
 | `PORT` | `8080` | no |
 | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` | no |
 | `PROBOD_ENCRYPTION_KEY` | `${{secret(43, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/")}}=` | no |
@@ -38,18 +39,16 @@ Names matter, because the variables below refer to them. Chrome must never get a
 | `PROBOD_AWS_ACCESS_KEY_ID` | `${{Bucket.ACCESS_KEY_ID}}` | no |
 | `PROBOD_AWS_SECRET_ACCESS_KEY` | `${{Bucket.SECRET_ACCESS_KEY}}` | no |
 | `PROBOD_CHROME_DP_ADDR` | `${{Chrome.RAILWAY_PRIVATE_DOMAIN}}:9222` | no |
-| `PROBOD_AUTH_DISABLE_SIGNUP` | `false` | no |
 
-Description for `CONFIRMED_EMAILS`: "Your own email address. The account you create with it can sign in without a confirmation email. Separate several addresses with commas."
+Description for `OWNER_EMAIL`: "Your own work email address. It becomes your sign-in name."
+
+Description for `COMPANY_NAME`: "The name of your company, as it should appear in Probo."
+
+Description for `OWNER_PASSWORD`: "Your sign-in password. It is made for you."
 
 `start.sh` works out the web address, the allowed origin and the database settings. It makes the signing key itself and keeps it on the volume.
 
-## Variables of Guide
-
-| Variable | Value |
-|---|---|
-| `PORT` | `8080` |
-| `RAILWAY_DOCKERFILE_PATH` | `deploy/site/Dockerfile` |
+`start.sh` creates the owner's account and the company before Probo is reachable from the internet, and registration is closed from the first second.
 
 ## Variables of Postgres
 
@@ -75,7 +74,7 @@ Do not add a TCP proxy. The database needs no public address.
 ## Create it in the browser
 
 1. Open https://railway.com/workspace/templates and press **New Template**.
-2. Add the five parts from the table with **Add New**.
+2. Add the four parts from the table with **Add New**.
 3. Fill in the **Variables** and **Settings** tabs. To add a volume, right-click the service and choose **Attach Volume**.
 4. Press **Create Template** and copy its address.
 5. Deploy it into an empty project and follow the [guide](README.md) from start to finish.
@@ -106,3 +105,7 @@ Before you publish, open the draft and check every variable. Each secret must be
 3. Merge to the main branch. Railway tells the companies that deployed the template, and each one decides when to update.
 
 Follow Probo's security notices at https://github.com/getprobo/probo/security/advisories, because the version is fixed here on purpose.
+
+## Hosting the guide website
+
+The guide is not part of the template, because copies in many accounts would grow old. Host it once. `deploy/site/Dockerfile` builds it for Railway with `RAILWAY_DOCKERFILE_PATH` set to `deploy/site/Dockerfile` and `PORT` set to `8080`. Any free static host works too, with the content of `dist/`.

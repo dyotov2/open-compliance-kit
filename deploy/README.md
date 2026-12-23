@@ -27,39 +27,40 @@ If you use more than the included amount, you pay the difference. We expect $5 t
 ## Install it
 
 1. Press **Deploy on Railway** on the guide website and sign in.
-2. In `CONFIRMED_EMAILS` type your own work email address. Leave everything else as it is.
+2. In `OWNER_EMAIL` type your own work email address, and in `COMPANY_NAME` the name of your company. Leave everything else as it is.
 3. Press **Deploy** and wait until every box is green. The first time can take 10 minutes.
 4. Click the box **Probo**, then **Settings**, then **Networking**. Your address is there and ends in `.up.railway.app`.
 
 ## Do this straight away
 
-**Create your account.** Open the address, choose **Create account** and use the same email address. Wait ten seconds, then sign in with your password. Do this as soon as the installation is ready, because until then anyone who finds the address could register with your email. If Probo says the account already exists and you did not create it, delete the Railway project and install again.
+**Sign in.** In Railway open **Probo**, then **Variables**, and copy `OWNER_PASSWORD`. Open your address and sign in with your email and this password. Your account is already there, and nobody else can register.
 
-**Close public registration.** In Railway open **Probo**, then **Variables**. Set `PROBOD_AUTH_DISABLE_SIGNUP` to `true` and deploy the change.
-
-**Save the secrets.** On the same page copy `PROBOD_ENCRYPTION_KEY`, `PROBOD_AUTH_PASSWORD_PEPPER` and `PROBOD_AUTH_COOKIE_SECRET` into your password manager. Without the first one some stored data cannot be read again. Without the second one nobody can sign in with their password.
+**Save the secrets.** On the same page copy `OWNER_PASSWORD`, `PROBOD_ENCRYPTION_KEY`, `PROBOD_AUTH_PASSWORD_PEPPER` and `PROBOD_AUTH_COOKIE_SECRET` into your password manager. Without the encryption key some stored data cannot be read again. Without the pepper nobody can sign in with their password.
 
 **Turn on backups.** In Railway open **Postgres**, then **Backups**, and turn on the daily and weekly schedules. Do the same for **Probo**. On Hobby they are off until you do this.
 
 ## Add the duties from the Act
 
 1. On the guide website download the Probo file, in Bulgarian or in English.
-2. In Probo create your organisation and open **Governance**, then **Frameworks**.
+2. In Probo open your company, then **Governance**, then **Frameworks**.
 3. Press **Import** and choose the file.
 
 You now have a list of duties. Add your evidence to each one.
 
 ## Add a colleague
 
-With no email server, invitations do not arrive by email. This way works without one.
+1. In Railway open **Probo**, then **Variables**. Set `NEW_USER_EMAIL` to the colleague's address and `NEW_USER_PASSWORD` to a new password of at least 16 letters and digits. Your password manager can make one.
+2. Press **Deploy** and wait until the box is green.
+3. In Probo open **Settings**, then **Users**, and add the colleague with the same address. In **More actions** press **Send activation mail**. No email arrives, but the invitation is created.
+4. Give the colleague the password in person or by phone. The colleague signs in and presses **Join**.
 
-1. Add the colleague's address to `CONFIRMED_EMAILS`, with a comma between addresses. Set `PROBOD_AUTH_DISABLE_SIGNUP` to `false` and deploy.
-2. Ask the colleague to create an account at once.
-3. Set `PROBOD_AUTH_DISABLE_SIGNUP` back to `true` and deploy.
-4. In Probo open **Settings**, then **Users**, and add the colleague with the same address. In **More actions** press **Send activation mail**. No email arrives, but the invitation is created.
-5. The colleague signs in and presses **Join**.
+For the next colleague, change both values and deploy again. The earlier accounts stay.
 
-On the Pro plan you can connect an email server instead. Set `PROBOD_SMTP_ADDR`, `PROBOD_SMTP_USER`, `PROBOD_SMTP_PASSWORD`, `PROBOD_SMTP_TLS_REQUIRED` and `PROBOD_MAILER_SENDER_EMAIL`. A forgotten password can only be reset by email.
+## Passwords
+
+Probo has no page for changing a password, and it can send a reset link only with an email server. Until then the passwords stay the ones set in Railway, so keep them in a password manager. Changing the value in Railway later does not change the password of an existing account.
+
+On the Pro plan you can connect an email server. Set `PROBOD_SMTP_ADDR`, `PROBOD_SMTP_USER`, `PROBOD_SMTP_PASSWORD`, `PROBOD_SMTP_TLS_REQUIRED` and `PROBOD_MAILER_SENDER_EMAIL`. We have not tested this part.
 
 ## Backups
 

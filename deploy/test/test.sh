@@ -58,7 +58,9 @@ openssl x509 -req -in "$tmp/server.csr" -CA "$tmp/ca.crt" -CAkey "$tmp/ca.key" -
   echo "PROBOD_AUTH_PASSWORD_PEPPER=$(openssl rand -base64 32)"
   echo "PROBOD_AUTH_COOKIE_SECURE=false"   # only because this test has no https
   echo "PROBOD_BASE_URL=$BASE"
-  echo "CONFIRMED_EMAILS=Test@example.com, second@example.com"
+  echo "OWNER_EMAIL=Test@example.com"
+  echo "OWNER_PASSWORD=$pw"
+  echo 'COMPANY_NAME=Тест "Фирма" ООД'
   echo "PROBOD_AWS_BUCKET=probo"
   echo "PROBOD_AWS_ENDPOINT=http://$S3:9000"
   echo "PROBOD_AWS_ACCESS_KEY_ID=ocktest"
@@ -89,6 +91,8 @@ bad port6543 "port 6543" -e DATABASE_URL="${supa/5432/6543}" &
 bad no-ca    "would not be encrypted" -e DATABASE_URL="${good/@$DB/@db.example.com}" &
 bad template "still contains [YOUR-PASSWORD]" -e DATABASE_URL="postgresql://postgres:[YOUR-PASSWORD]@$SUPAHOST:5432/postgres" &
 bad bad-ca   "not a valid PEM" -e DATABASE_URL="$good" -e PROBOD_PG_CA_BUNDLE=nonsense &
+bad no-owner "OWNER_EMAIL is empty" -e DATABASE_URL="$good" -e OWNER_EMAIL= &
+bad bad-owner "OWNER_EMAIL is not" -e DATABASE_URL="$good" -e OWNER_EMAIL="x';drop@example.com" &
 bad no-data  "/data is missing" -e DATABASE_URL="$good" &
 wait
 ready() { for i in $(seq 90); do docker logs "$1" 2>&1 | grep -q "init process complete" && docker exec "$1" pg_isready -q -h 127.0.0.1 && return; sleep 1; done; echo "$1 did not start"; exit 1; }
@@ -151,13 +155,16 @@ gql() { curl -s -b "$tmp/jar" -c "$tmp/jar" -H "Origin: $BASE" "$BASE/api/$1/v1/
 pick() { python3 -c 'import json,sys; d=json.load(sys.stdin)["data"]
 for k in sys.argv[1].split("."): d=d[k]
 print(d)' "$1"; }
-signup="{\"query\":\"mutation{signUp(input:{email:\\\"test@example.com\\\",password:\\\"$pw\\\",fullName:\\\"Test Person\\\"}){identity{id}}}\"}"
-gql connect -H 'Content-Type: application/json' -d "$signup" > "$tmp/signup"
+signup() { # a stranger tries to register from the internet
+  echo "{\"query\":\"mutation{signUp(input:{email:\\\"$1\\\",password:\\\"stranger-$pw\\\",fullName:\\\"Stranger\\\"}){identity{id}}}\"}" | gql connect -H 'Content-Type: application/json' -d @-
+}
+signup second@example.com > "$tmp/closed"
+check "a stranger cannot register, not even right after the installation" grep -q '"errors"' "$tmp/closed"
 signin="{\"query\":\"mutation{signIn(input:{email:\\\"test@example.com\\\",password:\\\"$pw\\\"}){session{id}}}\"}"
-for i in $(seq 10); do gql connect -H 'Content-Type: application/json' -d "$signin" > "$tmp/signin"; grep -q '"errors"' "$tmp/signin" || break; sleep 1; done
-check "the owner can sign in without an email server" bash -c '! grep "errors" "$1"' _ "$tmp/signin"
-gql connect -H 'Content-Type: application/json' -d '{"query":"mutation{createOrganization(input:{name:\"Test Company\"}){organization{id}}}"}' > "$tmp/org"
-org=$(pick createOrganization.organization.id < "$tmp/org") || { cat "$tmp/signup" "$tmp/signin" "$tmp/org"; exit 1; }
+gql connect -H 'Content-Type: application/json' -d "$signin" > "$tmp/signin"
+check "the owner can sign in with the password from Railway" bash -c '! grep "errors" "$1"' _ "$tmp/signin"
+check "the company exists with its exact name" is "$(q 'SELECT name FROM public.organizations')" 'Тест "Фирма" ООД'
+org=$(docker exec $DB psql -U postgres -d railway -XqAtc 'SELECT id FROM public.organizations')
 gql connect -H 'Content-Type: application/json' -d "{\"query\":\"mutation{assumeOrganizationSession(input:{organizationId:\\\"$org\\\",continue:\\\"$BASE\\\"}){result{__typename}}}\"}" > "$tmp/assume"
 gql console -F operations="{\"query\":\"mutation(\$input: ImportFrameworkInput!){importFramework(input:\$input){frameworkEdge{node{id name}}}}\",\"variables\":{\"input\":{\"organizationId\":\"$org\",\"file\":null}}}" \
   -F map='{"0":["variables.input.file"]}' -F "0=@$framework;type=application/json" > "$tmp/import"
@@ -173,17 +180,54 @@ PY
 [ $failed = 0 ] || head -c 600 "$tmp/read"
 
 # --- Redeploy ----------------------------------------------------------------
-echo PROBOD_AUTH_DISABLE_SIGNUP=true >> "$tmp/env"
+printf 'NEW_USER_EMAIL=second@example.com\nNEW_USER_PASSWORD=second-%s\n' "$pw" >> "$tmp/env"
 start
 check "signing key survives a redeploy" is "$k1$j1" "$(keyfile)$(jwks)"
 check "data survives a redeploy" is "$(q "SELECT count(*) FROM public.frameworks")" 1
-sed 's/test@example/second@example/' <<<"$signup" | gql connect -H 'Content-Type: application/json' -d @- > "$tmp/closed"
-check "public sign-up can be closed" grep -q '"errors"' "$tmp/closed"
+sed "s/test@example/second@example/; s/$pw/second-$pw/" <<<"$signin" | curl -s -H "Origin: $BASE" -H 'Content-Type: application/json' -d @- "$BASE/api/connect/v1/graphql" > "$tmp/second"
+check "a colleague added in Railway can sign in" bash -c '! grep "errors" "$1" && grep -q session "$1"' _ "$tmp/second"
+# The rest of "Add a colleague" in the guide: the owner adds and invites, the colleague joins
+ask() { # ask COOKIE_JAR QUERY VARIABLES
+  python3 -c 'import json,sys; print(json.dumps({"query":sys.argv[1],"variables":json.loads(sys.argv[2])}))' "$2" "$3" \
+    | curl -s -b "$tmp/$1" -c "$tmp/$1" -H "Origin: $BASE" -H 'Content-Type: application/json' -d @- "$BASE/api/connect/v1/graphql"
+}
+for who in owner colleague; do
+  if [ $who = owner ]; then login=$signin; else login=$(sed "s/test@example/second@example/; s/$pw/second-$pw/" <<<"$signin"); fi
+  curl -s -c "$tmp/jar-$who" -H "Origin: $BASE" -H 'Content-Type: application/json' -d @- "$BASE/api/connect/v1/graphql" <<<"$login" >/dev/null
+done
+assume='mutation($i:AssumeOrganizationSessionInput!){assumeOrganizationSession(input:$i){result{__typename}}}'
+ask jar-owner "$assume" "{\"i\":{\"organizationId\":\"$org\",\"continue\":\"$BASE\"}}" >/dev/null
+ask jar-owner 'mutation($i:CreateUserInput!){createUser(input:$i){profileEdge{node{id}}}}' \
+  "{\"i\":{\"organizationId\":\"$org\",\"fullName\":\"Second\",\"emailAddress\":\"second@example.com\",\"role\":\"EMPLOYEE\"}}" > "$tmp/added"
+profile=$(pick createUser.profileEdge.node.id < "$tmp/added") || cat "$tmp/added"
+ask jar-owner 'mutation($i:InviteUserInput!){inviteUser(input:$i){invitationEdge{node{id}}}}' \
+  "{\"i\":{\"organizationId\":\"$org\",\"profileId\":\"$profile\"}}" > "$tmp/invited"
+states() { q "SELECT string_agg(state::text, ',' ORDER BY state::text) FROM public.iam_membership_profiles"; }
+before=$(states)
+ask jar-colleague 'mutation($i:AcceptInvitationInput!){acceptInvitation(input:$i){__typename}}' "{\"i\":{\"organizationId\":\"$org\"}}" > "$tmp/joined"
+ask jar-colleague "$assume" "{\"i\":{\"organizationId\":\"$org\",\"continue\":\"$BASE\"}}" > "$tmp/opened"
+check "the colleague is active only after joining" is "$before then $(states)" "ACTIVE,PENDING then ACTIVE,ACTIVE"
+check "the colleague joins without an email and can open the company" grep -q OrganizationSessionCreated "$tmp/opened"
+grep -q OrganizationSessionCreated "$tmp/opened" || cat "$tmp/added" "$tmp/invited" "$tmp/joined" "$tmp/opened"
+check "the owner's password still works after that" bash -c '! grep "errors" <<<"$1"' _ "$(gql connect -H 'Content-Type: application/json' -d "$signin")"
+signup third@example.com > "$tmp/closed"
+check "registration stays closed after adding a colleague" grep -q '"errors"' "$tmp/closed"
+check "only the two accounts exist" is "$(q "SELECT count(*) FROM public.identities")" 2
+docker exec -u 0 --privileged $APP cat /proc/1/environ | tr '\0' '\n' > "$tmp/environ"
+check "Probo itself does not hold the account passwords" bash -c 'grep -q ^PROBOD_BASE_URL= "$1" && ! grep -qE "^(OWNER|NEW_USER)_|^DATABASE_URL=" "$1"' _ "$tmp/environ"
 logs=$(docker logs $APP 2>&1)
 start -e PROBOD_OAUTH2_SERVER_SIGNING_KEY="$key"
 check "a signing key given as a variable wins" test "$(jwks)" != "$j1"
 logs+=$(docker logs $APP 2>&1)
 check "no password or key in the logs" bash -c '! grep -qF -e "$1" -e "PRIVATE KEY" -e "$(sed -n "s/PROBOD_ENCRYPTION_KEY=//p" "$2")" <<<"$3"' _ "$pw" "$tmp/env" "$logs"
+
+# With the kind of address Railway gives, so with secure cookies, on an empty database
+docker exec $DB psql -U postgres -XqAt -c "CREATE DATABASE fresh" >/dev/null
+grep -v -e COOKIE_SECURE -e PROBOD_BASE_URL "$tmp/env" > "$tmp/env-railway"
+docker run -d --name ock-test-bad-railway --network $NET --memory 600m --env-file "$tmp/env-railway" -e RAILWAY_PUBLIC_DOMAIN=ock-test.up.railway.app \
+  -e PROBOD_OAUTH2_SERVER_SIGNING_KEY="$key" -e DATABASE_URL="${good%railway}fresh" $IMG >/dev/null
+for i in $(seq 60); do docker logs ock-test-bad-railway 2>&1 | grep -q -e "Settings are complete" -e "SETUP PROBLEM" && break; sleep 1; done
+check "accounts and company are created behind a Railway address" bash -c 'grep -q "Created the company" <<<"$1" && grep -q "Settings are complete" <<<"$1"' _ "$(docker logs ock-test-bad-railway 2>&1)"
 
 check "Probo does not contact Let's Encrypt" bash -c '! grep -q letsencrypt.org/ <<<"$1"' _ "$logs"
 

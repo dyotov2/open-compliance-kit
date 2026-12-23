@@ -8,8 +8,9 @@ FROM artifact.probo.inc/probo/probo:v0.380.0@sha256:c26b019dbea408ec42a555ddfb66
 USER root
 
 # psql checks the database and closes Supabase's public data API before Probo starts.
+# curl creates the first account.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends postgresql-client \
+ && apt-get install -y --no-install-recommends curl postgresql-client \
  && rm -rf /var/lib/apt/lists/*
 
 # Official public root certificate, linked from the Supabase documentation:
