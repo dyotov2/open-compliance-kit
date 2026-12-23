@@ -33,26 +33,41 @@ If you use more than the included amount, you pay the difference. We expect $5 t
 
 ## Do this straight away
 
-**Sign in.** In Railway open **Probo**, then **Variables**, and copy `OWNER_PASSWORD`. Open your address and sign in with your email and this password. Your account is already there, and nobody else can register.
+**Sign in.** In Railway open **Probo**, then **Variables**, and copy `OWNER_PASSWORD`. Open your address and sign in with your email and this password. Your account is already there, and nobody else can register. Your address always opens the start page. It shows what is done and the one thing to do next.
 
 **Save the secrets.** On the same page copy `OWNER_PASSWORD`, `PROBOD_ENCRYPTION_KEY`, `PROBOD_AUTH_PASSWORD_PEPPER` and `PROBOD_AUTH_COOKIE_SECRET` into your password manager. Without the encryption key some stored data cannot be read again. Without the pepper nobody can sign in with their password.
 
-**Turn on backups.** In Railway open **Postgres**, then **Backups**, and turn on the daily and weekly schedules. Do the same for **Probo**. On Hobby they are off until you do this.
+**Turn on backups.** In Railway open **Postgres**, then **Backups**, and turn on the daily and weekly schedules. Do the same for **Probo**. On Hobby they are off until you do this. Do it before you connect Claude, so that you can go back if something goes wrong.
 
 ## Add the duties from the Act
 
-1. On the guide website download the Probo file, in Bulgarian or in English.
-2. In Probo open your company, then **Governance**, then **Frameworks**.
-3. Press **Import** and choose the file.
+On the start page choose the result you got from the check, then press **Add the duties**. The page adds them in the language you are reading it in.
 
-You now have a list of duties. Add your evidence to each one.
+If the button does not work, add them by hand. Download the Probo file from the guide website. In Probo open your company, then **Governance**, then **Frameworks**, press **Import** and choose the file.
+
+## Work with Claude
+
+Claude can ask you about your company and then write the risks, controls, tasks and draft policies into Probo. You need a Claude account. The setup is long, so the free plan may run out before the end. If it does, carry on later in the same conversation.
+
+1. The start page shows the address to connect and the steps in Claude. Sign in to Probo when Claude asks, and allow the access.
+2. Copy the first message from the start page and paste it into a new conversation.
+3. Answer the questions. Claude shows you a plan and waits for your yes.
+4. Come back to the start page to see what is done and what comes next.
+
+**What Claude can do.** It sees and changes everything your own account can see and change in Probo. Our message tells it not to publish or delete anything, but that is an instruction and not a lock. When Claude asks for permission to use a tool that deletes or publishes, do not choose to always allow it.
+
+**What leaves Probo.** Your answers and the records Claude reads are sent to Anthropic, the company behind Claude. Do not give it passwords.
+
+**To disconnect,** remove the connector in Claude.
+
+**To refuse every AI tool** for the whole company, open **Probo** in Railway, then **Variables**, add `PROBOD_OAUTH2_SERVER_CIMD_ALLOWED_CLIENT_IDS` with the value `none` and press **Deploy**. A connection made earlier stops within an hour. Without this setting only Claude can connect.
 
 ## Add a colleague
 
 1. In Railway open **Probo**, then **Variables**. Set `NEW_USER_EMAIL` to the colleague's address and `NEW_USER_PASSWORD` to a new password of at least 16 letters and digits. Your password manager can make one.
 2. Press **Deploy** and wait until the box is green.
 3. In Probo open **Settings**, then **Users**, and add the colleague with the same address. In **More actions** press **Send activation mail**. No email arrives, but the invitation is created.
-4. Give the colleague the password in person or by phone. The colleague signs in and presses **Join**.
+4. Give the colleague the password in person or by phone. The colleague opens your address, signs in, follows **Open Probo** and presses **Join**.
 
 For the next colleague, change both values and deploy again. The earlier accounts stay.
 
@@ -76,7 +91,7 @@ Click **Probo**, then **Deployments**, then the logs. Look for a line that start
 
 ## What this does not cover
 
-- Probo's AI features. They are off, and nothing is sent to an AI provider
+- Probo's own AI features. They are off. Data goes to an AI provider only if you connect Claude yourself
 - Company sign-in through Google, Microsoft or SAML
 - Your own web address for Probo's public compliance page
 - Support. This is a community project, and you run your own copy

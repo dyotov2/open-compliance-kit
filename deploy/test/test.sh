@@ -248,7 +248,8 @@ check "Probo records the visitor's address, not its own" is "$(q "SELECT count(*
 gql console -H 'Content-Type: application/json' -d "{\"query\":\"mutation{deleteInternalControl(input:{internalControlId:\\\"$control\\\"}){__typename} deleteDocument(input:{documentId:\\\"$document\\\"}){__typename}}\"}" > "$tmp/deleted"
 grep -q errors "$tmp/deleted" && cat "$tmp/deleted"
 logs=$(docker logs $APP 2>&1)
-start -e PROBOD_OAUTH2_SERVER_SIGNING_KEY="$key"
+start -e PROBOD_OAUTH2_SERVER_SIGNING_KEY="$key" -e PROBOD_OAUTH2_SERVER_CIMD_ALLOWED_CLIENT_IDS=none
+check "with the value none Claude is refused too" has "$(PROBO_PASSWORD=$pw python3 mcp.py "$BASE" test@example.com --token "$tmp/token" 2>&1)" "invalid_client"
 check "a signing key given as a variable wins" test "$(jwks)" != "$j1"
 logs+=$(docker logs $APP 2>&1)
 check "no password or key in the logs" bash -c '! grep -qF -e "$1" -e "PRIVATE KEY" -e "$(sed -n "s/PROBOD_ENCRYPTION_KEY=//p" "$2")" <<<"$3"' _ "$pw" "$tmp/env" "$logs"
