@@ -11,6 +11,6 @@
 - [ ] Dimitar has approved the About page text.
 - [ ] Three people from small companies have used the check without help.
 - [ ] Both framework files import into the current Probo version.
-- [ ] The Railway template works from start to finish with a new Railway and Supabase account.
+- [ ] The Railway template works from start to finish with a new Railway account.
 - [ ] Hosting is chosen, and its access logs are covered by the privacy text on the About page.
 - [ ] Dimitar has said to go ahead. Then set `status: 'public'`.

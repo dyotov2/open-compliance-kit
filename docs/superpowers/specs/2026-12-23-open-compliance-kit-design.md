@@ -211,10 +211,12 @@ Website framework, file layout, page design details, test tools and free hosting
 
 ## Addition: one-click deployment
 
-Dimitar asked for this on 23 December 2026, while release 1 was being built. It brings forward the Probo installer planned for release 3, for Railway and Supabase only.
+Dimitar asked for this on 23 December 2026, while release 1 was being built. He asked for the customer's own Railway and Supabase accounts. It brings forward the Probo installer planned for release 3.
 
-- A company presses one button and gets Probo in its own Railway account, with its data in its own Supabase project. Nobody else hosts or sees the data.
-- Railway cannot create the Supabase project. The company creates it and pastes one connection string.
-- Probo is not forked. A small wrapper around its published image fixes what stops new installs today, which is the missing signing key and the wrong sign-in address, and refuses an unencrypted database connection.
+**Supabase does not work today.** Probo v0.380.0 needs Postgres 18 and Supabase offers 15 and 17. On Supabase's Postgres 17 image Probo stops after 629 of its 756 migrations. So the database runs in the company's own Railway project. Dimitar has not confirmed this change yet.
+
+- A company presses one button, types its email address and gets Probo in its own Railway account. Nobody else hosts or sees the data.
+- Probo is not forked. A small wrapper around its published image fixes what stops new installs, which is the missing signing key, the wrong sign-in address and the confirmation email that never arrives. It also refuses an unencrypted connection to a public database.
+- When Supabase offers Postgres 18, only `DATABASE_URL` should have to change.
 - The website needs no database. It can be hosted on Railway too, or on any free static host.
-- The button stays hidden on the website until `deployUrl` is set, after the template has been published and tested with real accounts.
+- The button stays hidden on the website until `deployUrl` is set, after the template has been published and tested with a real account.

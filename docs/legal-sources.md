@@ -14,4 +14,4 @@ The ISO 27001 numbers are our own mapping. Nobody has checked them against the s
 
 ## Probo import
 
-See `deploy/test/` for the import test and the Probo version it was run with.
+On 23 December 2026 both files (26 duties each) were imported into Probo v0.380.0 with `deploy/test/test.sh` and read back unchanged.

@@ -207,8 +207,8 @@ tools:
     en: "Probo is a free, open source platform for managing compliance. Download the file, open Frameworks in Probo and import it."
   proboLink: { bg: "Изтеглете файла за Probo (JSON)", en: "Download the file for Probo (JSON)" }
   deploy:
-    bg: "Нямате Probo? Инсталирайте го в собствените си профили в Railway и Supabase. Данните остават при вас. Двете услуги може да ви таксуват."
-    en: "No Probo yet? Install it in your own Railway and Supabase accounts. The data stays with you. Both services may charge you."
+    bg: "Нямате Probo? Инсталирайте го в собствения си профил в Railway. Данните остават в него. Плащате направо на Railway, а ние не вземаме нищо."
+    en: "No Probo yet? Install it in your own Railway account. The data stays there. You pay Railway directly and this project takes nothing."
   deployLink: { bg: "Инсталирайте Probo в Railway", en: "Install Probo on Railway" }
 basics:
   title: { bg: "Десет мерки, за които клиентите питат", en: "Ten measures customers ask about" }

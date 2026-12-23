@@ -1,0 +1,191 @@
+#!/bin/bash
+# Proves the Probo wrapper on this computer. Needs Docker, curl, openssl and python3.
+#   ./test.sh                      run every check with the two-control sample
+#   ./test.sh my-framework.json    use your own framework file for the import check
+#   KEEP=1 ./test.sh               leave Probo running afterwards, to look at it in a browser
+# Everything it creates is named ock-test-... and is removed at the end.
+set -euo pipefail
+cd "$(dirname "$0")"
+framework=${1:-sample-framework.json}
+[ -f "$framework" ] || { echo "No such file: $framework"; exit 1; }
+
+NET=ock-test-net VOL=ock-test-data DB=ock-test-db S3=ock-test-s3 APP=ock-test-app IMG=ock-test-probo
+SUPA=ock-test-supabase SUPAHOST=db.ock-test.supabase.co   # ends like a real Supabase host, so the same rules apply
+DB_IMAGE=ghcr.io/railwayapp-templates/postgres-ssl:18     # what Railway's own Postgres template runs
+SUPA_IMAGE=${SUPA_IMAGE:-public.ecr.aws/supabase/postgres:17.6.1.158}
+tmp=$(mktemp -d); passed=0; failed=0
+
+remove() {
+  docker ps -aq --filter name='^ock-test-(db|supabase|s3|app|bad)' | xargs docker rm -fv >/dev/null 2>&1 || true
+  docker volume rm $VOL >/dev/null 2>&1 || true
+  docker network rm $NET >/dev/null 2>&1 || true
+}
+finish() {
+  code=$?; rm -rf "$tmp"
+  if [ "${KEEP:-}" = 1 ] && [ $code = 0 ]; then
+    echo "Left running at $BASE  Sign in as test@example.com with password $pw"
+    echo "Clean up with: docker rm -fv $DB $S3 $APP; docker volume rm $VOL; docker network rm $NET"
+  else remove; fi
+}
+trap finish EXIT
+check() { # check "what is proven" command...
+  local what=$1; shift
+  if "$@" >/dev/null 2>&1; then passed=$((passed+1)); echo "ok    $what"
+  else failed=$((failed+1)); echo "FAIL  $what"; fi
+}
+has() { [[ $1 == *"$2"* ]]; }
+is() { [ "$1" = "$2" ]; }
+q() { docker exec $DB psql -U postgres -d railway -XqAtc "$1" 2>&1; }
+sq() { docker exec $SUPA psql -h 127.0.0.1 -U supabase_admin -d "${2:-postgres}" -XqAtc "$1" 2>&1; }
+
+remove
+docker build -q -t $IMG ../probo >/dev/null
+
+# --- Throwaway credentials, new on every run ---------------------------------
+pw=$(openssl rand -hex 12)
+dbpw_encoded="p%40${pw}%2F%25%23"; dbpw="p@${pw}/%#"
+port=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')
+BASE=http://localhost:$port
+good="postgresql://postgres:$dbpw_encoded@$DB:5432/railway"
+supa="postgresql://postgres:$dbpw_encoded@$SUPAHOST:5432/postgres"
+openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=ock-test-ca -keyout "$tmp/ca.key" -out "$tmp/ca.crt" 2>/dev/null
+openssl req -newkey rsa:2048 -nodes -subj /CN=$SUPAHOST -keyout "$tmp/server.key" -out "$tmp/server.csr" 2>/dev/null
+openssl x509 -req -in "$tmp/server.csr" -CA "$tmp/ca.crt" -CAkey "$tmp/ca.key" -CAcreateserial -days 2 \
+  -extfile <(echo "subjectAltName=DNS:$SUPAHOST") -out "$tmp/server.crt" 2>/dev/null
+{
+  echo "PROBOD_ENCRYPTION_KEY=$(openssl rand -base64 32)"
+  echo "PROBOD_AUTH_COOKIE_SECRET=$(openssl rand -base64 32)"
+  echo "PROBOD_AUTH_PASSWORD_PEPPER=$(openssl rand -base64 32)"
+  echo "PROBOD_AUTH_COOKIE_SECURE=false"   # only because this test has no https
+  echo "PROBOD_BASE_URL=$BASE"
+  echo "CONFIRMED_EMAILS=Test@example.com, second@example.com"
+  echo "PROBOD_AWS_BUCKET=probo"
+  echo "PROBOD_AWS_ENDPOINT=http://$S3:9000"
+  echo "PROBOD_AWS_ACCESS_KEY_ID=ocktest"
+  echo "PROBOD_AWS_SECRET_ACCESS_KEY=$pw"
+  echo "PROBOD_AWS_USE_PATH_STYLE=true"
+} > "$tmp/env"
+
+# --- Two databases (the template's, and one like Supabase's) and a file store --
+docker network create $NET >/dev/null
+docker volume create $VOL >/dev/null
+docker run -d --name $DB --network $NET --memory 500m -e POSTGRES_USER=postgres -e POSTGRES_DB=railway \
+  -e POSTGRES_PASSWORD="$dbpw" -e PGDATA=/var/lib/postgresql/data/pgdata -e SSL_CERT_DAYS=820 $DB_IMAGE >/dev/null
+docker run -d --name $SUPA --network $NET --network-alias $SUPAHOST --memory 500m \
+  -e POSTGRES_PASSWORD="$pw" -v "$tmp:/tls:ro" --entrypoint sh $SUPA_IMAGE -c '
+  cp /tls/server.* /tmp/ && chown postgres /tmp/server.* && chmod 600 /tmp/server.key
+  exec docker-entrypoint.sh postgres -D /etc/postgresql -c ssl=on -c ssl_cert_file=/tmp/server.crt -c ssl_key_file=/tmp/server.key' >/dev/null
+docker run -d --name $S3 --network $NET --memory 300m -e MINIO_ROOT_USER=ocktest -e MINIO_ROOT_PASSWORD="$pw" \
+  --entrypoint sh minio/minio -c 'mkdir -p /data/probo && exec minio server /data' >/dev/null
+
+# --- Bad settings must stop with a clear message -----------------------------
+bad() { # bad name "expected words" docker options...
+  local name=$1 want=$2 out; shift 2
+  out=$(docker run --rm --name "ock-test-bad-$name" --network $NET --memory 100m --env-file "$tmp/env" "$@" $IMG 2>&1) && out="started: $out"
+  if has "$out" "SETUP PROBLEM: " && has "$out" "$want" && ! has "$out" "$pw"; then echo ok; else echo "$out" | tail -n 3; fi > "$tmp/bad-$name"
+}
+bad no-url   "DATABASE_URL is empty" &
+bad port6543 "port 6543" -e DATABASE_URL="${supa/5432/6543}" &
+bad no-ca    "would not be encrypted" -e DATABASE_URL="${good/@$DB/@db.example.com}" &
+bad template "still contains [YOUR-PASSWORD]" -e DATABASE_URL="postgresql://postgres:[YOUR-PASSWORD]@$SUPAHOST:5432/postgres" &
+bad bad-ca   "not a valid PEM" -e DATABASE_URL="$good" -e PROBOD_PG_CA_BUNDLE=nonsense &
+bad no-data  "/data is missing" -e DATABASE_URL="$good" &
+wait
+ready() { for i in $(seq 90); do docker logs "$1" 2>&1 | grep -q "init process complete" && docker exec "$1" pg_isready -q -h 127.0.0.1 && return; sleep 1; done; echo "$1 did not start"; exit 1; }
+ready $SUPA; ready $DB
+sq "ALTER ROLE postgres PASSWORD '$dbpw'"
+key=$(openssl genpkey -quiet -algorithm RSA -pkeyopt rsa_keygen_bits:2048)
+ca=$(cat "$tmp/ca.crt")
+docker exec $DB psql -U postgres -XqAt -c "CREATE DATABASE used" -c "\\c used" -c "CREATE TABLE someone_elses (id int)" >/dev/null
+with_key=(-e PROBOD_OAUTH2_SERVER_SIGNING_KEY="$key")
+bad wrong-pass  "password authentication failed" -e DATABASE_URL="${good/p%40/x}" "${with_key[@]}" &
+bad used-db     "another application" -e DATABASE_URL="${good%railway}used" "${with_key[@]}" &
+bad wrong-ca    "certificate verify failed" -e DATABASE_URL="$supa" "${with_key[@]}" &
+bad supabase-17 "runs Postgres 17 and this Probo release needs Postgres 18" -e DATABASE_URL="$supa" -e PROBOD_PG_CA_BUNDLE="$ca" "${with_key[@]}" &
+wait
+for f in "$tmp"/bad-*; do n=${f##*/bad-}; check "refuses to start: $n $([ "$(cat "$f")" = ok ] || cat "$f")" grep -qx ok "$f"; done
+
+# --- The Supabase rules, ready for the day Supabase offers Postgres 18 ---------
+# The version check is lowered here on purpose. Probo then stops at the first
+# migration that needs Postgres 18, but the rules before it have already run.
+docker run --name ock-test-bad-supabase --network $NET --memory 500m --env-file "$tmp/env" "${with_key[@]}" -e MIN_POSTGRES=17 \
+  -e DATABASE_URL="$supa" -e PROBOD_PG_CA_BUNDLE="$ca" -e PROBOD_PG_DEBUG=false $IMG > "$tmp/supabase.log" 2>&1 &
+seen=; for i in $(seq 60); do
+  s=$(sq "SELECT bool_and(ssl) FROM pg_stat_ssl JOIN pg_stat_activity USING (pid) WHERE usename='postgres' AND client_addr IS NOT NULL AND client_addr <> '127.0.0.1'")
+  [ -z "$s" ] || seen=$s; jobs %% 2>/dev/null | grep -q Running || break; sleep 0.3
+done; wait
+check "Supabase: the postgres role is not a superuser" is "$(sq "SELECT rolsuper FROM pg_roles WHERE rolname='postgres'")" f
+check "Supabase: connections are encrypted" is "$seen" t
+check "Supabase: the public data API cannot read Probo's tables" has "$(sq 'SET ROLE anon; SELECT count(*) FROM public.schema_versions')" "permission denied"
+echo "      Supabase migrations: $(sq 'SELECT count(*) FROM public.schema_versions') done, then $(grep -oE 'ERROR: constraint.{0,90}|unknown LLM.{0,40}' "$tmp/supabase.log" | head -n1)"
+docker rm -fv $SUPA ock-test-bad-supabase >/dev/null
+
+# --- A good start ------------------------------------------------------------
+start() { # a new container each time, as in a Railway redeploy. The volume stays.
+  docker rm -f $APP >/dev/null 2>&1 || true
+  docker run -d --name $APP --network $NET --memory 600m -p 127.0.0.1:$port:8080 --env-file "$tmp/env" \
+    -e DATABASE_URL="$good" -v $VOL:/data "$@" $IMG >/dev/null
+  for i in $(seq 120); do
+    curl -fs -o /dev/null "$BASE/auth/login" && return
+    [ "$(docker inspect -f '{{.State.Running}}' $APP)" = true ] || break
+    sleep 1
+  done
+  docker logs $APP 2>&1 | tail -n 15; echo "Probo did not start"; exit 1
+}
+jwks() { curl -fs "$BASE/api/connect/v1/oauth2/jwks"; }
+keyfile() { docker exec $APP stat -c '%a' /data/oauth2-signing-key.pem; docker exec -u 0 $APP sha256sum /data/oauth2-signing-key.pem; }
+SECONDS=0; start; echo "      first start took ${SECONDS}s"
+
+echo "      migrations recorded: $(q 'SELECT count(*) FROM public.schema_versions')"
+check "migrations finished" test "$(q 'SELECT count(*) FROM public.schema_versions')" -gt 700
+check "login page answers 200" curl -fs "$BASE/auth/login"
+check "health address answers 200 to Railway's host name" curl -fs -H "Host: healthcheck.railway.app" "$BASE/.well-known/openid-configuration"
+check "Probo does not run as root" is "$(docker exec $APP awk '/^Uid/{print $2}' /proc/1/status)" "$(docker exec $APP id -u probo)"
+check "allowed origin is the full web address" has "$(curl -si -X OPTIONS "$BASE/api/console/v1/graphql" -H "Origin: $BASE" -H 'Access-Control-Request-Method: POST')" "Access-Control-Allow-Origin: $BASE"
+k1=$(keyfile); j1=$(jwks)
+check "signing key file has mode 600" is "${k1%%$'\n'*}" 600
+echo "      memory in use: $(docker stats --no-stream --format '{{.MemUsage}}' $APP)"
+
+# --- Import a framework the way the console does -----------------------------
+gql() { curl -s -b "$tmp/jar" -c "$tmp/jar" -H "Origin: $BASE" "$BASE/api/$1/v1/graphql" "${@:2}"; }
+pick() { python3 -c 'import json,sys; d=json.load(sys.stdin)["data"]
+for k in sys.argv[1].split("."): d=d[k]
+print(d)' "$1"; }
+signup="{\"query\":\"mutation{signUp(input:{email:\\\"test@example.com\\\",password:\\\"$pw\\\",fullName:\\\"Test Person\\\"}){identity{id}}}\"}"
+gql connect -H 'Content-Type: application/json' -d "$signup" > "$tmp/signup"
+signin="{\"query\":\"mutation{signIn(input:{email:\\\"test@example.com\\\",password:\\\"$pw\\\"}){session{id}}}\"}"
+for i in $(seq 10); do gql connect -H 'Content-Type: application/json' -d "$signin" > "$tmp/signin"; grep -q '"errors"' "$tmp/signin" || break; sleep 1; done
+check "the owner can sign in without an email server" bash -c '! grep "errors" "$1"' _ "$tmp/signin"
+gql connect -H 'Content-Type: application/json' -d '{"query":"mutation{createOrganization(input:{name:\"Test Company\"}){organization{id}}}"}' > "$tmp/org"
+org=$(pick createOrganization.organization.id < "$tmp/org") || { cat "$tmp/signup" "$tmp/signin" "$tmp/org"; exit 1; }
+gql connect -H 'Content-Type: application/json' -d "{\"query\":\"mutation{assumeOrganizationSession(input:{organizationId:\\\"$org\\\",continue:\\\"$BASE\\\"}){result{__typename}}}\"}" > "$tmp/assume"
+gql console -F operations="{\"query\":\"mutation(\$input: ImportFrameworkInput!){importFramework(input:\$input){frameworkEdge{node{id name}}}}\",\"variables\":{\"input\":{\"organizationId\":\"$org\",\"file\":null}}}" \
+  -F map='{"0":["variables.input.file"]}' -F "0=@$framework;type=application/json" > "$tmp/import"
+fw=$(pick importFramework.frameworkEdge.node.id < "$tmp/import") || { cat "$tmp/assume" "$tmp/import"; exit 1; }
+gql console -H 'Content-Type: application/json' -d "{\"query\":\"{node(id:\\\"$fw\\\"){... on Framework{name controls(first:500){edges{node{sectionTitle name description}}}}}}\"}" > "$tmp/read"
+check "framework import gives back the same name and controls" python3 - "$framework" "$tmp/read" <<'PY'
+import json, sys
+want, got = json.load(open(sys.argv[1])), json.load(open(sys.argv[2]))["data"]["node"]
+row = lambda c, i: (c[i], c["name"], c["description"])
+assert got["name"] == want["name"]
+assert sorted(row(e["node"], "sectionTitle") for e in got["controls"]["edges"]) == sorted(row(c, "id") for c in want["controls"])
+PY
+[ $failed = 0 ] || head -c 600 "$tmp/read"
+
+# --- Redeploy ----------------------------------------------------------------
+echo PROBOD_AUTH_DISABLE_SIGNUP=true >> "$tmp/env"
+start
+check "signing key survives a redeploy" is "$k1$j1" "$(keyfile)$(jwks)"
+check "data survives a redeploy" is "$(q "SELECT count(*) FROM public.frameworks")" 1
+sed 's/test@example/second@example/' <<<"$signup" | gql connect -H 'Content-Type: application/json' -d @- > "$tmp/closed"
+check "public sign-up can be closed" grep -q '"errors"' "$tmp/closed"
+logs=$(docker logs $APP 2>&1)
+start -e PROBOD_OAUTH2_SERVER_SIGNING_KEY="$key"
+check "a signing key given as a variable wins" test "$(jwks)" != "$j1"
+logs+=$(docker logs $APP 2>&1)
+check "no password or key in the logs" bash -c '! grep -qF -e "$1" -e "PRIVATE KEY" -e "$(sed -n "s/PROBOD_ENCRYPTION_KEY=//p" "$2")" <<<"$3"' _ "$pw" "$tmp/env" "$logs"
+
+check "Probo does not contact Let's Encrypt" bash -c '! grep -q letsencrypt.org/ <<<"$1"' _ "$logs"
+
+echo "$passed passed, $failed failed"
+[ $failed = 0 ]
