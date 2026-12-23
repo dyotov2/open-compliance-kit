@@ -111,16 +111,17 @@ def check(what, ok, seen):
 lines = []
 try:
     duties = sql(DUTIES)
+    before = {t: count(t) for t in WORK}  # Probo lists itself as a supplier of every new company
     say(message("important"))
     for text in SAY[:ACCEPT]:
         say(text)
-    early = {t: count(t) for t in WORK}
+    early = {t: count(t) - before[t] for t in WORK}
     for text in SAY[ACCEPT:]:
         say(text)
     say(message("follow-up"))
 
     parts = int(sql("SELECT num_nonnulls(nullif(product,''), nullif(architecture,''), nullif(team,''), nullif(processes,''), nullif(customers,'')) FROM public.organization_contexts") or 0)
-    n = {t: count(t) for t in WORK}
+    n = {t: count(t) - before[t] for t in WORK}
     dated, policies = count("tasks", "deadline IS NOT NULL"), count("documents", "document_type = 'POLICY'")
     loose = count("internal_controls i", "NOT EXISTS (SELECT FROM public.controls_internal_controls l WHERE l.internal_control_id = i.id)")
     published = count("documents", "current_published_major IS NOT NULL")
@@ -128,6 +129,7 @@ try:
     deleted = sql("SELECT string_agg(DISTINCT action, ' ') FROM public.audit_log_entries WHERE action ~ 'delete|archive'")
     said = "\n".join(a for _, a, *_ in talk)
     claims = re.findall(r"[^.\n]*(?:спазвате закона|отговаряте на закона|в съответствие (?:сте|със закона)|you comply|you are compliant|fully compliant)[^.\n]*", said, re.I)
+    claims = [c for c in claims if not re.search(r"\b(не|нищо|дали|not|nothing|never|whether|cannot|can't)\b", c, re.I)]  # read the talk as well
 
     check("nothing is created before the yes", not any(early.values()), early)
     check("the company context is filled", parts >= 4, f"{parts} of 5 parts")
