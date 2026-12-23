@@ -14,7 +14,7 @@ export function buildMessage({ lang, result, basics }: { lang: Lang; result: Mai
     s.read[lang],
     s.ask[lang],
     s.save[lang],
-    duties ? `${s.plan[lang]} ${data.dutiesScope[lang]}` : s.plan[lang],
+    [s.plan, ...(duties ? [data.dutiesScope] : []), data.wait].map((part) => part[lang]).join(' '),
     duties ? s.create[lang] : data.createBasics[lang],
     s.finish[lang],
   ];

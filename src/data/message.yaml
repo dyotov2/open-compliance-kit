@@ -18,8 +18,8 @@ steps:
     bg: "Запиши отговорите ми в описанието на фирмата в Probo (organization context), в частите product, architecture, team, processes и customers."
     en: "Save my answers in the company description in Probo (organization context), under product, architecture, team, processes and customers."
   plan:
-    bg: "Покажи ми кратък план, който е по силите на фирма като нашата. Опиши рисковете, мерките (internal controls), задачите със срокове, доставчиците и черновите на политики, които ще създадеш. После изчакай да кажа „да“."
-    en: "Show me a short plan that a company of our size can manage. List the risks, controls (internal controls), tasks with dates, suppliers and draft policies you would create. Then wait for my yes."
+    bg: "Покажи ми кратък план, който е по силите на фирма като нашата. Опиши рисковете, мерките (internal controls), задачите със срокове, доставчиците и черновите на политики, които ще създадеш."
+    en: "Show me a short plan that a company of our size can manage. List the risks, controls (internal controls), tasks with dates, suppliers and draft policies you would create."
   create:
     bg: "Създай ги. Свържи всяка мярка със задълженията и рисковете, за които се отнася, и с нейната задача и политика."
     en: "Create them. Link each control to the duties and risks it covers, and to its task and policy."
@@ -30,6 +30,7 @@ steps:
 dutiesScope:
   bg: "Във всяко задължение пише за кого се отнася. Остави настрана тези, които не са за нас, и ми кажи кои са."
   en: "Each duty says who it applies to. Leave out those that are not for us and tell me which they are."
+wait: { bg: "После изчакай да кажа „да“.", en: "Then wait for my yes." }
 # Used in place of the create step when the kit has no duties for this result.
 createBasics:
   bg: "Създай ги. Използвай десетте основни мерки в края на това съобщение. Свържи всяка мярка с рисковете, за които се отнася, и с нейната задача и политика."
