@@ -1,0 +1,231 @@
+# Annexes I and II of the Cybersecurity Act, edition ДВ 55/2026, in plain words.
+- id: electricity
+  annex: 1
+  group: other
+  sector: { bg: "Енергетика", en: "Energy" }
+  label: { bg: "Електроенергия: производство, пренос, разпределение, доставка, съхранение или пазар", en: "Electricity generation, transmission, distribution, supply, storage or market services" }
+- id: charging-points
+  annex: 1
+  group: other
+  sector: { bg: "Енергетика", en: "Energy" }
+  label: { bg: "Управление на зарядни точки за електромобили", en: "Operating charging points for electric vehicles" }
+- id: district-heating
+  annex: 1
+  group: other
+  sector: { bg: "Енергетика", en: "Energy" }
+  label: { bg: "Районно отопление или охлаждане", en: "District heating or cooling" }
+- id: oil
+  annex: 1
+  group: other
+  sector: { bg: "Енергетика", en: "Energy" }
+  label: { bg: "Нефт: нефтопроводи, добив, рафиниране, съхранение или запаси", en: "Oil pipelines, production, refining, storage or reserves" }
+- id: gas
+  annex: 1
+  group: other
+  sector: { bg: "Енергетика", en: "Energy" }
+  label: { bg: "Природен газ: доставка, разпределение, пренос, съхранение или преработка", en: "Natural gas supply, distribution, transmission, storage or processing" }
+- id: hydrogen
+  annex: 1
+  group: other
+  sector: { bg: "Енергетика", en: "Energy" }
+  label: { bg: "Водород: производство, съхранение или пренос", en: "Hydrogen production, storage or transmission" }
+- id: air-transport
+  annex: 1
+  group: other
+  sector: { bg: "Транспорт", en: "Transport" }
+  label: { bg: "Въздушен транспорт: превозвачи, летища или контрол на полетите", en: "Air carriers, airports or air traffic control" }
+- id: rail-transport
+  annex: 1
+  group: other
+  sector: { bg: "Транспорт", en: "Transport" }
+  label: { bg: "Железопътен транспорт: инфраструктура, превози или обслужващи съоръжения", en: "Railway infrastructure, operators or service facilities" }
+- id: water-transport
+  annex: 1
+  group: other
+  sector: { bg: "Транспорт", en: "Transport" }
+  label: { bg: "Воден транспорт: превозвачи, пристанища или управление на трафика", en: "Water transport companies, ports or vessel traffic services" }
+- id: road-transport
+  annex: 1
+  group: other
+  sector: { bg: "Транспорт", en: "Transport" }
+  label: { bg: "Управление на пътното движение или интелигентни транспортни системи (не обикновен превоз на товари или пътници)", en: "Road traffic management or intelligent transport systems (not ordinary haulage or passenger transport)" }
+- id: banking
+  annex: 1
+  group: financial
+  sector: { bg: "Банков сектор", en: "Banking" }
+  label: { bg: "Банка или друга кредитна институция", en: "Bank or other credit institution" }
+- id: financial-markets
+  annex: 1
+  group: financial
+  sector: { bg: "Инфраструктури на финансовия пазар", en: "Financial market infrastructure" }
+  label: { bg: "Място на търговия (борса) или централен контрагент", en: "Trading venue or central counterparty" }
+- id: healthcare
+  annex: 1
+  group: other
+  sector: { bg: "Здравеопазване", en: "Health" }
+  label: { bg: "Болница, клиника, лаборатория, аптека или друг доставчик на здравни услуги", en: "Hospital, clinic, laboratory, pharmacy or other healthcare provider" }
+- id: pharma
+  annex: 1
+  group: other
+  sector: { bg: "Здравеопазване", en: "Health" }
+  label: { bg: "Разработване или производство на лекарства", en: "Developing or manufacturing medicines" }
+- id: critical-devices
+  annex: 1
+  group: other
+  sector: { bg: "Здравеопазване", en: "Health" }
+  label: { bg: "Производство на медицински изделия от списъка за извънредни ситуации", en: "Manufacturing medical devices on the public health emergency list" }
+- id: drinking-water
+  annex: 1
+  group: other
+  sector: { bg: "Питейна вода", en: "Drinking water" }
+  label: { bg: "Доставка или разпределение на питейна вода като основна дейност", en: "Supplying or distributing drinking water as a main activity" }
+- id: waste-water
+  annex: 1
+  group: other
+  sector: { bg: "Отпадъчни води", en: "Waste water" }
+  label: { bg: "Събиране или пречистване на отпадъчни води като съществена дейност", en: "Collecting or treating waste water as an essential part of the business" }
+- id: internet-exchange
+  annex: 1
+  group: other
+  sector: { bg: "Цифрова инфраструктура", en: "Digital infrastructure" }
+  label: { bg: "Точка за обмен в интернет", en: "Internet exchange point" }
+- id: dns
+  annex: 1
+  group: dns
+  sector: { bg: "Цифрова инфраструктура", en: "Digital infrastructure" }
+  label: { bg: "DNS услуги за външни клиенти", en: "DNS services for outside customers" }
+- id: tld
+  annex: 1
+  group: tld
+  sector: { bg: "Цифрова инфраструктура", en: "Digital infrastructure" }
+  label: { bg: "Регистър на домейни от първо ниво (например .bg)", en: "Top-level domain registry (for example .bg)" }
+- id: cloud
+  annex: 1
+  group: digital
+  sector: { bg: "Цифрова инфраструктура", en: "Digital infrastructure" }
+  label: { bg: "Облачни услуги, включително софтуер като услуга", en: "Cloud services, including software as a service" }
+- id: data-centre
+  annex: 1
+  group: digital
+  sector: { bg: "Цифрова инфраструктура", en: "Digital infrastructure" }
+  label: { bg: "Услуги на център за данни", en: "Data centre services" }
+- id: content-delivery
+  annex: 1
+  group: digital
+  sector: { bg: "Цифрова инфраструктура", en: "Digital infrastructure" }
+  label: { bg: "Мрежа за доставка на съдържание", en: "Content delivery network" }
+- id: trust-qualified
+  annex: 1
+  group: trust-qualified
+  sector: { bg: "Цифрова инфраструктура", en: "Digital infrastructure" }
+  label: { bg: "Квалифицирани удостоверителни услуги (например квалифициран електронен подпис)", en: "Qualified trust services (for example qualified electronic signatures)" }
+- id: trust-other
+  annex: 1
+  group: trust-other
+  sector: { bg: "Цифрова инфраструктура", en: "Digital infrastructure" }
+  label: { bg: "Други удостоверителни услуги", en: "Other trust services" }
+- id: telecom-networks
+  annex: 1
+  group: telecom
+  sector: { bg: "Цифрова инфраструктура", en: "Digital infrastructure" }
+  label: { bg: "Обществена електронна съобщителна мрежа", en: "Public electronic communications network" }
+- id: telecom-services
+  annex: 1
+  group: telecom
+  sector: { bg: "Цифрова инфраструктура", en: "Digital infrastructure" }
+  label: { bg: "Обществено достъпни съобщителни услуги (интернет, телефония)", en: "Publicly available communications services (internet, telephony)" }
+- id: managed-services
+  annex: 1
+  group: digital
+  sector: { bg: "Управление на ИКТ услуги за бизнеса", en: "ICT service management for businesses" }
+  label: { bg: "Поддръжка или управление на ИТ системи на други фирми", en: "Managing or supporting the IT systems of other companies" }
+- id: managed-security
+  annex: 1
+  group: digital
+  sector: { bg: "Управление на ИКТ услуги за бизнеса", en: "ICT service management for businesses" }
+  label: { bg: "Управлявани услуги за киберсигурност", en: "Managed security services" }
+- id: space
+  annex: 1
+  group: other
+  sector: { bg: "Космическо пространство", en: "Space" }
+  label: { bg: "Наземна инфраструктура за космически услуги", en: "Ground infrastructure for space services" }
+- id: postal
+  annex: 2
+  group: postal
+  sector: { bg: "Пощенски и куриерски услуги", en: "Postal and courier services" }
+  label: { bg: "Пощенски или куриерски услуги", en: "Postal or courier services" }
+- id: waste
+  annex: 2
+  group: other
+  sector: { bg: "Управление на отпадъците", en: "Waste management" }
+  label: { bg: "Управление на отпадъци", en: "Waste management" }
+- id: chemicals
+  annex: 2
+  group: other
+  sector: { bg: "Химикали", en: "Chemicals" }
+  label: { bg: "Производство или дистрибуция на химикали", en: "Manufacturing or distributing chemicals" }
+- id: food
+  annex: 2
+  group: other
+  sector: { bg: "Храни", en: "Food" }
+  label: { bg: "Производство, преработка или разпространение на храни", en: "Producing, processing or distributing food" }
+- id: medical-devices
+  annex: 2
+  group: other
+  sector: { bg: "Производство", en: "Manufacturing" }
+  label: { bg: "Производство на медицински изделия", en: "Manufacturing medical devices" }
+- id: electronics
+  annex: 2
+  group: other
+  sector: { bg: "Производство", en: "Manufacturing" }
+  label: { bg: "Производство на компютри, електроника или оптика", en: "Manufacturing computers, electronics or optical products" }
+- id: electrical
+  annex: 2
+  group: other
+  sector: { bg: "Производство", en: "Manufacturing" }
+  label: { bg: "Производство на електрически съоръжения", en: "Manufacturing electrical equipment" }
+- id: machinery
+  annex: 2
+  group: other
+  sector: { bg: "Производство", en: "Manufacturing" }
+  label: { bg: "Производство на машини и оборудване", en: "Manufacturing machinery and equipment" }
+- id: vehicles
+  annex: 2
+  group: other
+  sector: { bg: "Производство", en: "Manufacturing" }
+  label: { bg: "Производство на моторни превозни средства, ремаркета или части за тях", en: "Manufacturing motor vehicles, trailers or parts for them" }
+- id: other-transport-equipment
+  annex: 2
+  group: other
+  sector: { bg: "Производство", en: "Manufacturing" }
+  label: { bg: "Производство на друго транспортно оборудване", en: "Manufacturing other transport equipment" }
+- id: marketplace
+  annex: 2
+  group: digital
+  sector: { bg: "Доставчици на цифрови услуги", en: "Digital providers" }
+  label: { bg: "Онлайн място за търговия, където продават други търговци", en: "Online marketplace where other traders sell" }
+- id: search
+  annex: 2
+  group: digital
+  sector: { bg: "Доставчици на цифрови услуги", en: "Digital providers" }
+  label: { bg: "Онлайн търсачка", en: "Online search engine" }
+- id: social
+  annex: 2
+  group: digital
+  sector: { bg: "Доставчици на цифрови услуги", en: "Digital providers" }
+  label: { bg: "Платформа за социална мрежа", en: "Social networking platform" }
+- id: research
+  annex: 2
+  group: other
+  sector: { bg: "Научни изследвания", en: "Research" }
+  label: { bg: "Научноизследователска организация", en: "Research organisation" }
+- id: domain-registration
+  annex: null
+  group: domain-registration
+  sector: { bg: "Други дейности", en: "Other activities" }
+  label: { bg: "Регистрация на домейни за клиенти", en: "Registering domain names for customers" }
+- id: other-financial
+  annex: null
+  group: financial
+  sector: { bg: "Други дейности", en: "Other activities" }
+  label: { bg: "Застраховател, платежна институция, инвестиционен посредник или друга финансова фирма", en: "Insurer, payment institution, investment firm or other financial company" }
