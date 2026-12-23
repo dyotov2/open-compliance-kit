@@ -1,7 +1,8 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import YAML from 'yaml';
-import { toCsv, toProbo } from '../src/lib/exports';
+import { strFromU8, unzipSync } from 'fflate';
+import { toCsv, toProbo, toXlsx } from '../src/lib/exports';
 import { type Duty, dutySchema } from '../src/lib/schema';
 
 const duties: Duty[] = readdirSync('src/content/duties').map((f) =>
@@ -64,4 +65,17 @@ test('quotes, separators, line breaks and formulas are safe in CSV', () => {
   const d = { ...duties[0]!, title: { bg: nasty, en: '=1+1' } };
   expect(parseCsv(toCsv([d], 'bg').slice(1), ';')[1]![1]).toBe(nasty);
   expect(parseCsv(toCsv([d], 'en').slice(1), ',')[1]![1]).toBe("'=1+1");
+});
+test.each(['+1', '-1', '@a', '\t=1'])('a cell starting with %j cannot run as a formula', (text) => {
+  const d = { ...duties[0]!, title: { bg: text, en: text } };
+  expect(parseCsv(toCsv([d], 'en').slice(1), ',')[1]![1]).toBe(`'${text}`);
+});
+test('Excel file holds every duty as text, whatever the regional setting', () => {
+  const nasty = '=1+1 <b> & "x"\nnext';
+  const files = unzipSync(toXlsx([{ ...duties[0]!, title: { bg: nasty, en: nasty } }, ...duties.slice(1)], 'bg'));
+  const sheet = strFromU8(files['xl/worksheets/sheet1.xml']!);
+  expect(sheet.match(/<row /g)).toHaveLength(27);
+  expect(sheet).toContain('=1+1 &lt;b&gt; &amp; "x"\nnext');
+  expect(sheet).not.toContain('<f>');
+  expect(sheet).toContain('Как да започнете с малък бюджет');
 });

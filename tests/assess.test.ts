@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import YAML from 'yaml';
-import { type Answers, activities, assess, possibleSizes } from '../src/lib/assess';
+import { type Answers, activities, assess, possibleSizes, values } from '../src/lib/assess';
 
 const base: Answers = { kind: 'company', activities: ['food'], staff: 'lt50', turnover: 'le10', assets: 'le10',
   sameSizeLastYear: 'yes', groupLinks: 'no', designated: 'no', electronicPublicServices: 'no',
@@ -33,6 +33,13 @@ test.each([
   ['private school with critical research', { activities: ['none'], criticalResearch: 'yes' }, 'outside-kit', []],
   ['medium restaurant chain', { activities: ['food-retail'], staff: '50to249' }, 'possible', ['scope-unclear']],
   ['small restaurant', { activities: ['food-retail'] }, 'not-covered', ['authority-can-designate']],
+  ['medium food haulier', { activities: ['food-chain'], staff: '50to249' }, 'possible', ['scope-unclear']],
+  ['tiny network operator', { activities: ['telecom-networks'] }, 'important', ['second-ordinance']],
+  ['tiny trust provider', { activities: ['trust-other'] }, 'important', ['eu-2024-2690', 'second-ordinance']],
+  ['tiny top-level registry', { activities: ['tld'] }, 'essential', ['eu-2024-2690']],
+  ['critical entity outside the annexes', { activities: ['none'], designated: 'critical' }, 'essential', []],
+  ['named essential', { designated: 'essential' }, 'essential', []],
+  ['named important', { designated: 'important' }, 'important', []],
   ['medium plastics maker', { activities: ['chemical-articles'], staff: '50to249' }, 'possible', ['scope-unclear']],
   ['medium food producer with shops', { activities: ['food', 'food-retail'], staff: '50to249' }, 'important', []],
   ['registrar that is a sole cloud provider', { activities: ['domain-registration', 'cloud'], soleProvider: 'yes' }, 'possible', ['domain-duties', 'eu-2024-2690']],
@@ -127,4 +134,40 @@ test('activities cover 10 Annex I and 7 Annex II sectors in both languages', () 
   expect(sectors(2)).toBe(7);
   for (const a of list) expect(a.label.bg && a.label.en && a.sector.bg && a.sector.en, a.id).toBeTruthy();
   expect(new Set(list.map((a: any) => a.id)).size).toBe(list.length);
+});
+
+test('every activity keeps its annex and its rule', () => {
+  const ids = (annex: number | null, group: string) =>
+    activities.filter((a) => a.annex === annex && a.group === group).map((a) => a.id);
+  expect({
+    1: ids(1, 'other'), 2: ids(2, 'other'), unclear: ids(2, 'unclear'), financial: ids(1, 'financial'),
+    digital: [...ids(1, 'digital'), ...ids(2, 'digital')], telecom: ids(1, 'telecom'), postal: ids(2, 'postal'),
+    dns: ids(1, 'dns'), tld: ids(1, 'tld'), qualified: ids(1, 'trust-qualified'), trust: ids(1, 'trust-other'),
+    domains: ids(null, 'domain-registration'), unlisted: ids(null, 'financial'),
+  }).toEqual({
+    1: ['electricity', 'charging-points', 'district-heating', 'oil', 'gas', 'hydrogen', 'air-transport', 'rail-transport',
+      'water-transport', 'road-transport', 'healthcare', 'pharma', 'critical-devices', 'drinking-water', 'waste-water',
+      'internet-exchange', 'space'],
+    2: ['waste', 'chemicals', 'food', 'medical-devices', 'electronics', 'electrical', 'machinery', 'vehicles',
+      'other-transport-equipment', 'research'],
+    unclear: ['chemical-articles', 'food-retail', 'food-chain'], financial: ['banking', 'financial-markets'],
+    digital: ['cloud', 'data-centre', 'content-delivery', 'managed-services', 'managed-security', 'marketplace', 'search', 'social'],
+    telecom: ['telecom-networks', 'telecom-services'], postal: ['postal'], dns: ['dns'], tld: ['tld'],
+    qualified: ['trust-qualified'], trust: ['trust-other'], domains: ['domain-registration'], unlisted: ['other-financial'],
+  });
+});
+
+test('the answers on the page are the ones the rules know, with the right labels', () => {
+  const q = YAML.parse(readFileSync('src/data/questions.yaml', 'utf8'));
+  for (const [key, allowed] of Object.entries({ ...values, jurisdiction: ['yes', 'no'] }))
+    expect(Object.keys(q[key].options).sort(), key).toEqual([...allowed].sort());
+  for (const key of Object.keys(q))
+    for (const [value, text] of Object.entries<any>(q[key].options ?? {})) {
+      if (value === 'yes') expect(text, key).toEqual({ bg: 'Да', en: 'Yes' });
+      if (value === 'no') expect(text, key).toEqual({ bg: 'Не', en: 'No' });
+    }
+  const start = (v: string) => q.designated.options[v].en;
+  expect(['essential', 'important', 'critical'].map(start)).toEqual(
+    ['Yes, as an essential entity', 'Yes, as an important entity', 'Yes, as a critical entity']);
+  expect(['lt50', '50to249', 'ge250'].map((v) => q.staff.options[v].en)).toEqual(['Fewer than 50', '50 to 249', '250 or more']);
 });

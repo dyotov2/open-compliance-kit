@@ -33,10 +33,10 @@ jurisdiction:
     yes: { bg: "Да", en: "Yes" }
     no: { bg: "Не", en: "No" }
 designated:
-  title: { bg: "Получавали ли сте писмо от държавен орган за статута ви по Закона за киберсигурност?", en: "Has a state authority written to you about your status under the Cybersecurity Act?" }
+  title: { bg: "Определял ли ви е държавен орган за съществен, важен или критичен субект, по този или по друг закон?", en: "Has a state authority named you an essential, important or critical entity, under this Act or another law?" }
   help:
-    bg: "Проверете и по-старите писма. Определените преди години оператори на съществени услуги остават в обхвата."
-    en: "Check older letters too. Operators of essential services named years ago stay covered."
+    bg: "Проверете и по-старите писма. Определените преди години оператори на съществени услуги остават в обхвата. Критичните субекти се определят по други правила, но този закон важи и за тях."
+    en: "Check older letters too. Operators of essential services named years ago stay covered. Critical entities are named under other rules, but this Act covers them too."
   options:
     no: { bg: "Не", en: "No" }
     essential: { bg: "Да, като съществен субект", en: "Yes, as an essential entity" }

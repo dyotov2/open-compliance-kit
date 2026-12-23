@@ -20,6 +20,7 @@ const groups = (['management', 'measures', 'incidents', 'state'] as const).map((
   <div class="stack">
     <h1>{c.title[lang]}</h1>
     <p class="lead">{c.lead[lang]}</p>
+    <p>{copy.common.ordinance[lang]}</p>
     <div class="actions"><button class="button quiet" type="button" data-print>{copy.common.print[lang]}</button></div>
   </div>
   {groups.map(({ key, items }) => (
@@ -51,7 +52,7 @@ const groups = (['management', 'measures', 'incidents', 'state'] as const).map((
   <section class="no-print">
     <h2>{t.title[lang]}</h2>
     <div class="tools">
-      <div class="stack"><h3>{t.csvTitle[lang]}</h3><p>{t.csv[lang]}</p><p><a href={`/export/zks-${lang}.csv`} download>{t.csvLink[lang]}</a></p></div>
+      <div class="stack"><h3>{t.csvTitle[lang]}</h3><p>{t.csv[lang]}</p><p><a href={`/export/zks-${lang}.xlsx`} download>{t.xlsxLink[lang]}</a></p><p class="small"><a href={`/export/zks-${lang}.csv`} download>{t.csvLink[lang]}</a></p></div>
       <div class="stack">
         <h3>{t.proboTitle[lang]}</h3><p>{t.probo[lang]}</p><p><a href={`/export/probo-zks-${lang}.json`} download>{t.proboLink[lang]}</a></p>
         {site.deployUrl && <><p>{t.deploy[lang]}</p><p><a class="button quiet" href={site.deployUrl}>{t.deployLink[lang]}</a></p></>}

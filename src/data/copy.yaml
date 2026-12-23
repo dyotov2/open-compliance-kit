@@ -9,6 +9,9 @@ common:
   stale:
     bg: "Последната ни проверка на закона е отпреди повече от шест месеца. Възможно е той да е променен. Сверете с действащия текст."
     en: "We last checked the law more than six months ago. It may have changed. Compare with the text now in force."
+  staleNoscript:
+    bg: "Ако датата на проверката в края на страницата е отпреди повече от шест месеца, законът може да е променен."
+    en: "If the check date at the end of this page is more than six months old, the Act may have changed."
   notAdvice: { bg: "Обща информация, а не правен съвет.", en: "General information, not legal advice." }
   edition: { bg: "Закон за киберсигурност, редакция", en: "Cybersecurity Act, edition" }
   checked: { bg: "проверена на", en: "checked on" }
@@ -50,8 +53,8 @@ home:
 check:
   title: { bg: "Важи ли законът за вас?", en: "Does the Act apply to you?" }
   intro:
-    bg: "Отговорете според това, което знаете. Ако не сте сигурни, изберете „Не знам“ и накрая ще видите какво да проверите."
-    en: "Answer with what you know. If you are not sure, choose “I do not know” and at the end you will see what to look up."
+    bg: "Отговорете според това, което знаете. Ако не сте сигурни, изберете „Не знам“ и накрая ще видите какво да проверите. Ако презаредите страницата или смените езика, започвате отначало."
+    en: "Answer with what you know. If you are not sure, choose “I do not know” and at the end you will see what to look up. If you reload the page or change the language, you start again."
   noscript:
     bg: "За проверката е нужен JavaScript. Без него може да прочетете задълженията."
     en: "The check needs JavaScript. Without it you can still read the duties."
@@ -94,8 +97,8 @@ results:
   possible:
     title: { bg: "Възможно е законът да важи за вас", en: "The Act may apply to you" }
     text:
-      bg: "С тези отговори не може да се каже със сигурност. Не приемайте, че сте извън закона. Проверете посоченото по-долу и направете проверката отново, или попитайте юрист."
-      en: "These answers are not enough to say for certain. Do not assume the Act does not apply. Look up the points below and take the check again, or ask a lawyer."
+      bg: "С тези отговори не може да се каже със сигурност. Не приемайте, че сте извън закона. Вижте бележките по-долу, проверете каквото липсва и направете проверката отново, или попитайте юрист."
+      en: "These answers are not enough to say for certain. Do not assume the Act does not apply. See the notes below, look up what is missing and take the check again, or ask a lawyer."
   not-covered:
     title: { bg: "Законът вероятно не важи за вас", en: "The Act probably does not apply to you" }
     text:
@@ -135,7 +138,7 @@ findOut:
   groupLinks:
     bg: "Колко хора, какъв оборот и какви активи имат фирмите, с които сте свързани. Част от техните стойности или всички може да се добавят към вашите."
     en: "How many people, what turnover and what assets the companies linked to yours have. Some or all of their figures may be added to yours."
-  designated: { bg: "Дали сте получавали писмо за статута си по закона", en: "Whether you have received a letter about your status under the Act" }
+  designated: { bg: "Дали държавен орган ви е определил за съществен, важен или критичен субект", en: "Whether a state authority has named you an essential, important or critical entity" }
   electronicPublicServices: { bg: "Дали предоставяте обществена услуга с онлайн заявления или документи по смисъла на Закона за електронното управление", en: "Whether you provide a public service with online applications or documents under the E-Government Act" }
   criticalResearch: { bg: "Дали научните ви изследвания са критични за някой от секторите в закона", en: "Whether your research is critical for one of the sectors in the Act" }
   soleProvider: { bg: "Дали има друг доставчик на същата услуга в страната или в района ви", en: "Whether anyone else in the country or in your area provides the same service" }
@@ -199,8 +202,9 @@ duties:
 tools:
   title: { bg: "Работете със задълженията във ваш инструмент", en: "Work with the duties in your own tool" }
   csvTitle: { bg: "Таблица", en: "Spreadsheet" }
+  xlsxLink: { bg: "Изтеглете таблицата (Excel)", en: "Download the spreadsheet (Excel)" }
   csv: { bg: "Отваря се в Excel, LibreOffice или Google Таблици. Добавете колони за отговорник и срок.", en: "Opens in Excel, LibreOffice or Google Sheets. Add columns for the person responsible and the due date." }
-  csvLink: { bg: "Изтеглете таблицата (CSV)", en: "Download the spreadsheet (CSV)" }
+  csvLink: { bg: "Същото като CSV за други програми", en: "The same as CSV for other programs" }
   proboTitle: { bg: "Probo", en: "Probo" }
   probo:
     bg: "Probo е безплатна платформа с отворен код за управление на съответствието. Изтеглете файла, отворете Frameworks в Probo и го импортирайте."

@@ -138,7 +138,7 @@
   annex: 1
   group: digital
   sector: { bg: "Управление на ИКТ услуги за бизнеса", en: "ICT service management for businesses" }
-  label: { bg: "Инсталиране, поддръжка или управление на ИТ системи на други фирми", en: "Installing, supporting or managing the IT systems of other companies" }
+  label: { bg: "ИТ поддръжка за други фирми: инсталиране, управление или поддръжка на системи, мрежи или приложения (също дистанционно и за софтуер, който сте разработили)", en: "IT support for other companies: installing, managing or maintaining systems, networks or applications (also remotely, and for software you developed)" }
 - id: managed-security
   annex: 1
   group: digital
@@ -179,6 +179,11 @@
   group: unclear
   sector: { bg: "Храни", en: "Food" }
   label: { bg: "Магазин за храни, ресторант или кетъринг", en: "Food shop, restaurant or catering" }
+- id: food-chain
+  annex: 2
+  group: unclear
+  sector: { bg: "Храни", en: "Food" }
+  label: { bg: "Отглеждане, съхранение или превоз на храни", en: "Growing, storing or transporting food" }
 - id: medical-devices
   annex: 2
   group: other

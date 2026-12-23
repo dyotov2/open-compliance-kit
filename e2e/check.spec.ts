@@ -111,3 +111,37 @@ test('answers leave no trace', async ({ page, context }) => {
   expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
   expect(new URL(page.url()).search).toBe('');
 });
+test('the browser back button goes back one question and keeps the answers', async ({ page }) => {
+  await run(page, '/en/check/', small);
+  await page.goBack();
+  await expect(page.locator('[data-q=safetyImpact]')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('[data-q=soleProvider] input[value=no]')).toBeChecked();
+  await page.goForward();
+  await page.goForward();
+  await expect(heading(page)).toHaveText('The Act probably does not apply to you');
+  expect(new URL(page.url()).search + new URL(page.url()).hash).toBe('');
+  expect(JSON.stringify(await page.evaluate(() => history.state))).not.toMatch(/food|lt50|le10/);
+});
+test('forward after starting again cannot skip questions', async ({ page }) => {
+  await run(page, '/en/check/', small);
+  await page.getByRole('button', { name: 'Start again' }).click();
+  await page.goBack();
+  await expect(page.locator('[data-q=kind]')).toBeVisible();
+});
+test('the establishment answer is asked again when the question changes', async ({ page }) => {
+  await run(page, '/en/check/', small);
+  await page.getByRole('button', { name: 'Change your answers' }).click();
+  await page.locator('[type=submit]').click();
+  await page.locator('input[value=cloud]').check();
+  await page.locator('[type=submit]').click();
+  await expect(page.locator('[data-q=jurisdiction] input:checked')).toHaveCount(0);
+});
+test('the missing answer message is visible on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/en/check/');
+  await page.locator('input[value=company]').check();
+  await page.locator('[type=submit]').click();
+  await page.locator('[type=submit]').click();
+  await expect(page.getByRole('alert')).toBeInViewport();
+});

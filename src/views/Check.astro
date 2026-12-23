@@ -77,6 +77,7 @@ const next: Record<string, [string, string][]> = {
         <div data-main={k} class="stack" hidden>
           <h2 tabindex="-1">{r.title[lang]}</h2>
           <p class="lead">{r.text[lang]}</p>
+          {['essential', 'important'].includes(k) && <p>{copy.common.ordinance[lang]}</p>}
         </div>
       ))}
       <div data-group="findOut" class="stack"><h3>{c.findOut[lang]}</h3><ul>{entries(copy.findOut).map(([k, t]) => <li data-item={k}>{t[lang]}</li>)}</ul></div>
@@ -116,6 +117,7 @@ const next: Record<string, [string, string][]> = {
   };
   const field = (key: string) => $(`[data-q="${key}"]`);
 
+  /** Shows a step without touching the browser history. */
   function show(focus = true) {
     const a = read();
     const list = visibleQuestions(a);
@@ -166,18 +168,34 @@ const next: Record<string, [string, string][]> = {
     window.scrollTo({ top: 0 });
   }
 
+  // Each step is one entry in the browser history, so the back button goes back one question.
+  // The entry holds only the step number, never an answer.
+  const go = (to: number) => {
+    step = to;
+    history.pushState({ step }, '');
+    step === visibleQuestions(read()).length ? finish() : show();
+  };
+  window.addEventListener('popstate', (e) => {
+    const list = visibleQuestions(read());
+    const open = list.findIndex((key) => !$('input:checked', field(key)));
+    // Never past the first question that has no answer, for example after starting again.
+    step = Math.min(e.state?.step ?? 0, open < 0 ? list.length : open);
+    step === list.length ? finish() : show();
+  });
+
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const key = visibleQuestions(read())[step]!;
     if (!$('input:checked', field(key))) {
+      $('.options', field(key)).before(error);
       error.textContent = error.dataset.text!;
-      $('input', field(key)).focus();
+      $('input', field(key)).focus({ preventScroll: true });
+      error.scrollIntoView({ block: 'center' });
       return;
     }
-    if (step >= visibleQuestions(read()).length - 1) return finish();
-    step++;
-    show();
+    go(step + 1);
   });
+  let wording = jurisdictionWording();
   form.addEventListener('change', (e) => {
     error.textContent = '';
     const box = e.target as HTMLInputElement;
@@ -186,10 +204,15 @@ const next: Record<string, [string, string][]> = {
       $$<HTMLInputElement>('[name=activities]', form).forEach((i) => {
         if (i !== box && ('alone' in box.dataset || 'alone' in i.dataset)) i.checked = false;
       });
+    // Another activity can change what the establishment question asks, so an old answer no longer fits.
+    const now = jurisdictionWording(read().activities);
+    if (now !== wording) $$<HTMLInputElement>('[name=jurisdiction]', form).forEach((i) => (i.checked = false));
+    wording = now;
   });
-  $('[data-back]').addEventListener('click', () => { step--; show(); });
-  $('[data-change]').addEventListener('click', () => { step = 0; show(); });
-  $('[data-restart]').addEventListener('click', () => { form.reset(); step = 0; show(); });
+  $('[data-back]').addEventListener('click', () => history.back());
+  $('[data-change]').addEventListener('click', () => go(0));
+  $('[data-restart]').addEventListener('click', () => { form.reset(); go(0); });
   form.reset();
+  history.replaceState({ step: 0 }, '');
   show(false);
 </script>

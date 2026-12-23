@@ -31,7 +31,7 @@ export type Flag =
 export interface Result { main: Main; flags: Flag[]; articles: string[]; findOut: (keyof Answers)[] }
 
 const SIZES: Size[] = ['below', 'medium', 'above'];
-const values = {
+export const values = {
   staff: ['lt50', '50to249', 'ge250'],
   turnover: ['le10', 'le50', 'gt50'],
   assets: ['le10', 'le43', 'gt43'],

@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { site } from '../src/config/site';
 
 const pages = [
   ['/', '/en/'], ['/proverka/', '/en/check/'], ['/zadalzheniya/', '/en/duties/'], ['/zadalzheniya/23-5-2/', '/en/duties/23-5-2/'],
@@ -11,6 +12,7 @@ for (const [bg, en] of pages)
     test(`${url} is sound`, async ({ page }) => {
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
+      await page.clock.setFixedTime(new Date(site.lastReview));
       const response = (await page.goto(url))!;
       expect(response.status()).toBe(200);
       // The hosting policy blocks inline style and event attributes.
@@ -20,7 +22,7 @@ for (const [bg, en] of pages)
       await expect(page.locator('a.lang')).toHaveAttribute('href', twin);
       await expect(page.locator('[data-draft]')).toBeVisible();
       await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex');
-      await expect(page.locator('[data-stale] p')).toBeHidden();
+      await expect(page.locator('[data-stale]')).toBeHidden();
       if (!url.includes('za-proekta') && !url.includes('about')) await expect(page.locator('body')).not.toContainText('Calibre');
       else await expect(page.locator('main')).toContainText('Calibre');
       const { violations } = await new AxeBuilder({ page }).analyze();
@@ -33,7 +35,12 @@ for (const [bg, en] of pages)
 test('stale warning appears when the browser clock is a year ahead', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2027-12-23'));
   await page.goto('/en/duties/');
-  await expect(page.locator('[data-stale] p')).toBeVisible();
+  await expect(page.locator('[data-stale]')).toBeVisible();
+});
+test('without JavaScript the visitor is told to look at the date', async ({ browser }) => {
+  const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
+  await page.goto('http://127.0.0.1:4399/en/duties/');
+  await expect(page.locator('header')).toContainText('more than six months');
 });
 test('printed duties page shows every duty and hides navigation', async ({ page }) => {
   await page.goto('/en/duties/');

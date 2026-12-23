@@ -30,7 +30,8 @@ const nav = ['check', 'duties', 'basics', 'penalties', 'about'] as const;
     <a class="skip" href="#main">{c.skip[lang]}</a>
     <header>
       {site.status === 'draft' && <div class="notice" data-draft><p class="wrap">{c.draft[lang]}</p></div>}
-      <div class="notice" role="status" data-stale={site.lastReview}><p class="wrap" hidden>{c.stale[lang]}</p></div>
+      <div class="notice" role="status" data-stale={site.lastReview} hidden><p class="wrap">{c.stale[lang]}</p></div>
+      <noscript><div class="notice"><p class="wrap">{c.staleNoscript[lang]}</p></div></noscript>
       <div class="wrap bar">
         <a class="brand" href={routes.home[lang]}>{site.name[lang]}</a>
         <nav aria-label={c.menu[lang]}>
@@ -55,8 +56,7 @@ const nav = ['check', 'duties', 'basics', 'penalties', 'about'] as const;
 
       // Runs in the visitor's browser, so the warning appears even if nobody rebuilds the site.
       const box = document.querySelector<HTMLElement>('[data-stale]')!;
-      if (isStale(box.dataset.stale!, new Date())) box.querySelector('p')!.hidden = false;
-      else box.hidden = true;
+      box.hidden = !isStale(box.dataset.stale!, new Date());
       window.addEventListener('beforeprint', () => document.querySelectorAll('details').forEach((d) => (d.open = true)));
       document.querySelectorAll('[data-print]').forEach((b) => b.addEventListener('click', () => window.print()));
     </script>
