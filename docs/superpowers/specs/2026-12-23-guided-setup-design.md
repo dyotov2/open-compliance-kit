@@ -1,6 +1,6 @@
 # Guided setup with Claude, design
 
-Status: written on 23 December 2026, waiting for Dimitar's approval. It builds on the [release 1 design](2026-12-23-open-compliance-kit-design.md).
+Status: approved by Dimitar on 23 December 2026. It builds on the [release 1 design](2026-12-23-open-compliance-kit-design.md).
 
 ## What Dimitar asked for
 
