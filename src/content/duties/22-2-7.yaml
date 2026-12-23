@@ -1,0 +1,30 @@
+id: "22-2-7"
+order: 10
+article: { bg: "чл. 22, ал. 2, т. 7", en: "Art. 22(2)(7)" }
+appliesTo: [all]
+edition: "ДВ 55/2026"
+reviewed: "2026-12-23"
+approved: false
+iso27001: ["7.3", "A.5.17", "A.6.3", "A.8.7"]
+title:
+  bg: "Основни навици за сигурност и обучение"
+  en: "Basic security habits and training"
+meaning:
+  bg: >-
+    Законът изисква мерките ви да включват основни киберхигиенни практики и обучение по киберсигурност. Киберхигиена са ежедневните навици, които пазят компютрите, мрежите и данните в добро състояние. Законът споменава в определението си редовна поддръжка, управление на достъпа, повишаване на осведомеността и обучение на служителите.
+  en: >-
+    The law asks that your measures include basic cyber hygiene practices and cybersecurity training. Cyber hygiene means the everyday habits that keep computers, networks and data in good condition. The law's definition mentions regular maintenance, managing access, raising awareness and training staff.
+lowCost:
+  bg: >-
+    Добро начало е една страница с пет до десет правила за всички. Например различна парола за всяка услуга, заключване на екрана, обновяване навреме и потвърждаване по телефона при промяна на банкова сметка. Дайте я на новите служители още първия ден. Няколко пъти в годината обсъждайте за десет минути истински пример за измамно съобщение. Проверете дали вградената в Windows защита от вируси е включена. Това са предложения, а не изисквания на чл. 22.
+  en: >-
+    A good start is one page with five to ten rules for everyone. For example, a different password for each service, locking the screen, updating on time and confirming by phone when a bank account changes. Give it to new staff on their first day. A few times a year, spend ten minutes discussing a real example of a scam message. Check that the virus protection built into Windows is on. These are suggestions and not requirements of Art. 22.
+evidence:
+  bg:
+    - "Страницата с правилата за служителите"
+    - "Списък на преминалите обучение с дати"
+    - "Пример за напомняне, изпратено до екипа"
+  en:
+    - "The page of rules for staff"
+    - "A list of who has been trained, with dates"
+    - "An example of a reminder sent to the team"

@@ -1,0 +1,64 @@
+---
+import '@fontsource-variable/sofia-sans/wght.css';
+import '@fontsource-variable/sofia-sans-condensed/wght.css';
+import '../styles/tokens.css';
+import '../styles/site.css';
+import { site } from '../config/site';
+import copy from '../data/copy.yaml';
+import { edition, formatDate, other, routes } from '../lib/i18n';
+import type { Lang, Text } from '../lib/schema';
+
+interface Props { lang: Lang; title: string; description: string; path: Text }
+const { lang, title, description, path } = Astro.props;
+const c = copy.common;
+const nav = ['check', 'duties', 'basics', 'penalties', 'about'] as const;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{`${title} | ${site.name[lang]}`}</title>
+    <meta name="description" content={description} />
+    {site.status === 'draft' && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" hreflang="bg" href={path.bg} />
+    <link rel="alternate" hreflang="en" href={path.en} />
+  </head>
+  <body>
+    <a class="skip" href="#main">{c.skip[lang]}</a>
+    <header>
+      {site.status === 'draft' && <div class="notice" data-draft><p class="wrap">{c.draft[lang]}</p></div>}
+      <div class="notice" role="status" data-stale={site.lastReview}><p class="wrap" hidden>{c.stale[lang]}</p></div>
+      <div class="wrap bar">
+        <a class="brand" href={routes.home[lang]}>{site.name[lang]}</a>
+        <nav aria-label={c.menu[lang]}>
+          <ul>
+            {nav.map((k) => (
+              <li><a href={routes[k][lang]} aria-current={path[lang].startsWith(routes[k][lang]) ? 'page' : undefined}>{copy.nav[k][lang]}</a></li>
+            ))}
+          </ul>
+        </nav>
+        <a class="lang" href={path[other(lang)]} lang={other(lang)} hreflang={other(lang)}>{c.otherLang[lang]}</a>
+      </div>
+    </header>
+    <main id="main" class="wrap" tabindex="-1"><slot /></main>
+    <footer>
+      <div class="wrap stack">
+        <p><strong>{c.notAdvice[lang]}</strong> {c.ordinance[lang]}</p>
+        <p>{c.edition[lang]} <span class="ref">{edition(site.edition, lang)}</span>, {c.checked[lang]} {formatDate(site.lastReview, lang)}.</p>
+      </div>
+    </footer>
+    <script>
+      import { isStale } from '../lib/freshness';
+
+      // Runs in the visitor's browser, so the warning appears even if nobody rebuilds the site.
+      const box = document.querySelector<HTMLElement>('[data-stale]')!;
+      if (isStale(box.dataset.stale!, new Date())) box.querySelector('p')!.hidden = false;
+      else box.hidden = true;
+      window.addEventListener('beforeprint', () => document.querySelectorAll('details').forEach((d) => (d.open = true)));
+      document.querySelectorAll('[data-print]').forEach((b) => b.addEventListener('click', () => window.print()));
+    </script>
+  </body>
+</html>

@@ -1,0 +1,9 @@
+id: "suppliers"
+order: 9
+article: { bg: "чл. 22, ал. 2, т. 4", en: "Art. 22(2)(4)" }
+title:
+  bg: "Доставчици с достъп до данните ви"
+  en: "Suppliers with access to your data"
+action:
+  bg: "Направете списък на външните фирми, които имат достъп до вашите системи или данни, например ИТ поддръжка, счетоводство и облачни услуги. Попитайте всяка как пази данните ви и колко бързо ще ви каже при инцидент. Запишете отговора в договора или поне в имейл. Спирайте достъпа, когато работата приключи."
+  en: "List the outside companies that have access to your systems or data, such as IT support, accounting and cloud services. Ask each one how it protects your data and how quickly it will tell you about an incident. Put the answer in the contract, or at least in an email. Close their access when the work ends."

@@ -1,0 +1,9 @@
+id: "incident-first-steps"
+order: 8
+article: { bg: "чл. 22, ал. 2, т. 2", en: "Art. 22(2)(2)" }
+title:
+  bg: "Първи стъпки при инцидент"
+  en: "First steps in an incident"
+action:
+  bg: "Напишете една страница с телефоните на отговорника, ИТ фирмата, банката и застрахователя. Добавете първите стъпки, а именно да изключите засегнатия компютър от мрежата, да не изтривате нищо, да се обадите на отговорника и да запишете часа. Разпечатайте я, защото при инцидент файловете може да са недостъпни. Веднъж годишно я пробвайте с измислен случай."
+  en: "Write one page with phone numbers for the responsible person, the IT company, the bank and the insurer. Add the first steps, which are to disconnect the affected computer from the network, delete nothing, call the responsible person and note the time. Print it, because files may be out of reach. Once a year, try it with a made-up case."

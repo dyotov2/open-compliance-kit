@@ -1,0 +1,35 @@
+---
+import copy from '../data/copy.yaml';
+import penalties from '../data/penalties.yaml';
+import Base from '../layouts/Base.astro';
+import { fill, formatNumber, routes } from '../lib/i18n';
+import type { Lang } from '../lib/schema';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = copy.penalties;
+const amount = (p: any) =>
+  fill((p.turnoverPercent ? c.rangeTurnover : c.range)[lang], {
+    min: formatNumber(p.min, lang), max: formatNumber(p.max, lang), pct: formatNumber(p.turnoverPercent ?? 0, lang),
+  });
+---
+
+<Base lang={lang} title={c.title[lang]} description={c.lead[lang]} path={routes.penalties}>
+  <div class="stack">
+    <h1>{c.title[lang]}</h1>
+    <p class="lead">{c.lead[lang]}</p>
+  </div>
+  <section>
+    {penalties.map((p: any) => (
+      <article class="penalty">
+        <h2 style="font-size: var(--h3)">{p.who[lang]}</h2>
+        <p class="amount">{amount(p)}</p>
+        <div class="stack">
+          <p>{p.breach[lang]} <span class="ref">{p.article[lang]}</span></p>
+          {p.note && <p class="small">{p.note[lang]}</p>}
+        </div>
+      </article>
+    ))}
+  </section>
+  <section class="stack"><p>{c.factors[lang]}</p><p>{c.other[lang]}</p></section>
+</Base>

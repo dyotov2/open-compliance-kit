@@ -1,0 +1,30 @@
+id: "22-2-1"
+order: 4
+article: { bg: "чл. 22, ал. 2, т. 1", en: "Art. 22(2)(1)" }
+appliesTo: [all]
+edition: "ДВ 55/2026"
+reviewed: "2026-12-23"
+approved: false
+iso27001: ["5.2", "6.1.2", "A.5.1"]
+title:
+  bg: "Правила за оценка на риска и за защита на системите"
+  en: "Rules for assessing risk and protecting systems"
+meaning:
+  bg: >-
+    Законът изисква мерките ви да включват политики за анализ на риска и за сигурност на информационните системи. Политика означава правила, които дружеството е приело и спазва. Едните правила показват как преценявате какво може да се обърка и колко сериозно е то. Другите показват как пазите компютрите, програмите и данните си. Тази точка не определя обем или образец.
+  en: >-
+    The law asks that your measures include policies on risk analysis and on the security of information systems. A policy means rules the company has adopted and follows. One set shows how you judge what could go wrong and how serious it is. The other shows how you protect your computers, software and data. This item does not set a length or a template.
+lowCost:
+  bg: >-
+    Добро начало е един документ от две страници на обикновен език. В първата част напишете кой прави оценката на риска, кога и как. Във втората изброете основните правила, например за пароли, обновяване на програмите, резервни копия и работа от вкъщи. Изпратете документа на всички и го преглеждайте веднъж годишно. Това е предложение, а не форма, наложена от чл. 22.
+  en: >-
+    A good start is a single two-page document in plain language. In the first part, write who assesses the risks, when and how. In the second, list the main rules, for example on passwords, software updates, backups and working from home. Send the document to everyone and review it once a year. This is a suggestion and not a format set by the law.
+evidence:
+  bg:
+    - "Приетите правила с дата и подпис"
+    - "Последната оценка на риска"
+    - "Имейл или списък, който показва, че служителите са запознати"
+  en:
+    - "The adopted rules with a date and signature"
+    - "The latest risk assessment"
+    - "An email or a list showing that staff have seen the rules"

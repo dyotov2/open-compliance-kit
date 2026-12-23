@@ -1,0 +1,9 @@
+id: "device-encryption"
+order: 10
+article: { bg: "чл. 22, ал. 2, т. 8", en: "Art. 22(2)(8)" }
+title:
+  bg: "Криптирани лаптопи и телефони"
+  en: "Encrypted laptops and phones"
+action:
+  bg: "Включете криптирането на лаптопите и телефоните. То прави данните нечетими за човек, който намери или открадне устройството. Много устройства имат тази функция вградена. Поискайте от ИТ фирмата да провери всяко и да отбележи резултата в списъка ви. Пазете ключовете за възстановяване отделно от устройствата и задайте автоматично заключване на екрана."
+  en: "Turn on encryption for laptops and phones. It makes the data unreadable to someone who finds or steals the device. Many devices have this built in. Ask your IT company to check each one and note the result in your list. Keep the recovery keys separate from the devices and set screens to lock automatically."

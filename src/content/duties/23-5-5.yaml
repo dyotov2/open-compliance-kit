@@ -1,0 +1,26 @@
+id: "23-5-5"
+order: 21
+article: { bg: "чл. 23, ал. 5, т. 5", en: "Art. 23(5)(5)" }
+appliesTo: [all]
+edition: "ДВ 55/2026"
+reviewed: "2026-12-23"
+approved: false
+iso27001: ["A.5.26", "A.5.27"]
+title:
+  bg: "Когато инцидентът продължава повече от месец"
+  en: "When the incident is still open after a month"
+meaning:
+  bg: "Ако не сте се справили с инцидента до крайния срок за окончателния доклад, изпращате междинен доклад. В него включвате това, което вече знаете от съдържанието на окончателния доклад, тоест описание, въздействие, вероятна причина и мерки. След като се справите с инцидента, имате до един месец да изпратите окончателния доклад. Докладите се подават до СЕРИКС (секторния екип за реагиране при инциденти)."
+  en: "If you have not dealt with the incident by the deadline for the final report, you send an interim report. In it you include what you already know of the final report content, meaning the description, impact, likely cause and measures. Once you have dealt with the incident, you have up to one month to send the final report. The reports go to СЕРИКС (the incident response team for your sector)."
+lowCost:
+  bg: "Добро начало е около седмица преди крайния срок да прецените дали ще приключите навреме. Ако не, използвайте формата на окончателния доклад и отбележете кои части още не са ясни. Решете предварително какво за вас означава, че сте се справили, например услугите работят и причината е отстранена. Запишете датата, на която това е станало, и новия краен срок."
+  en: "A good start is to judge about a week before the deadline whether you will finish in time. If not, use the layout of the final report and mark which parts are not yet clear. Decide in advance what dealing with the incident means for you, for example that services work and the cause has been removed. Write down the date this happened and the new deadline."
+evidence:
+  bg:
+    - "Копие от междинния доклад и датата на изпращане"
+    - "Бележка кога и защо сте приели, че сте се справили с инцидента"
+    - "Копие от окончателния доклад"
+  en:
+    - "A copy of the interim report and the date it was sent"
+    - "A note of when and why you considered the incident dealt with"
+    - "A copy of the final report"

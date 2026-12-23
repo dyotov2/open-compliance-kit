@@ -1,0 +1,28 @@
+id: "23-2"
+order: 22
+article: { bg: "чл. 23, ал. 2 и 4", en: "Art. 23(2) and (4)" }
+appliesTo: [all]
+edition: "ДВ 55/2026"
+reviewed: "2026-12-23"
+approved: false
+iso27001: ["7.4", "A.5.24", "A.5.26"]
+title:
+  bg: "Какво казвате на клиентите си"
+  en: "What you tell your customers"
+meaning:
+  bg: "Когато е подходящо, уведомявате без ненужно забавяне клиентите си за значителен инцидент, който вероятно ще засегне неблагоприятно услугите ви за тях. Може да отложите това само при изключителни обстоятелства, ако съобщението може да застраши разследването и националният компетентен орган е съгласен. При значителна киберзаплаха казвате на клиентите, които може да пострадат, какво могат да направят, за да се предпазят. Когато е целесъобразно, им съобщавате и каква е заплахата."
+  en: "Where appropriate, you tell your customers without undue delay about a significant incident that is likely to harm the services you provide to them. You may delay this only in exceptional circumstances, if telling them could put the investigation at risk and the national competent authority agrees. If there is a significant cyber threat, you tell the customers who may be affected what they can do to protect themselves. Where appropriate, you also tell them what the threat is."
+lowCost:
+  bg: "Добро начало е да пазите актуален списък с имейли и телефони на клиентите и извън основната си система. Пригответе две кратки чернови, една за инцидент и една за заплаха, например фалшиви фактури от ваше име. Напишете какво се е случило, какво засяга клиента, какво да направи и къде да се обади. Решете кой одобрява текста, преди да бъде изпратен."
+  en: "A good start is to keep an up-to-date list of customer emails and phone numbers outside your main system as well. Prepare two short drafts, one for an incident and one for a threat, such as fake invoices sent in your name. Say what happened, how it affects the customer, what to do and where to call. Decide who approves the text before it goes out."
+evidence:
+  bg:
+    - "Чернови на съобщения до клиенти"
+    - "Копие от изпратено съобщение с дата"
+    - "Бележка защо сте решили да уведомите или да не уведомите клиентите"
+    - "Съгласието на компетентния орган, ако сте отложили съобщението"
+  en:
+    - "Draft messages to customers"
+    - "A copy of a message you sent, with its date"
+    - "A note of why you decided to tell or not to tell customers"
+    - "The competent authority's agreement, if you delayed the message"

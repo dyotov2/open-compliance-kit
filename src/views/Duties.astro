@@ -1,0 +1,60 @@
+---
+import DutyBody from '../components/DutyBody.astro';
+import { site } from '../config/site';
+import copy from '../data/copy.yaml';
+import Base from '../layouts/Base.astro';
+import { allDuties } from '../lib/content';
+import { dutyPath, routes } from '../lib/i18n';
+import type { Lang } from '../lib/schema';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = copy.duties;
+const t = copy.tools;
+const duties = await allDuties();
+const groupOf = (id: string) => (id.startsWith('21-') ? 'management' : id.startsWith('23-') ? 'incidents' : id.startsWith('6-') || id.startsWith('27') ? 'state' : 'measures');
+const groups = (['management', 'measures', 'incidents', 'state'] as const).map((key) => ({ key, items: duties.filter((d) => groupOf(d.id) === key) }));
+---
+
+<Base lang={lang} title={c.title[lang]} description={c.lead[lang]} path={routes.duties}>
+  <div class="stack">
+    <h1>{c.title[lang]}</h1>
+    <p class="lead">{c.lead[lang]}</p>
+    <div class="actions"><button class="button quiet" type="button" data-print>{copy.common.print[lang]}</button></div>
+  </div>
+  {groups.map(({ key, items }) => (
+    <section id={key}>
+      <h2>{c[key][lang]}</h2>
+      {key === 'incidents' && (
+        <div class="stack">
+          <h3 style="margin-top: 1rem">{c.timelineTitle[lang]}</h3>
+          <ol class="deadlines">
+            {c.timeline.map((s: any) => <li><strong>{s.when[lang]}</strong>{s.what[lang]}<br /><span class="ref">{s.ref[lang]}</span></li>)}
+          </ol>
+          <p class="small">{c.timelineNote[lang]}</p>
+        </div>
+      )}
+      <div class="duty-list">
+        {items.map((d) => (
+          <details class="duty" id={`d-${d.id}`}>
+            <summary><span class="ref">{d.article[lang]}</span><h3>{d.title[lang]}</h3></summary>
+            <DutyBody duty={d} lang={lang}>
+              <p class="no-print"><a href={dutyPath(d.id)[lang]}>{c.permalink[lang]}</a></p>
+            </DutyBody>
+          </details>
+        ))}
+      </div>
+      {key === 'measures' && <p class="small" style="margin-top: 1rem">{c.item12[lang]}</p>}
+    </section>
+  ))}
+  <section class="no-print">
+    <h2>{t.title[lang]}</h2>
+    <div class="tools">
+      <div class="stack"><h3>{t.csvTitle[lang]}</h3><p>{t.csv[lang]}</p><p><a href={`/export/zks-${lang}.csv`} download>{t.csvLink[lang]}</a></p></div>
+      <div class="stack">
+        <h3>{t.proboTitle[lang]}</h3><p>{t.probo[lang]}</p><p><a href={`/export/probo-zks-${lang}.json`} download>{t.proboLink[lang]}</a></p>
+        {site.deployUrl && <><p>{t.deploy[lang]}</p><p><a class="button quiet" href={site.deployUrl}>{t.deployLink[lang]}</a></p></>}
+      </div>
+    </div>
+  </section>
+</Base>

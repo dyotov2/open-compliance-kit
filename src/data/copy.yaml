@@ -1,0 +1,276 @@
+# All page texts except questions, duties, basics and penalties.
+common:
+  skip: { bg: "Към съдържанието", en: "Skip to content" }
+  menu: { bg: "Страници", en: "Pages" }
+  otherLang: { bg: "English", en: "Български" }
+  draft:
+    bg: "Това е чернова. Текстовете още не са прегледани от юрист, затова не вземайте решения само по тях."
+    en: "This is a draft. A lawyer has not reviewed the texts yet, so do not base decisions on them alone."
+  stale:
+    bg: "Последната ни проверка на закона е отпреди повече от шест месеца. Възможно е той да е променен. Сверете с действащия текст."
+    en: "We last checked the law more than six months ago. It may have changed. Compare with the text now in force."
+  notAdvice: { bg: "Обща информация, а не правен съвет.", en: "General information, not legal advice." }
+  edition: { bg: "Закон за киберсигурност, редакция", en: "Cybersecurity Act, edition" }
+  checked: { bg: "проверена на", en: "checked on" }
+  ordinance:
+    bg: "Законът се допълва от наредби с минимални мерки. Те може да искат повече от описаното тук. Засега не ги обхващаме."
+    en: "Ordinances with minimum measures add to the Act. They may ask for more than is described here. We do not cover them yet."
+  print: { bg: "Отпечатай", en: "Print" }
+nav:
+  check: { bg: "Проверка", en: "Check" }
+  duties: { bg: "Задължения", en: "Duties" }
+  basics: { bg: "За доставчици", en: "For suppliers" }
+  penalties: { bg: "Санкции", en: "Penalties" }
+  about: { bg: "За проекта", en: "About" }
+home:
+  title: { bg: "Законът за киберсигурност, обяснен за малки фирми", en: "The Bulgarian Cybersecurity Act, explained for small companies" }
+  lead:
+    bg: "Разберете за около пет минути дали законът важи за вас. Ако важи, ще видите какво иска и как да започнете с малък бюджет."
+    en: "Find out in about five minutes whether the Act applies to you. If it does, you will see what it asks and how to start on a small budget."
+  start: { bg: "Започнете проверката", en: "Start the check" }
+  privacy:
+    bg: "Безплатно е и без регистрация. Отговорите остават в браузъра ви."
+    en: "It is free and needs no registration. Your answers stay in your browser."
+  lawTitle: { bg: "Така го казва законът", en: "How the law says it" }
+  plainTitle: { bg: "Това означава", en: "What it means" }
+  plain:
+    bg: "Ако имате 50 или повече служители и работите в някой от 17 сектора, например храни, здравеопазване, транспорт или ИТ услуги, законът най-вероятно важи за вас. Някои по-малки фирми също попадат в него."
+    en: "If you have 50 or more staff and work in one of 17 sectors, such as food, health, transport or IT services, the Act most likely applies to you. Some smaller companies are covered too."
+  pathsTitle: { bg: "Какво ще намерите тук", en: "What you will find here" }
+  dutiesTitle: { bg: "Ако законът важи за вас", en: "If the Act applies to you" }
+  duties:
+    bg: "Всяко задължение на обикновен език, с посочен член, евтин начин да започнете и примери какво да покажете при проверка."
+    en: "Every duty in plain language, with its article, a low-cost way to start and examples of what to show an inspector."
+  dutiesLink: { bg: "Вижте задълженията", en: "See the duties" }
+  basicsTitle: { bg: "Ако не важи, но клиент ви пита за сигурността", en: "If it does not, but a customer asks about your security" }
+  basics:
+    bg: "Десет основни мерки, за които големите клиенти обикновено питат доставчиците си."
+    en: "Ten basic measures that large customers usually ask their suppliers about."
+  basicsLink: { bg: "Вижте десетте мерки", en: "See the ten measures" }
+check:
+  title: { bg: "Важи ли законът за вас?", en: "Does the Act apply to you?" }
+  intro:
+    bg: "Отговорете според това, което знаете. Ако не сте сигурни, изберете „Не знам“ и накрая ще видите какво да проверите."
+    en: "Answer with what you know. If you are not sure, choose “I do not know” and at the end you will see what to look up."
+  noscript:
+    bg: "За проверката е нужен JavaScript. Без него може да прочетете задълженията."
+    en: "The check needs JavaScript. Without it you can still read the duties."
+  unknown: { bg: "Не знам", en: "I do not know" }
+  next: { bg: "Напред", en: "Next" }
+  back: { bg: "Назад", en: "Back" }
+  finish: { bg: "Покажи резултата", en: "Show the result" }
+  progress: { bg: "Въпрос {n} от {total}", en: "Question {n} of {total}" }
+  error: { bg: "Изберете отговор, за да продължите.", en: "Choose an answer to continue." }
+  change: { bg: "Променете отговорите", en: "Change your answers" }
+  restart: { bg: "Започнете отначало", en: "Start again" }
+  sources: { bg: "На какво се основава резултатът", en: "What this result is based on" }
+  findOut: { bg: "Какво да проверите, за да получите по-точен отговор", en: "What to look up for a clearer answer" }
+  notes: { bg: "Имайте предвид и това", en: "Also keep this in mind" }
+  answers: { bg: "Вашите отговори", en: "Your answers" }
+  estimate:
+    bg: "Това е ориентир според вашите отговори, а не официално решение. Статута ви определят законът и компетентните органи."
+    en: "This is a guide based on your answers, not an official decision. Your status is decided by the law and the competent authorities."
+results:
+  outside-kit:
+    title: { bg: "Законът важи за вас, но още не описваме вашия случай", en: "The Act applies to you, but we do not describe your case yet" }
+    text:
+      bg: "Публичните организации, съдебната власт и организациите, които предоставят обществени услуги по електронен път или извършват критични научни изследвания, имат собствени правила. Този сайт е за частни фирми. Обърнете се към юрист или към компетентния орган за вашия сектор."
+      en: "Public bodies, the judiciary, and organisations that provide public services electronically or do critical research have rules of their own. This site is for private companies. Ask a lawyer or the competent authority for your sector."
+  essential:
+    title: { bg: "Вероятно сте съществен субект", en: "You are likely an essential entity" }
+    text:
+      bg: "Законът най-вероятно важи за вас в по-строгата категория. Трябва да управлявате риска, да съобщавате за значителни инциденти в кратки срокове и ръководството ви да преминава обучение."
+      en: "The Act most likely applies to you in the stricter category. You need to manage risk, report significant incidents within short deadlines, and your management needs training."
+  important:
+    title: { bg: "Вероятно сте важен субект", en: "You are likely an important entity" }
+    text:
+      bg: "Законът най-вероятно важи за вас. Мерките за сигурност и сроковете за съобщаване на инциденти са същите като при съществените субекти. Санкциите са по-ниски."
+      en: "The Act most likely applies to you. The security measures and the incident reporting deadlines are the same as for essential entities. The penalties are lower."
+  limited:
+    title: { bg: "Вероятно имате само някои задължения", en: "You likely have only some duties" }
+    text:
+      bg: "Регистрирате домейни, затова законът вероятно иска от вас да поддържате точни данни за тях и да съобщите за себе си на компетентния орган. Общите мерки за сигурност се отнасят за съществените и важните субекти."
+      en: "You register domain names, so the Act likely asks you to keep accurate data about them and to report your own details to the competent authority. The general security measures are for essential and important entities."
+  possible:
+    title: { bg: "Възможно е законът да важи за вас", en: "The Act may apply to you" }
+    text:
+      bg: "С тези отговори не може да се каже със сигурност. Не приемайте, че сте извън закона. Проверете посоченото по-долу и направете проверката отново, или попитайте юрист."
+      en: "These answers are not enough to say for certain. Do not assume the Act does not apply. Look up the points below and take the check again, or ask a lawyer."
+  not-covered:
+    title: { bg: "Законът вероятно не важи за вас", en: "The Act probably does not apply to you" }
+    text:
+      bg: "Според отговорите ви не попадате в обхвата му. Все пак клиенти, които са в обхвата, може да ви питат как пазите данните им. Десет основни мерки ще ви помогнат да отговорите."
+      en: "Based on your answers you are outside its scope. Customers who are covered may still ask how you protect their data. Ten basic measures will help you answer."
+flags:
+  maybe-essential:
+    bg: "Възможно е да сте в по-строгата категория на съществените субекти. Проверете това, преди да приемете, че сте само важен субект."
+    en: "You may be in the stricter category of essential entities. Check this before assuming you are only an important entity."
+  dora:
+    bg: "Работите във финансовия сектор. За много финансови фирми важи европейският регламент DORA (Регламент (ЕС) 2022/2554), който има свои правила за сигурност и докладване. Проверете кои от тях заместват този закон за вас. Още не ги описваме."
+    en: "You work in the financial sector. The EU regulation DORA (Regulation (EU) 2022/2554) applies to many financial companies and has its own security and reporting rules. Check which of them replace this Act for you. We do not describe them yet."
+  other-country:
+    bg: "Може да се прилага законът на друга държава от ЕС вместо българския. Проверете правилата там, където е фирмата ви или основното ѝ място на установяване."
+    en: "The law of another EU country may apply instead of the Bulgarian one. Check the rules where your company or its main establishment is."
+  eu-2024-2690:
+    bg: "За някои цифрови услуги има и подробни технически правила на ЕС (Регламент за изпълнение (ЕС) 2024/2690). Проверете дали вашата е сред тях. Още не ги описваме."
+    en: "Some digital services also have detailed EU technical rules (Implementing Regulation (EU) 2024/2690). Check whether yours is one of them. We do not describe them yet."
+  second-ordinance:
+    bg: "За съобщителните, удостоверителните и пощенските услуги законът предвижда отделна наредба с минимални мерки. Проверете дали вече е издадена."
+    en: "For communications, trust and postal services the Act provides for a separate ordinance with minimum measures. Check whether it has been issued."
+  authority-can-designate:
+    bg: "Работите в сектор от закона. Държавата може да определи и по-малка фирма за съществен или важен субект, ако услугата ѝ е особено важна. Ако получите такова писмо, направете проверката отново."
+    en: "You work in a sector the Act lists. The state can also name a smaller company as an essential or important entity if its service is especially important. If you receive such a letter, take the check again."
+findOut:
+  activities: { bg: "Дали дейността ви е сред изброените в приложения I и II на закона", en: "Whether your activity is listed in Annexes I and II of the Act" }
+  staff: { bg: "Средния брой на персонала за последната приключена година", en: "Your average number of staff for the last completed year" }
+  turnover: { bg: "Годишния оборот от отчета за приходите и разходите", en: "Your annual turnover from the income statement" }
+  assets: { bg: "Стойността на активите от счетоводния баланс", en: "The value of your assets from the balance sheet" }
+  sameSizeLastYear: { bg: "Броя на персонала, оборота и активите за предходната година", en: "Staff, turnover and assets for the year before" }
+  groupLinks:
+    bg: "Колко хора, какъв оборот и какви активи имат фирмите, с които сте свързани. Част от техните стойности или всички може да се добавят към вашите."
+    en: "How many people, what turnover and what assets the companies linked to yours have. Some or all of their figures may be added to yours."
+  designated: { bg: "Дали сте получавали писмо за статута си по закона", en: "Whether you have received a letter about your status under the Act" }
+  electronicPublicServices: { bg: "Дали ви е възложено да предоставяте обществени услуги по електронен път", en: "Whether you have been given the task of providing public services electronically" }
+  criticalResearch: { bg: "Дали научните ви изследвания са критични за някой от секторите в закона", en: "Whether your research is critical for one of the sectors in the Act" }
+  soleProvider: { bg: "Дали има друг доставчик на същата услуга в страната", en: "Whether anyone else in the country provides the same service" }
+  safetyImpact: { bg: "Какво би станало с хората и с други важни услуги, ако спрете работа", en: "What would happen to people and other vital services if you stopped working" }
+  jurisdiction: { bg: "В коя държава от ЕС е установена фирмата ви или основното ѝ място на установяване", en: "In which EU country your company or its main establishment is" }
+articles:
+  4-1: { bg: "чл. 4, т. 1", en: "Art. 4(1)" }
+  4-2: { bg: "чл. 4, т. 2", en: "Art. 4(2)" }
+  4-3: { bg: "чл. 4, т. 3", en: "Art. 4(3)" }
+  4-4: { bg: "чл. 4, т. 4", en: "Art. 4(4)" }
+  4-5: { bg: "чл. 4, т. 5", en: "Art. 4(5)" }
+  4-6: { bg: "чл. 4, т. 6", en: "Art. 4(6)" }
+  4-7: { bg: "чл. 4, т. 7", en: "Art. 4(7)" }
+  4-8: { bg: "чл. 4, т. 8", en: "Art. 4(8)" }
+  4-9: { bg: "чл. 4, т. 9", en: "Art. 4(9)" }
+  4a-1-1: { bg: "чл. 4а, ал. 1, т. 1", en: "Art. 4а(1)(1)" }
+  4a-1-2: { bg: "чл. 4а, ал. 1, т. 2", en: "Art. 4а(1)(2)" }
+  4a-1-3: { bg: "чл. 4а, ал. 1, т. 3", en: "Art. 4а(1)(3)" }
+  4a-1-4: { bg: "чл. 4а, ал. 1, т. 4", en: "Art. 4а(1)(4)" }
+  4a-1-5: { bg: "чл. 4а, ал. 1, т. 5", en: "Art. 4а(1)(5)" }
+  4a-1-6: { bg: "чл. 4а, ал. 1, т. 6", en: "Art. 4а(1)(6)" }
+  4a-1-7: { bg: "чл. 4а, ал. 1, т. 7", en: "Art. 4а(1)(7)" }
+  4a-2: { bg: "чл. 4а, ал. 2", en: "Art. 4а(2)" }
+  27a: { bg: "чл. 27а", en: "Art. 27а" }
+  6a: { bg: "чл. 6а", en: "Art. 6а" }
+duties:
+  title: { bg: "Какво иска законът от вас", en: "What the Act asks of you" }
+  lead:
+    bg: "Задълженията на съществените и важните субекти, на обикновен език. Жълтото показва къде е записано в закона."
+    en: "The duties of essential and important entities in plain language. Yellow shows where each one is in the Act."
+  meaning: { bg: "Какво иска законът", en: "What the law asks" }
+  lowCost: { bg: "Как да започнете с малък бюджет", en: "How to start on a small budget" }
+  evidence: { bg: "Какво може да покажете", en: "What you could show" }
+  onlyFor: { bg: "Само за", en: "Only for" }
+  isoNote: { bg: "Свързани изисквания и контроли от ISO 27001", en: "Related ISO 27001 clauses and controls" }
+  permalink: { bg: "Отделна страница за това задължение", en: "Separate page for this duty" }
+  all: { bg: "Към всички задължения", en: "Back to all duties" }
+  draftEntry: { bg: "Този текст още не е одобрен.", en: "This text has not been approved yet." }
+  management: { bg: "Ръководството", en: "Management" }
+  measures: { bg: "Мерките за сигурност", en: "Security measures" }
+  item12:
+    bg: "В чл. 22, ал. 2 има и точка 12. Тя повтаря за кого важат мерките и не добавя ново действие, затова не е отделно задължение тук."
+    en: "Art. 22(2) also has an item 12. It repeats who the measures are for and adds no new action, so it is not a separate duty here."
+  incidents: { bg: "Когато се случи инцидент", en: "When an incident happens" }
+  state: { bg: "Данни, които давате на държавата", en: "Details you give the state" }
+  timeline:
+    - when: { bg: "24 часа", en: "24 hours" }
+      what: { bg: "Ранно предупреждение", en: "Early warning" }
+      ref: { bg: "чл. 23, ал. 5, т. 1", en: "Art. 23(5)(1)" }
+    - when: { bg: "72 часа", en: "72 hours" }
+      what: { bg: "Уведомление за инцидент (24 часа за удостоверителни услуги)", en: "Incident notification (24 hours for trust services)" }
+      ref: { bg: "чл. 23, ал. 5, т. 2", en: "Art. 23(5)(2)" }
+    - when: { bg: "1 месец след уведомлението", en: "1 month after the notification" }
+      what: { bg: "Окончателен доклад", en: "Final report" }
+      ref: { bg: "чл. 23, ал. 5, т. 4", en: "Art. 23(5)(4)" }
+  timelineTitle: { bg: "Срокове при значителен инцидент", en: "Deadlines for a significant incident" }
+  timelineNote: { bg: "Първите два срока текат от установяването на инцидента.", en: "The first two deadlines run from when you detect the incident." }
+tools:
+  title: { bg: "Работете със задълженията във ваш инструмент", en: "Work with the duties in your own tool" }
+  csvTitle: { bg: "Таблица", en: "Spreadsheet" }
+  csv: { bg: "Отваря се в Excel, LibreOffice или Google Таблици. Добавете колони за отговорник и срок.", en: "Opens in Excel, LibreOffice or Google Sheets. Add columns for the person responsible and the due date." }
+  csvLink: { bg: "Изтеглете таблицата (CSV)", en: "Download the spreadsheet (CSV)" }
+  proboTitle: { bg: "Probo", en: "Probo" }
+  probo:
+    bg: "Probo е безплатна платформа с отворен код за управление на съответствието. Изтеглете файла, отворете Frameworks в Probo и го импортирайте."
+    en: "Probo is a free, open source platform for managing compliance. Download the file, open Frameworks in Probo and import it."
+  proboLink: { bg: "Изтеглете файла за Probo (JSON)", en: "Download the file for Probo (JSON)" }
+  deploy:
+    bg: "Нямате Probo? Инсталирайте го в собствените си профили в Railway и Supabase. Данните остават при вас. Двете услуги може да ви таксуват."
+    en: "No Probo yet? Install it in your own Railway and Supabase accounts. The data stays with you. Both services may charge you."
+  deployLink: { bg: "Инсталирайте Probo в Railway", en: "Install Probo on Railway" }
+basics:
+  title: { bg: "Десет мерки, за които клиентите питат", en: "Ten measures customers ask about" }
+  lead:
+    bg: "Тази страница е за фирми, за които законът не важи, но чиито клиенти се интересуват как пазите данните им. Това са добри практики, а не ваши законови задължения."
+    en: "This page is for companies the Act does not cover, whose customers want to know how you protect their data. These are good practices, not legal duties of yours."
+  why:
+    bg: "Защо ви питат? Фирмите в обхвата на закона трябва да следят и сигурността на доставчиците си."
+    en: "Why do they ask? Companies covered by the Act must also look after the security of their suppliers."
+  basedOn: { bg: "По мярката в", en: "Based on" }
+penalties:
+  title: { bg: "Какви са санкциите", en: "What the penalties are" }
+  lead:
+    bg: "Това са най-важните санкции за съществени и важни субекти. Списъкът не е пълен. Органът преценява размера според случая."
+    en: "These are the main penalties for essential and important entities. The list is not complete. The authority sets the amount case by case."
+  range: { bg: "от {min} до {max} евро", en: "{min} to {max} euro" }
+  rangeTurnover: { bg: "от {min} евро до по-високото от {max} евро и {pct} % от световния годишен оборот", en: "{min} euro up to the higher of {max} euro and {pct}% of worldwide annual turnover" }
+  who: { bg: "Кой", en: "Who" }
+  breach: { bg: "За какво", en: "For what" }
+  amount: { bg: "Размер", en: "Amount" }
+  factors:
+    bg: "При определяне на размера се гледа например дали нарушението е умишлено, дали се повтаря, какви вреди е причинило и какво сте направили, за да ги ограничите (чл. 29б)."
+    en: "The amount depends, for example, on whether the breach was intentional, whether it was repeated, what harm it caused and what you did to limit it (Art. 29б)."
+  other:
+    bg: "Законът предвижда и други мерки, например задължителни предписания (чл. 27и) и глоби за други нарушения (чл. 30)."
+    en: "The Act also provides for other measures, such as mandatory instructions (Art. 27и) and fines for other breaches (Art. 30)."
+about:
+  title: { bg: "За проекта", en: "About this project" }
+  lead:
+    bg: "Много малки фирми не могат да си позволят консултант, за да разберат какво иска законът от тях. Този сайт дава отговора безплатно и на разбираем език."
+    en: "Many small companies cannot afford a consultant to find out what the law asks of them. This site gives the answer for free and in plain language."
+  whoTitle: { bg: "Кой го прави", en: "Who makes it" }
+  who:
+    bg: "Автор е Димитър Йотов, който работи в сертификационната организация Calibre."
+    en: "The author is Dimitar Yotov, who works at the certification body Calibre."
+  impartial:
+    bg: "Използването на сайта не дава предимство при никаква сертификация. Тук няма да намерите оферти за сертификация."
+    en: "Using this site gives no advantage in any certification. You will find no certification offers here."
+  sourcesTitle: { bg: "Източници", en: "Sources" }
+  sources:
+    bg: "Текстовете са написани по консолидирания Закон за киберсигурност в lex.bg и Закона за малките и средните предприятия. Официален е само текстът в „Държавен вестник“."
+    en: "The texts are based on the consolidated Cybersecurity Act on lex.bg and the Small and Medium-sized Enterprises Act. Only the text in the State Gazette is official."
+  sourceLaw: { bg: "Закон за киберсигурност в lex.bg", en: "Cybersecurity Act on lex.bg (in Bulgarian)" }
+  sourceSme: { bg: "Закон за малките и средните предприятия в lex.bg", en: "Small and Medium-sized Enterprises Act on lex.bg (in Bulgarian)" }
+  missingTitle: { bg: "Какво още липсва", en: "What is still missing" }
+  missing:
+    bg:
+      - "Наредбите с минимални мерки по чл. 3"
+      - "Регламентът DORA за финансовия сектор"
+      - "Регламент за изпълнение (ЕС) 2024/2690 за някои цифрови услуги"
+      - "Правила за публични организации, съдебната власт и критични научни изследвания"
+      - "Списък на компетентните органи по сектори"
+    en:
+      - "The ordinances with minimum measures under Art. 3"
+      - "The DORA regulation for the financial sector"
+      - "Implementing Regulation (EU) 2024/2690 for some digital services"
+      - "Rules for public bodies, the judiciary and critical research"
+      - "A list of the competent authorities by sector"
+  privacyTitle: { bg: "Вашите данни", en: "Your data" }
+  privacy:
+    bg: "Сайтът няма профили, бисквитки или проследяване. Отговорите ви в проверката не се изпращат никъде и изчезват, когато затворите страницата."
+    en: "The site has no accounts, cookies or tracking. Your answers in the check are not sent anywhere and disappear when you close the page."
+  licenceTitle: { bg: "Свободно използване", en: "Free to use" }
+  licence:
+    bg: "Може да копирате и променяте текстовете, ако посочите източника (лиценз CC BY 4.0). Програмният код е с лиценз MIT."
+    en: "You may copy and change the texts if you credit the source (CC BY 4.0 licence). The code is under the MIT licence."
+  repo: { bg: "Програмен код и текстове", en: "Code and texts" }
+  aiNote:
+    bg: "Първите чернови на текстовете са създадени с помощта на изкуствен интелект."
+    en: "The first drafts of the texts were made with the help of artificial intelligence."
+notFound:
+  title: { bg: "Няма такава страница", en: "Page not found" }
+  text: { bg: "Адресът може да е сгрешен или страницата да е преместена.", en: "The address may be wrong or the page may have moved." }
+  home: { bg: "Към началото", en: "Go to the home page" }

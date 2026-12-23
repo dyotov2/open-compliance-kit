@@ -1,0 +1,20 @@
+---
+import DutyBody from '../components/DutyBody.astro';
+import copy from '../data/copy.yaml';
+import Base from '../layouts/Base.astro';
+import { dutyPath, routes } from '../lib/i18n';
+import type { Duty, Lang } from '../lib/schema';
+
+interface Props { lang: Lang; duty: Duty }
+const { lang, duty } = Astro.props;
+---
+
+<Base lang={lang} title={duty.title[lang]} description={duty.meaning[lang]} path={dutyPath(duty.id)}>
+  <article class="stack">
+    <p><a href={routes.duties[lang]}>{copy.duties.all[lang]}</a></p>
+    <h1>{duty.title[lang]}</h1>
+    <p><span class="ref">{duty.article[lang]}</span></p>
+    <DutyBody duty={duty} lang={lang} heading="h2" />
+  </article>
+</Base>
+<style is:global>.duty-body h2 { font: 700 var(--h3)/1.3 var(--body); margin: 0 0 0.3rem; }</style>

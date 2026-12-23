@@ -1,0 +1,28 @@
+---
+import copy from '../data/copy.yaml';
+import Base from '../layouts/Base.astro';
+import { allBasics } from '../lib/content';
+import { routes } from '../lib/i18n';
+import type { Lang } from '../lib/schema';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = copy.basics;
+const basics = await allBasics();
+---
+
+<Base lang={lang} title={c.title[lang]} description={c.lead[lang]} path={routes.basics}>
+  <div class="stack">
+    <h1>{c.title[lang]}</h1>
+    <p class="lead">{c.lead[lang]}</p>
+    <p>{c.why[lang]} <span class="ref">{lang === 'bg' ? 'чл. 22, ал. 2, т. 4' : 'Art. 22(2)(4)'}</span></p>
+    <div class="actions"><button class="button quiet" type="button" data-print>{copy.common.print[lang]}</button></div>
+  </div>
+  <section>
+    <ol class="basics">
+      {basics.map((b) => (
+        <li><div class="stack"><h2 style="font-size: var(--h3)">{b.title[lang]}</h2><p>{b.action[lang]}</p><p class="small">{c.basedOn[lang]} <span class="ref">{b.article[lang]}</span></p></div></li>
+      ))}
+    </ol>
+  </section>
+</Base>

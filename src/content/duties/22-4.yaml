@@ -1,0 +1,30 @@
+id: "22-4"
+order: 16
+article: { bg: "чл. 22, ал. 4", en: "Art. 22(4)" }
+appliesTo: [all]
+edition: "ДВ 55/2026"
+reviewed: "2026-12-23"
+approved: false
+iso27001: ["10.2", "A.5.36"]
+title:
+  bg: "Отстраняване на пропуските"
+  en: "Fixing the gaps"
+meaning:
+  bg: >-
+    Ако се установи, че не спазвате някоя от мерките по чл. 22, ал. 2, законът изисква да предприемете всички необходими, подходящи и пропорционални действия, за да отстраните пропуска. Усилието трябва да съответства на проблема. Тази алинея не посочва конкретен срок.
+  en: >-
+    If it is found that you do not meet one of the measures in Art. 22(2), the law asks you to take all necessary, suitable and proportionate action to correct the gap. The effort should match the problem. This paragraph does not set a specific deadline.
+lowCost:
+  bg: >-
+    Добро начало е списък с пропуските в обща таблица. За всеки запишете кога е открит, какво ще направите, кой отговаря и до кога. Започнете с най-рисковите. Ако нещо изисква пари или време, отбележете какво правите дотогава. След поправката проверете дали проблемът наистина е решен и запишете датата. Чл. 22 не изисква точно такава таблица, но тя показва, че действате.
+  en: >-
+    A good start is a list of the gaps in a shared table. For each one, record when it was found, what you will do, who is responsible and by when. Begin with the riskiest. If something needs money or time, note what you are doing in the meantime. After the fix, check that the problem is really solved and write down the date. Art. 22 does not require this exact table, but it shows that you are acting.
+evidence:
+  bg:
+    - "Таблица с пропуските, отговорниците и сроковете"
+    - "Доказателство за поправка, например снимка на екрана или фактура"
+    - "Дата на проверката, че проблемът е решен"
+  en:
+    - "A table of gaps, responsible people and deadlines"
+    - "Proof of a fix, such as a screenshot or an invoice"
+    - "The date you checked that the problem was solved"

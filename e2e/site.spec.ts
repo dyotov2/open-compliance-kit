@@ -1,0 +1,51 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+const pages = [
+  ['/', '/en/'], ['/proverka/', '/en/check/'], ['/zadalzheniya/', '/en/duties/'], ['/zadalzheniya/23-5-2/', '/en/duties/23-5-2/'],
+  ['/dostavchici/', '/en/supplier-basics/'], ['/sanktsii/', '/en/penalties/'], ['/za-proekta/', '/en/about/'],
+] as const;
+
+for (const [bg, en] of pages)
+  for (const [url, lang, twin] of [[bg, 'bg', en], [en, 'en', bg]] as const)
+    test(`${url} is sound`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      expect((await page.goto(url))!.status()).toBe(200);
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      await expect(page.locator('h1')).toHaveCount(1);
+      await expect(page.locator('a.lang')).toHaveAttribute('href', twin);
+      await expect(page.locator('[data-draft]')).toBeVisible();
+      await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex');
+      await expect(page.locator('[data-stale] p')).toBeHidden();
+      if (!url.includes('za-proekta') && !url.includes('about')) await expect(page.locator('body')).not.toContainText('Calibre');
+      else await expect(page.locator('main')).toContainText('Calibre');
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
+      await page.setViewportSize({ width: 360, height: 740 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+      expect(errors).toEqual([]);
+    });
+
+test('stale warning appears when the browser clock is a year ahead', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-12-23'));
+  await page.goto('/en/duties/');
+  await expect(page.locator('[data-stale] p')).toBeVisible();
+});
+test('printed duties page shows every duty and hides navigation', async ({ page }) => {
+  await page.goto('/en/duties/');
+  await page.emulateMedia({ media: 'print' });
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  await expect(page.locator('.duty-body:visible')).toHaveCount(26);
+  await expect(page.locator('header nav')).toBeHidden();
+});
+test('every internal link works', async ({ page, request }) => {
+  const seen = new Set<string>();
+  for (const [bg, en] of pages)
+    for (const url of [bg, en]) {
+      await page.goto(url);
+      for (const h of await page.locator('a[href^="/"]').evaluateAll((l) => l.map((a) => a.getAttribute('href')!.split('#')[0]!))) seen.add(h);
+    }
+  expect(seen.size).toBeGreaterThan(60);
+  for (const u of seen) expect((await request.get(u)).status(), u).toBe(200);
+});

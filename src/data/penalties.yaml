@@ -1,0 +1,80 @@
+- id: essential
+  article:
+    bg: "чл. 29, ал. 2"
+    en: "Art. 29(2)"
+  who:
+    bg: "Съществен субект"
+    en: "Essential entity"
+  breach:
+    bg: "Не изпълнява задълженията си по чл. 22 (мерки за сигурност) и чл. 23 (докладване на инциденти)"
+    en: "Does not meet its duties under Art. 22 (security measures) and Art. 23 (incident reporting)"
+  min: 25000
+  max: 10000000
+  turnoverPercent: 2
+  note:
+    bg: "Горната граница е по-високата от двете суми, 10 000 000 евро или 2 на сто от общия световен годишен оборот за предходната финансова година на предприятието, към което принадлежи субектът. Не се прилага за съществени субекти, които са административни органи. За нарушения, извършени до 1 юни 2026 г., размерът се намалява с 50 на сто (§ 51)."
+    en: "The upper limit is whichever is higher, EUR 10,000,000 or 2 percent of the total worldwide annual turnover, for the previous financial year, of the undertaking the entity belongs to. It does not apply to essential entities that are administrative bodies. For breaches committed up to 1 June 2026, the amount is reduced by 50 percent (§ 51)."
+- id: important
+  article:
+    bg: "чл. 29, ал. 3"
+    en: "Art. 29(3)"
+  who:
+    bg: "Важен субект"
+    en: "Important entity"
+  breach:
+    bg: "Не изпълнява задълженията по чл. 22 (мерки за сигурност) и чл. 23 (докладване на инциденти)"
+    en: "Does not meet the duties under Art. 22 (security measures) and Art. 23 (incident reporting)"
+  min: 12500
+  max: 7000000
+  turnoverPercent: 1.4
+  note:
+    bg: "Горната граница е по-високата от двете суми, 7 000 000 евро или 1,4 на сто от общия световен годишен оборот за предходната финансова година на предприятието, към което принадлежи субектът. За нарушения, извършени до 1 юни 2026 г., размерът се намалява с 50 на сто (§ 51)."
+    en: "The upper limit is whichever is higher, EUR 7,000,000 or 1.4 percent of the total worldwide annual turnover, for the previous financial year, of the undertaking the entity belongs to. For breaches committed up to 1 June 2026, the amount is reduced by 50 percent (§ 51)."
+- id: managers
+  article:
+    bg: "чл. 29, ал. 4"
+    en: "Art. 29(4)"
+  who:
+    bg: "Ръководители на административни органи, управители и членове на управителните органи на съществени и важни субекти"
+    en: "Heads of administrative bodies, managers and members of the management bodies of essential and important entities"
+  breach:
+    bg: "Нарушение на чл. 21 (одобряване и следене на мерките за сигурност, обучение на ръководството на всеки две години и обучение на служителите)"
+    en: "Breach of Art. 21 (approving and overseeing the security measures, management training every two years and staff training)"
+  min: 500
+  max: 5000
+  turnoverPercent: null
+  note:
+    bg: "Глобата е за самия ръководител, а не за фирмата. За нарушения, извършени до 1 юни 2026 г., размерът се намалява с 50 на сто (§ 51)."
+    en: "The fine is for the manager personally, not for the company. For breaches committed up to 1 June 2026, the amount is reduced by 50 percent (§ 51)."
+- id: measure
+  article:
+    bg: "чл. 28, ал. 1"
+    en: "Art. 28(1)"
+  who:
+    bg: "Съществен или важен субект"
+    en: "Essential or important entity"
+  breach:
+    bg: "Не изпълнява задължително предписание или разпореждане на компетентния орган по чл. 27и, ал. 1, т. 2 до 7"
+    en: "Does not comply with a mandatory instruction or order of the competent authority under Art. 27и(1)(2) to (7)"
+  min: 2500
+  max: 12000
+  turnoverPercent: null
+  note:
+    bg: "Предупрежденията по т. 1 не са включени. За нарушения, извършени до 1 юни 2026 г., размерът се намалява с 50 на сто (§ 51)."
+    en: "Warnings under item 1 are not included. For breaches committed up to 1 June 2026, the amount is reduced by 50 percent (§ 51)."
+- id: measure-repeat
+  article:
+    bg: "чл. 28, ал. 2"
+    en: "Art. 28(2)"
+  who:
+    bg: "Съществен или важен субект"
+    en: "Essential or important entity"
+  breach:
+    bg: "Повторно неизпълнение на задължително предписание или разпореждане по чл. 27и, ал. 1, т. 2 до 7"
+    en: "Repeated failure to comply with a mandatory instruction or order under Art. 27и(1)(2) to (7)"
+  min: 5000
+  max: 25000
+  turnoverPercent: null
+  note:
+    bg: "За нарушения, извършени до 1 юни 2026 г., размерът се намалява с 50 на сто (§ 51)."
+    en: "For breaches committed up to 1 June 2026, the amount is reduced by 50 percent (§ 51)."

@@ -1,0 +1,11 @@
+---
+import { allDuties } from '../../../lib/content';
+import type { Duty as DutyData } from '../../../lib/schema';
+import Duty from '../../../views/Duty.astro';
+
+export const getStaticPaths = async () => (await allDuties()).map((duty) => ({ params: { id: duty.id }, props: { duty } }));
+interface Props { duty: DutyData }
+const { duty } = Astro.props;
+---
+
+<Duty lang="en" duty={duty} />

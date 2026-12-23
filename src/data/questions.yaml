@@ -1,6 +1,6 @@
 # Texts of the check. Options are shown in this order. "unknown" is added by the page.
 kind:
-  title: { bg: "Каква е организацията Ви?", en: "What kind of organisation are you?" }
+  title: { bg: "Каква е организацията ви?", en: "What kind of organisation are you?" }
   options:
     company: { bg: "Фирма или друга частна организация", en: "A company or other private organisation" }
     public-body: { bg: "Публична организация (министерство, община, държавно училище или друга)", en: "A public body (ministry, municipality, state school or other)" }
@@ -11,29 +11,29 @@ kind:
 activities:
   title: { bg: "С какво се занимавате?", en: "What do you do?" }
   help:
-    bg: "Отбележете всичко, което правите за клиенти, дори да е малка част от работата Ви."
+    bg: "Отбележете всичко, което правите за клиенти, дори да е малка част от работата ви."
     en: "Tick everything you do for customers, even if it is a small part of your business."
   none: { bg: "Нищо от изброеното", en: "None of these" }
 jurisdiction:
-  title: { bg: "Установена ли е фирмата Ви в България?", en: "Is your company established in Bulgaria?" }
+  title: { bg: "Установена ли е фирмата ви в България?", en: "Is your company established in Bulgaria?" }
   help:
     bg: "Това обикновено означава регистрация или постоянна дейност в страната."
     en: "This usually means it is registered here or runs a permanent operation here."
   digital:
-    title: { bg: "В България ли е основното Ви място на установяване в Европейския съюз?", en: "Is your main establishment in the European Union in Bulgaria?" }
+    title: { bg: "В България ли е основното ви място на установяване в Европейския съюз?", en: "Is your main establishment in the European Union in Bulgaria?" }
     help:
-      bg: "Най-често това е мястото, където се вземат решенията за киберсигурността. За Вашия вид услуги то определя коя държава Ви контролира."
+      bg: "Най-често това е мястото, където се вземат решенията за киберсигурността. За вашия вид услуги то определя коя държава ви контролира."
       en: "This is usually where decisions about cybersecurity are taken. For your type of service it decides which country supervises you."
   telecom:
     title: { bg: "Предоставяте ли съобщителните си услуги в България?", en: "Do you provide your communications services in Bulgaria?" }
     help:
-      bg: "За съобщителните услуги е важно къде са клиентите Ви, а не къде е регистрирана фирмата."
+      bg: "За съобщителните услуги е важно къде са клиентите ви, а не къде е регистрирана фирмата."
       en: "For communications services, what matters is where your customers are, not where the company is registered."
   options:
     yes: { bg: "Да", en: "Yes" }
     no: { bg: "Не", en: "No" }
 designated:
-  title: { bg: "Получавали ли сте писмо от държавен орган за статута Ви по Закона за киберсигурност?", en: "Has a state authority written to you about your status under the Cybersecurity Act?" }
+  title: { bg: "Получавали ли сте писмо от държавен орган за статута ви по Закона за киберсигурност?", en: "Has a state authority written to you about your status under the Cybersecurity Act?" }
   help:
     bg: "Проверете и по-старите писма. Определените преди години оператори на съществени услуги остават в обхвата."
     en: "Check older letters too. Operators of essential services named years ago stay covered."
@@ -45,7 +45,7 @@ designated:
     critical: { bg: "Да, като критичен субект", en: "Yes, as a critical entity" }
     unclear: { bg: "Да, но не е ясно като какъв", en: "Yes, but the category is not clear" }
 staff:
-  title: { bg: "Колко души работят при Вас?", en: "How many people work for you?" }
+  title: { bg: "Колко души работят при вас?", en: "How many people work for you?" }
   help:
     bg: "Ползвайте средния брой за последната приключена финансова година. Двама души на половин работен ден се броят за един."
     en: "Use the average for the last completed financial year. Two people working half time count as one."
@@ -54,7 +54,7 @@ staff:
     50to249: { bg: "От 50 до 249", en: "50 to 249" }
     ge250: { bg: "250 или повече", en: "250 or more" }
 turnover:
-  title: { bg: "Какъв е бил годишният Ви оборот?", en: "What was your annual turnover?" }
+  title: { bg: "Какъв е бил годишният ви оборот?", en: "What was your annual turnover?" }
   help:
     bg: "Вижте отчета за приходите и разходите за последната приключена година. Сумите са без ДДС."
     en: "Look at the income statement for the last completed year. Amounts exclude VAT."
@@ -63,9 +63,9 @@ turnover:
     le50: { bg: "Над 10 и до 50 милиона евро", en: "Over 10 and up to 50 million euro" }
     gt50: { bg: "Над 50 милиона евро", en: "Over 50 million euro" }
 assets:
-  title: { bg: "Каква е стойността на активите Ви?", en: "What is the value of your assets?" }
+  title: { bg: "Каква е стойността на активите ви?", en: "What is the value of your assets?" }
   help:
-    bg: "Това е общата сума на актива в счетоводния Ви баланс за същата година."
+    bg: "Това е общата сума на актива в счетоводния ви баланс за същата година."
     en: "This is the balance sheet total for the same year."
   options:
     le10: { bg: "До 10 милиона евро", en: "Up to 10 million euro" }
@@ -80,15 +80,15 @@ sameSizeLastYear:
     yes: { bg: "Да", en: "Yes" }
     no: { bg: "Не", en: "No" }
 groupLinks:
-  title: { bg: "Свързана ли е фирмата Ви с други фирми?", en: "Is your company linked to other companies?" }
+  title: { bg: "Свързана ли е фирмата ви с други фирми?", en: "Is your company linked to other companies?" }
   help:
-    bg: "Отговорете с „Да“, ако фирмата притежава 25 % или повече от друга фирма, или друга фирма притежава 25 % или повече от Вашата. Отговорете с „Да“ и ако един и същ собственик контролира и други фирми в същия или близък бранш."
+    bg: "Отговорете с „Да“, ако фирмата притежава 25 % или повече от друга фирма, или друга фирма притежава 25 % или повече от вашата. Отговорете с „Да“ и ако един и същ собственик контролира и други фирми в същия или близък бранш."
     en: "Answer “Yes” if your company owns 25% or more of another company, or another company owns 25% or more of yours. Also answer “Yes” if the same owner controls other companies in the same or a closely related line of business."
   options:
     no: { bg: "Не", en: "No" }
     yes: { bg: "Да", en: "Yes" }
 electronicPublicServices:
-  title: { bg: "Възложено ли Ви е да предоставяте обществени услуги по електронен път?", en: "Have you been given the task of providing public services electronically?" }
+  title: { bg: "Възложено ли ви е да предоставяте обществени услуги по електронен път?", en: "Have you been given the task of providing public services electronically?" }
   help:
     bg: "Например ако частна организация издава документи или приема заявления от граждани онлайн от името на държавата. Обикновен уебсайт или онлайн магазин не се брои."
     en: "For example, a private organisation that issues documents or takes applications from citizens online on behalf of the state. An ordinary website or online shop does not count."
@@ -106,13 +106,13 @@ criticalResearch:
 soleProvider:
   title: { bg: "Единствени ли сте в страната, които предлагат услуга, без която обществото или икономиката трудно могат?", en: "Are you the only one in the country offering a service that society or the economy can hardly do without?" }
   help:
-    bg: "Помислете дали клиентите Ви биха могли да намерят друг доставчик, ако спрете работа."
+    bg: "Помислете дали клиентите ви биха могли да намерят друг доставчик, ако спрете работа."
     en: "Think about whether your customers could find another provider if you stopped working."
   options:
     no: { bg: "Не", en: "No" }
     yes: { bg: "Да", en: "Yes" }
 safetyImpact:
-  title: { bg: "Ако услугата Ви спре, би ли застрашило това безопасността или здравето на хората, или работата на други важни услуги?", en: "If your service stopped, would that endanger people’s safety or health, or the running of other vital services?" }
+  title: { bg: "Ако услугата ви спре, би ли застрашило това безопасността или здравето на хората, или работата на други важни услуги?", en: "If your service stopped, would that endanger people’s safety or health, or the running of other vital services?" }
   help:
     bg: "Мислете за сериозни последици, а не за неудобство."
     en: "Think of serious consequences, not inconvenience."

@@ -1,0 +1,26 @@
+id: "6-2"
+order: 23
+article: { bg: "чл. 6, ал. 2", en: "Art. 6(2)" }
+appliesTo: [digital, domain]
+edition: "ДВ 55/2026"
+reviewed: "2026-12-23"
+approved: false
+iso27001: ["A.5.5", "A.5.31"]
+title:
+  bg: "Данни за местата, на които сте установени в ЕС"
+  en: "Details of where you are established in the EU"
+meaning:
+  bg: "Това важи за определени цифрови услуги, например облак, центрове за данни, поддръжка на ИТ системи, онлайн места за търговия и регистриране на домейни. Давате на националния компетентен орган адреса на основното си място на установяване и на другите си законови места на установяване в ЕС. Ако нямате такива, давате адреса на представителя си в ЕС. Срокът е до два месеца „от възникването им“. Законът не обяснява по-точно откога се брои."
+  en: "This applies to certain digital services, for example cloud, data centres, managed IT services, online marketplaces and domain name registration. You give the national competent authority the address of your main establishment and of your other legal establishments in the EU. If you have none, you give the address of your EU representative. The limit is two months from when they \"arise\". The Act does not explain more precisely when the time starts."
+lowCost:
+  bg: "Добро начало е да проверите дали услугата ви е в списъка на чл. 6, ал. 2. Направете една страница с всички адреси, на които сте установени в ЕС. Отбележете къде се вземат основните решения за киберсигурността, защото законът определя основното място най-напред по това. Разберете отсега кой е компетентният орган за вас и изпратете данните, без да чакате края на срока."
+  en: "A good start is to check whether your service is on the list in Art. 6(2). Make one page with all the addresses where you are established in the EU. Note where the main cybersecurity decisions are taken, because that is the first thing the Act uses to decide which establishment is the main one. Find out now which authority is competent for you and send the details without waiting for the last day."
+evidence:
+  bg:
+    - "Страница с адресите в ЕС и датата на последната проверка"
+    - "Копие от изпратената информация с дата или входящ номер"
+    - "Данни за представителя в ЕС, ако имате такъв"
+  en:
+    - "A page with your EU addresses and the date it was last checked"
+    - "A copy of what you sent, with a date or reference number"
+    - "Details of your EU representative, if you have one"

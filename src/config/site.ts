@@ -1,4 +1,4 @@
-import type { Text } from '../lib/schema';
+import type { Text } from '../lib/schema.ts';
 
 export interface Site {
   name: Text;
@@ -7,6 +7,10 @@ export interface Site {
   legalReview: { reviewer: string; date: string; ordinanceApplies: boolean } | null;
   edition: string;
   lastReview: string;
+  /** Set after the Railway template is published. The button stays hidden until then. */
+  deployUrl: string | null;
+  /** Public address of the source code, shown on the About page when set. */
+  repoUrl: string | null;
 }
 
 export const site: Site = {
@@ -16,4 +20,6 @@ export const site: Site = {
   legalReview: null,
   edition: 'ДВ 55/2026',
   lastReview: '2026-12-23',
+  deployUrl: null,
+  repoUrl: null,
 };
