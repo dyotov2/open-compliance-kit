@@ -59,3 +59,6 @@ test('every internal link works', async ({ page, request }) => {
   expect(seen.size).toBeGreaterThan(60);
   for (const u of seen) expect((await request.get(u)).status(), u).toBe(200);
 });
+test('the start page of an installed Probo is not part of the website', async ({ request }) => {
+  expect((await request.get('/start/')).status()).toBe(404);
+});

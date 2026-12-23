@@ -39,7 +39,7 @@ q() { docker exec $DB psql -U postgres -d railway -XqAtc "$1" 2>&1; }
 sq() { docker exec $SUPA psql -h 127.0.0.1 -U supabase_admin -d "${2:-postgres}" -XqAtc "$1" 2>&1; }
 
 remove
-docker build -q -t $IMG ../probo >/dev/null
+docker build -q -t $IMG -f ../probo/Dockerfile ../.. >/dev/null
 
 # --- Throwaway credentials, new on every run ---------------------------------
 pw=$(openssl rand -hex 12)
@@ -143,6 +143,11 @@ SECONDS=0; start; echo "      first start took ${SECONDS}s"
 echo "      migrations recorded: $(q 'SELECT count(*) FROM public.schema_versions')"
 check "migrations finished" test "$(q 'SELECT count(*) FROM public.schema_versions')" -gt 700
 check "login page answers 200" curl -fs "$BASE/auth/login"
+check "the address opens the start page" is "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$BASE/")" "302 $BASE/start/"
+check "the start page answers in both languages" bash -c 'grep -q "lang=\"bg\"" <<<"$1" && grep -q "lang=\"en\"" <<<"$2"' _ "$(curl -fs "$BASE/start/")" "$(curl -fs "$BASE/start/en/")"
+check "Probo's own first page is still there" grep -q "Probo Console" <(curl -fs "$BASE/?probo=1")
+check "the start page has a content policy" has "$(curl -sI "$BASE/start/" | grep -v wasm-unsafe-eval)" "Content-Security-Policy: default-src 'self'"
+check "Probo itself is reachable only through the web server" bash -c '! docker port "$1" | grep -q 18080 && docker exec "$1" curl -fs -o /dev/null http://127.0.0.1:18080/auth/login && ! docker exec "$1" curl -s -o /dev/null "http://$(docker exec "$1" hostname -i):18080/auth/login"' _ $APP
 check "health address answers 200 to Railway's host name" curl -fs -H "Host: healthcheck.railway.app" "$BASE/.well-known/openid-configuration"
 check "Probo does not run as root" is "$(docker exec $APP awk '/^Uid/{print $2}' /proc/1/status)" "$(docker exec $APP id -u probo)"
 check "allowed origin is the full web address" has "$(curl -si -X OPTIONS "$BASE/api/console/v1/graphql" -H "Origin: $BASE" -H 'Access-Control-Request-Method: POST')" "Access-Control-Allow-Origin: $BASE"
@@ -222,6 +227,21 @@ check "registration stays closed after adding a colleague" grep -q '"errors"' "$
 check "only the two accounts exist" is "$(q "SELECT count(*) FROM public.identities")" 2
 docker exec -u 0 --privileged $APP cat /proc/1/environ | tr '\0' '\n' > "$tmp/environ"
 check "Probo itself does not hold the account passwords" bash -c 'grep -q ^PROBOD_BASE_URL= "$1" && ! grep -qE "^(OWNER|NEW_USER)_|^DATABASE_URL=" "$1"' _ "$tmp/environ"
+# Large files and live editing must pass the web server in front of Probo
+gql connect -H 'Content-Type: application/json' -d "{\"query\":\"mutation{assumeOrganizationSession(input:{organizationId:\\\"$org\\\",continue:\\\"$BASE\\\"}){result{__typename}}}\"}" >/dev/null
+made=$(gql console -H 'Content-Type: application/json' -d "{\"query\":\"mutation{createInternalControl(input:{organizationId:\\\"$org\\\",name:\\\"Test\\\",category:\\\"Test\\\"}){internalControlEdge{node{id}}} createDocument(input:{organizationId:\\\"$org\\\",title:\\\"Test\\\",documentType:POLICY,classification:INTERNAL}){documentEdge{node{id}}}}\"}")
+control=$(pick createInternalControl.internalControlEdge.node.id <<<"$made") && document=$(pick createDocument.documentEdge.node.id <<<"$made") || echo "$made"
+{ printf '%%PDF-1.4\n'; head -c 20000000 /dev/zero; } > "$tmp/large.pdf"
+gql console -F operations="{\"query\":\"mutation(\$i:UploadInternalControlEvidenceInput!){uploadInternalControlEvidence(input:\$i){__typename}}\",\"variables\":{\"i\":{\"internalControlId\":\"$control\",\"file\":null}}}" \
+  -F map='{"0":["variables.i.file"]}' -F "0=@$tmp/large.pdf;type=application/pdf" > "$tmp/upload"
+check "a file of 20 MB can be added as evidence" bash -c '! grep "errors" "$1" && grep -q uploadInternalControlEvidence "$1"' _ "$tmp/upload"
+[ $failed = 0 ] || head -c 300 "$tmp/upload"
+live=$(curl -si --http1.1 --max-time 3 -b "$tmp/jar" -H "Origin: $BASE" -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' \
+  -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' "$BASE/api/collaboration/v1/$document?mode=editing" | tr -d '\0' | head -n 1) || true
+check "live editing connects" has "$live" "101 Switching Protocols"
+check "Probo records the visitor's address, not its own" is "$(q "SELECT count(*) FROM public.audit_log_entries WHERE origin_ip LIKE '127.%'")" 0
+gql console -H 'Content-Type: application/json' -d "{\"query\":\"mutation{deleteInternalControl(input:{internalControlId:\\\"$control\\\"}){__typename} deleteDocument(input:{documentId:\\\"$document\\\"}){__typename}}\"}" > "$tmp/deleted"
+grep -q errors "$tmp/deleted" && cat "$tmp/deleted"
 logs=$(docker logs $APP 2>&1)
 start -e PROBOD_OAUTH2_SERVER_SIGNING_KEY="$key"
 check "a signing key given as a variable wins" test "$(jwks)" != "$j1"

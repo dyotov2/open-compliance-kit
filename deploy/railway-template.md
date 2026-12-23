@@ -17,7 +17,7 @@ The template uses Railway's Postgres 18 inside the company's own project, so the
 | Postgres | Railway's own Postgres template, image `ghcr.io/railwayapp-templates/postgres-ssl:18` | `/var/lib/postgresql/data` | none | none |
 | Bucket | Railway bucket | none | none | none |
 | Chrome | image `chromedp/headless-shell:160.0.8195.45` | none | none | none |
-| Probo | `https://github.com/OWNER/REPO`, Root Directory `deploy/probo` | `/data` | yes, port 8080 | `/.well-known/openid-configuration` |
+| Probo | `https://github.com/OWNER/REPO`, no Root Directory, because the start page is built from the whole repository | `/data` | yes, port 8080 | `/.well-known/openid-configuration` |
 
 Names matter, because the variables below refer to them. Chrome must never get a public address. Anyone who reaches it can control it.
 
@@ -29,6 +29,7 @@ Names matter, because the variables below refer to them. Chrome must never get a
 | `COMPANY_NAME` | leave empty and mark as required | yes |
 | `OWNER_PASSWORD` | `${{secret(24, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")}}` | no |
 | `PORT` | `8080` | no |
+| `RAILWAY_DOCKERFILE_PATH` | `deploy/probo/Dockerfile` | no |
 | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` | no |
 | `PROBOD_ENCRYPTION_KEY` | `${{secret(43, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/")}}=` | no |
 | `PROBOD_AUTH_COOKIE_SECRET` | the same formula | no |

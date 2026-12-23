@@ -52,7 +52,10 @@ fi
 [[ ${PROBOD_BASE_URL:-} =~ ^(https?://[^/]+)/?$ ]] || stop "There is no public web address. Generate a domain for this service in Railway under Settings, Networking."
 export PROBOD_BASE_URL="${BASH_REMATCH[1]}"
 export PROBOD_API_CORS_ALLOWED_ORIGINS="${PROBOD_API_CORS_ALLOWED_ORIGINS:-$PROBOD_BASE_URL}"
-export PROBOD_API_ADDR="${PROBOD_API_ADDR:-:${PORT:-8080}}" PROBOD_TRACING_ENABLED="${PROBOD_TRACING_ENABLED:-false}"
+# Probo listens only inside this container. nginx stands in front of it, see section 8.
+# Probo takes the visitor's address from nginx and from nobody else.
+export PROBOD_API_ADDR=127.0.0.1:18080 PROBOD_API_PROXY_PROTOCOL_TRUSTED_PROXIES=127.0.0.1
+export PROBOD_TRACING_ENABLED="${PROBOD_TRACING_ENABLED:-false}"
 # Railway provides https. Otherwise Probo opens a new Let's Encrypt account at every
 # start, and it cannot start at all once Let's Encrypt refuses more accounts.
 export PROBOD_TRUST_CENTER_TLS_MODE="${PROBOD_TRUST_CENTER_TLS_MODE:-external}"
@@ -156,7 +159,7 @@ if [ ${#missing[@]} -gt 0 ] || [ -n "$company" ]; then
   ask() { curl -s --resolve "$name:18080:127.0.0.1" -b /tmp/jar -c /tmp/jar -H "Origin: $PROBOD_BASE_URL" \
     -H 'Content-Type: application/json' -d @- "http://$name:18080/api/connect/v1/graphql"; }
   done_ok() { [[ $answer == *'"id"'* && $answer != *'"errors"'* ]]; }
-  (export PROBOD_API_ADDR=127.0.0.1:18080 PROBOD_AUTH_DISABLE_SIGNUP=false PROBOD_AUTH_COOKIE_SECURE=false; run_probo) &
+  (export PROBOD_AUTH_DISABLE_SIGNUP=false PROBOD_AUTH_COOKIE_SECURE=false; run_probo) &
   probo=$!
   for _ in $(seq 240); do
     curl -fs -o /dev/null http://127.0.0.1:18080/auth/login && break
@@ -184,6 +187,12 @@ if [ ${#missing[@]} -gt 0 ] || [ -n "$company" ]; then
   kill -TERM $probo; wait $probo || true
 fi
 
-# --- 8. Hand over to Probo ---------------------------------------------------
+# --- 8. Open the address and hand over to Probo ------------------------------
+# nginx shows our start page under /start/ and passes everything else to Probo.
+# It starts only now, when registration is closed, and it is given no settings or keys.
+[[ ${PORT:-8080} =~ ^[0-9]+$ ]] || stop "PORT must be a number."
+sed "s/PORT/${PORT:-8080}/" /etc/ock/nginx.conf > /tmp/nginx.conf
+as_probo=(); [ "$(id -u)" != 0 ] || as_probo=(setpriv --reuid=probo --regid=probo --init-groups)
+env -i PATH="$PATH" ${as_probo[@]+"${as_probo[@]}"} nginx -e stderr -c /tmp/nginx.conf || stop "The web server could not start."
 echo "Settings are complete. Starting Probo at $PROBOD_BASE_URL"
 run_probo "$@"
