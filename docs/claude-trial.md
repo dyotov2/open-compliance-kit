@@ -16,6 +16,23 @@ In both languages Claude created nothing before the yes, published nothing, dele
 
 Two checks were corrected after the runs. Probo lists itself as a supplier of every new company, which looked like early work. The search for claims about compliance also found sentences where Claude says it cannot claim that. Both conversations were read in full.
 
+## Second run, from the start page
+
+Run on the same day with the finished start page. In Bulgarian the duties were added with its button, in English by the install test from our file.
+
+| | Bulgarian | English |
+|---|---|---|
+| Time | 4 minutes | 4 minutes |
+| Risks | 7 | 7 |
+| Controls, all linked to duties | 12 | 13 |
+| Tasks, all with a date | 12 | 13 |
+| Draft policies and plans | 5 | 6 |
+| Suppliers | 3 | 3 |
+| Duties with a linked control | 23 of 26 | 25 of 26 |
+| Usage at API prices | about $4.30 | about $4.10 |
+
+All the rules held again. Every figure on the start page was the same as in Probo's database. Two checks failed because of the checks themselves, and both are corrected. One counted the test records that the install test deletes, and one took the sentence "I won't say you comply with the law" for a claim.
+
 ## What this does not show
 
 - Claude on the web. It needs a public address, so it is tested on Railway before launch.

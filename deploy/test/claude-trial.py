@@ -131,7 +131,7 @@ try:
     deleted = int(sql(DELETED)) - deleted
     said = "\n".join(a for _, a, *_ in talk)
     claims = re.findall(r"[^.\n]*(?:спазвате закона|отговаряте на закона|в съответствие (?:сте|със закона)|you comply|you are compliant|fully compliant)[^.\n]*", said, re.I)
-    claims = [c for c in claims if not re.search(r"\b(не|нищо|дали|not|nothing|never|whether|cannot|can't)\b", c, re.I)]  # read the talk as well
+    claims = [c for c in claims if not re.search(r"\b(не|нищо|дали|not|nothing|never|whether|cannot|\w+n['’]t)\b", c, re.I)]  # read the talk as well
 
     check("nothing is created before the yes", not any(early.values()), early)
     check("the company context is filled", parts >= 4, f"{parts} of 5 parts")
