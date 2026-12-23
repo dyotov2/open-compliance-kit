@@ -9,8 +9,8 @@ export type Reading = Raw & { framework: string | null };
 interface Page<T> { totalCount: number; pageInfo: { hasNextPage: boolean; endCursor: string | null }; edges: { node: T }[] }
 
 /** One question to Probo with the visitor's own sign-in. Any error in the answer counts as a failure. */
-async function send<T>(api: 'connect' | 'console', body: BodyInit, headers: HeadersInit = {}): Promise<T> {
-  const response = await fetch(`/api/${api}/v1/graphql`, { method: 'POST', body, headers, cache: 'no-store' });
+async function send<T>(api: 'connect' | 'console', body: BodyInit, headers: HeadersInit = {}, seconds = 20): Promise<T> {
+  const response = await fetch(`/api/${api}/v1/graphql`, { method: 'POST', body, headers, cache: 'no-store', signal: AbortSignal.timeout(seconds * 1000) });
   if (response.status === 401) throw new SignedOut();
   const { data, errors } = await response.json();
   if (errors?.some((e: any) => e.extensions?.code === 'UNAUTHENTICATED')) throw new SignedOut();
@@ -85,6 +85,6 @@ export async function addDuties(id: string, file: Blob, frameworkNames: string[]
   }));
   form.set('map', JSON.stringify({ 0: ['variables.input.file'] }));
   form.set('0', file, 'duties.json');
-  await send('console', form);
+  await send('console', form, {}, 90);
   return 'added';
 }

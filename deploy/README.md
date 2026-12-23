@@ -58,9 +58,9 @@ Claude can ask you about your company and then write the risks, controls, tasks 
 
 **What leaves Probo.** Your answers and the records Claude reads are sent to Anthropic, the company behind Claude. Do not give it passwords.
 
-**To disconnect,** remove the connector in Claude.
+**To disconnect,** remove the connector in Claude. You find the address and the steps again under **How to connect Claude** on the start page.
 
-**To refuse every AI tool** for the whole company, open **Probo** in Railway, then **Variables**, add `PROBOD_OAUTH2_SERVER_CIMD_ALLOWED_CLIENT_IDS` with the value `none` and press **Deploy**. A connection made earlier stops within an hour. Without this setting only Claude can connect.
+**To stop Claude from connecting** for the whole company, open **Probo** in Railway, then **Variables**, add `PROBOD_OAUTH2_SERVER_CIMD_ALLOWED_CLIENT_IDS` with the value `none` and press **Deploy**. A connection made earlier stops within an hour. Without this setting Claude is the only AI tool that can connect in this way. A signed-in person can still make an access token for another tool in Probo. Each person sees and removes their own under **OAuth tokens** in the menu with their name.
 
 ## Add a colleague
 

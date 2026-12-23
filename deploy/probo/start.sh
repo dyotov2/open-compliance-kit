@@ -74,7 +74,7 @@ if [ -z "${PROBOD_OPENAI_API_KEY:-}" ] && [ "${PROBOD_AGENT_DEFAULT_PROVIDER:-op
 fi
 
 # Claude on the web and Claude Code introduce themselves with these addresses.
-# Set the variable to none to refuse every AI tool.
+# Set the variable to none to refuse Claude too. People can still make their own access tokens in Probo.
 claude=https://claude.ai/oauth
 export PROBOD_OAUTH2_SERVER_CIMD_ALLOWED_CLIENT_IDS="${PROBOD_OAUTH2_SERVER_CIMD_ALLOWED_CLIENT_IDS-$claude/mcp-oauth-client-metadata,$claude/claude-code-client-metadata}"
 

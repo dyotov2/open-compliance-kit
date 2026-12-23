@@ -1,7 +1,7 @@
 import type { Main } from '../src/lib/assess';
 import { fill } from '../src/lib/i18n';
 import { type Company, type Reading, SignedOut, addDuties, companies, read } from '../src/lib/probo';
-import { nextStep, summarize } from '../src/lib/progress';
+import { type Step, nextStep, summarize } from '../src/lib/progress';
 
 const $ = <T extends HTMLElement>(s: string, root: ParentNode = document) => root.querySelector<T>(s)!;
 const $$ = <T extends HTMLElement>(s: string, root: ParentNode = document) => [...root.querySelectorAll<T>(s)];
@@ -20,7 +20,8 @@ const connected = () => localStorage.getItem('connected') === 'yes';
 
 let company: Company | undefined;
 let reading: Reading | undefined;
-let changing = false;
+/** A step the person opened again. It stays open until its button is pressed. */
+let opened: Step | undefined;
 let turn = 0;
 
 const view = (name: string) => $$('[data-view]').forEach((e) => (e.hidden = e.dataset.view !== name));
@@ -31,7 +32,7 @@ function render(focus = false) {
   const id = company!.id;
   const figures = summarize(reading!, new Date());
   const result = resultOf(id);
-  const step = changing ? 'result' : nextStep({ result, connected: connected(), figures });
+  const step = opened ?? nextStep({ result, connected: connected(), figures });
   $$('[data-step]').forEach((e) => (e.hidden = e.dataset.step !== step));
 
   const { urgent, tasks } = figures;
@@ -53,7 +54,8 @@ function render(focus = false) {
   for (const [key, value] of Object.entries(values)) $(`[data-figure="${key}"]`).textContent = String(value);
   $$<HTMLAnchorElement>('[data-to]').forEach((a) => (a.href = `/organizations/${encodeURIComponent(id)}${a.dataset.to && `/${a.dataset.to}`}`));
   show('explain', connected() || figures.described);
-  show('change', Boolean(result) && !changing);
+  show('change', Boolean(result) && step !== 'result');
+  show('reconnect', ['context', 'plan', 'work'].includes(step));
   $('[data-company]').textContent = company!.name;
   view('ready');
   if (focus) $(`[data-step="${step}"] h2:not([hidden])`).focus();
@@ -134,13 +136,16 @@ $$('[data-copy]').forEach((b) => b.addEventListener('click', () => copyText(text
 $('[data-again]').addEventListener('click', () => refresh());
 $('[data-connected]').addEventListener('click', () => {
   localStorage.setItem('connected', 'yes');
+  opened = undefined;
   $('[data-status]').textContent = '';
   refresh(true);
 });
-$('[data-change]').addEventListener('click', () => {
-  changing = true;
+const reopen = (step: Step) => () => {
+  opened = step;
   render(true);
-});
+};
+$('[data-change]').addEventListener('click', reopen('result'));
+$('[data-reconnect]').addEventListener('click', reopen('connect'));
 $('[data-step="result"]').addEventListener('submit', (e) => {
   e.preventDefault();
   const form = e.target as HTMLFormElement;
@@ -149,7 +154,7 @@ $('[data-step="result"]').addEventListener('submit', (e) => {
   error.textContent = result ? '' : error.dataset.text!;
   if (!result) return;
   localStorage.setItem('result', JSON.stringify({ ...stored(), [company!.id]: result }));
-  changing = false;
+  opened = undefined;
   render(true);
 });
 $('[data-add]').addEventListener('click', async (e) => {
@@ -176,6 +181,8 @@ $('[data-add]').addEventListener('click', async (e) => {
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') refresh();
 });
+// With two windows side by side the page never becomes hidden.
+window.addEventListener('focus', () => refresh());
 
 view('loading');
 refresh();

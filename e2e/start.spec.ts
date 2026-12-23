@@ -164,6 +164,54 @@ test('the figures are read again when the person comes back', async ({ page }) =
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await expect(step(page)).toContainText('Turn on two-step sign-in');
 });
+test('the figures are read again when the window gets the focus', async ({ page }) => {
+  const s = await probo(page, {}, full);
+  await remember(page, 'important', true);
+  await page.goto('/start/en/');
+  await expect(figure(page, 'drafts')).toHaveText('7');
+  s.data['org-1']!.drafts = 9;
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(figure(page, 'drafts')).toHaveText('9');
+});
+test('when Probo hangs, the old figures do not stay', async ({ page }) => {
+  await page.clock.install();
+  await probo(page, {}, full);
+  await remember(page, 'important', true);
+  await page.goto('/start/en/');
+  await expect(figure(page, 'drafts')).toHaveText('7');
+  await page.route('**/api/**', () => {}); // never answers
+  await page.evaluate(() => {
+    // The browser's own timer for requests does not follow the test clock.
+    AbortSignal.timeout = (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
+    window.dispatchEvent(new Event('focus'));
+  });
+  await page.clock.fastForward(21_000);
+  await expect(page.getByRole('heading', { name: 'We could not read the data from Probo' })).toBeVisible();
+  await expect(page.locator('[data-done]')).toBeHidden();
+});
+const plan: [string, object][] = [['work', full], ['plan', { framework: BG, duties: [0], context: described }]];
+for (const [state, data] of plan)
+  test(`on another computer, at the step ${state}, Claude can still be connected`, async ({ page }) => {
+    await probo(page, {}, data);
+    await remember(page, 'important');
+    await page.goto('/start/en/');
+    await expect(step(page)).toHaveAttribute('data-step', state);
+    await page.getByRole('button', { name: 'How to connect Claude' }).click();
+    await expect(step(page)).toHaveAttribute('data-step', 'connect');
+    await expect(step(page).locator('h2')).toBeFocused();
+    await expect(step(page)).toContainText('are sent to Anthropic');
+    await expect(page.getByRole('button', { name: 'How to connect Claude' })).toBeHidden();
+    await page.getByRole('button', { name: 'I have connected Claude' }).click();
+    await expect(step(page)).toHaveAttribute('data-step', state);
+  });
+test('the address can be opened again after pressing connected too early', async ({ page }) => {
+  await probo(page, {}, { framework: BG, duties: [0] });
+  await remember(page, 'important', true);
+  await page.goto('/start/en/');
+  await expect(step(page)).toHaveAttribute('data-step', 'context');
+  await page.getByRole('button', { name: 'How to connect Claude' }).click();
+  await expect(step(page)).toContainText('/api/mcp/v1');
+});
 test('an invited colleague is sent to the page with Join', async ({ page }) => {
   await probo(page, { companies: [], inviting: [{ id: 'org-1', name: 'Примерна Сметка ООД' }] });
   await page.goto('/start/en/');

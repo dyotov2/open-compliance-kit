@@ -43,8 +43,8 @@ steps:
   duties:
     title: { bg: "Добавете задълженията по закона", en: "Add the duties under the Act" }
     text:
-      bg: "С един бутон добавяте в Probo {n} задължения, обяснени на обикновен език. Текстът им идва от нашия файл, а не от изкуствен интелект."
-      en: "One button adds {n} duties to Probo, explained in plain language. Their text comes from our file and not from an AI."
+      bg: "С един бутон добавяте в Probo {n} задължения, обяснени на обикновен език. Текстът се добавя дословно от нашия файл и Claude не го пише."
+      en: "One button adds {n} duties to Probo, explained in plain language. The text is added word for word from our file and Claude does not write it."
     button: { bg: "Добавете задълженията", en: "Add the duties" }
     working: { bg: "Добавяме задълженията.", en: "Adding the duties." }
     failed: { bg: "Задълженията не бяха добавени. Опитайте отново. Ако пак не стане, внесете файла по ръководството.", en: "The duties were not added. Try again. If it fails again, import the file as the guide shows." }
@@ -108,4 +108,5 @@ done:
 explain:
   button: { bg: "Попитайте Claude какво следва", en: "Ask Claude what comes next" }
   help: { bg: "Копира въпрос, който поставяте в Claude.", en: "Copies a question that you paste into Claude." }
+reconnect: { bg: "Как да свържете Claude", en: "How to connect Claude" }
 changeResult: { bg: "Сменете резултата от проверката", en: "Change the result of the check" }
