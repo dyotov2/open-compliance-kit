@@ -11,7 +11,10 @@ for (const [bg, en] of pages)
     test(`${url} is sound`, async ({ page }) => {
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
-      expect((await page.goto(url))!.status()).toBe(200);
+      const response = (await page.goto(url))!;
+      expect(response.status()).toBe(200);
+      // The hosting policy blocks inline style and event attributes.
+      expect((await response.text()).match(/<[^>]+\s(style|on[a-z]+)="[^"]*"/g)).toBeNull();
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.locator('a.lang')).toHaveAttribute('href', twin);

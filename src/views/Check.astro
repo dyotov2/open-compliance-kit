@@ -29,7 +29,7 @@ const next: Record<string, [string, string][]> = {
     <div class="stack" data-intro><h1>{c.title[lang]}</h1><p class="lead">{c.intro[lang]}</p></div>
     <noscript><p class="error">{c.noscript[lang]} <a href={routes.duties[lang]}>{copy.home.dutiesLink[lang]}</a></p></noscript>
 
-    <form hidden novalidate autocomplete="off" data-form style="margin-top: 2rem">
+    <form hidden novalidate autocomplete="off" data-form>
       <p class="small" data-progress data-text={c.progress[lang]}></p>
       <div class="progress" aria-hidden="true"><span></span></div>
       {order.map((key) => {
@@ -40,7 +40,7 @@ const next: Record<string, [string, string][]> = {
               {variants(q).map(([v, t]) => <h2 tabindex="-1" data-variant={v} hidden={v !== 'default'}>{t.title[lang]}</h2>)}
             </legend>
             <div id={`${key}-help`}>
-              {variants(q).map(([v, t]) => <p class="small" style="margin-top: 0.6rem" data-variant={v} hidden={v !== 'default'}>{t.help[lang]}</p>)}
+              {variants(q).map(([v, t]) => <p class="small" data-variant={v} hidden={v !== 'default'}>{t.help[lang]}</p>)}
             </div>
             <div class="options">
               {key === 'activities' ? (

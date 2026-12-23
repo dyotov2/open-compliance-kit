@@ -21,7 +21,7 @@ const basics = await allBasics();
   <section>
     <ol class="basics">
       {basics.map((b) => (
-        <li><div class="stack"><h2 style="font-size: var(--h3)">{b.title[lang]}</h2><p>{b.action[lang]}</p><p class="small">{c.basedOn[lang]} <span class="ref">{b.article[lang]}</span></p></div></li>
+        <li><div class="stack"><h2 class="as-h3">{b.title[lang]}</h2><p>{b.action[lang]}</p><p class="small">{c.basedOn[lang]} <span class="ref">{b.article[lang]}</span></p></div></li>
       ))}
     </ol>
   </section>

@@ -22,7 +22,7 @@ const amount = (p: any) =>
   <section>
     {penalties.map((p: any) => (
       <article class="penalty">
-        <h2 style="font-size: var(--h3)">{p.who[lang]}</h2>
+        <h2 class="as-h3">{p.who[lang]}</h2>
         <p class="amount">{amount(p)}</p>
         <div class="stack">
           <p>{p.breach[lang]} <span class="ref">{p.article[lang]}</span></p>

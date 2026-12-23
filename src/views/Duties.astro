@@ -27,7 +27,7 @@ const groups = (['management', 'measures', 'incidents', 'state'] as const).map((
       <h2>{c[key][lang]}</h2>
       {key === 'incidents' && (
         <div class="stack">
-          <h3 style="margin-top: 1rem">{c.timelineTitle[lang]}</h3>
+          <h3 class="spaced">{c.timelineTitle[lang]}</h3>
           <ol class="deadlines">
             {c.timeline.map((s: any) => <li><strong>{s.when[lang]}</strong>{s.what[lang]}<br /><span class="ref">{s.ref[lang]}</span></li>)}
           </ol>
@@ -44,7 +44,7 @@ const groups = (['management', 'measures', 'incidents', 'state'] as const).map((
           </details>
         ))}
       </div>
-      {key === 'measures' && <p class="small" style="margin-top: 1rem">{c.item12[lang]}</p>}
+      {key === 'measures' && <p class="small spaced">{c.item12[lang]}</p>}
     </section>
   ))}
   <section class="no-print">
