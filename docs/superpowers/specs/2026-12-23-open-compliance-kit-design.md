@@ -208,3 +208,13 @@ The legal review before public launch stays a firm condition. The reviewer has n
 ## Left to the builder
 
 Website framework, file layout, page design details, test tools and free hosting provider.
+
+## Addition: one-click deployment
+
+Dimitar asked for this on 23 December 2026, while release 1 was being built. It brings forward the Probo installer planned for release 3, for Railway and Supabase only.
+
+- A company presses one button and gets Probo in its own Railway account, with its data in its own Supabase project. Nobody else hosts or sees the data.
+- Railway cannot create the Supabase project. The company creates it and pastes one connection string.
+- Probo is not forked. A small wrapper around its published image fixes what stops new installs today, which is the missing signing key and the wrong sign-in address, and refuses an unencrypted database connection.
+- The website needs no database. It can be hosted on Railway too, or on any free static host.
+- The button stays hidden on the website until `deployUrl` is set, after the template has been published and tested with real accounts.

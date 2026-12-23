@@ -271,3 +271,12 @@ Test: `tests/freshness.test.ts`, `e2e/site.spec.ts`
 - [ ] **Step 1:** Do not start until `site.legalReview.ordinanceApplies` is true. Read the edition in force on that day, because the 2019 text may have been replaced.
 - [ ] **Step 2:** Add a failing test with the exact ordinance article ids the reviewer confirmed. For the 2019 text these are `ord-3` to `ord-35`.
 - [ ] **Step 3:** Draft, test, get Dimitar's approval and commit as in Task 3. Change the ordinance notice in the base layout to match.
+
+### Task 9: One-click deployment (added on 23 December 2026)
+
+**Files:** Create `deploy/probo/`, `deploy/site/`, `deploy/test/`, `deploy/railway-template.md`, `deploy/README.md`, `deploy/README.bg.md`
+
+- [ ] **Step 1:** Wrap a pinned Probo image. Take one `DATABASE_URL`, create the signing key once and keep it on the volume, set the sign-in address, and stop with a plain message on a missing address, port 6543 or a public database without TLS.
+- [ ] **Step 2:** Prove it locally with `deploy/test/test.sh` against the Supabase Postgres image and a role that is not a superuser.
+- [ ] **Step 3:** Import both real framework files into that Probo and confirm 26 controls in each.
+- [ ] **Step 4:** Needs Dimitar's go-ahead. Push to GitHub, publish the image and the Railway template, test with new accounts, then set `deployUrl` and `repoUrl`.
