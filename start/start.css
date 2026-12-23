@@ -1,0 +1,26 @@
+/* The start page. Colours and type come from the website's own styles. */
+.start [data-company] { margin-top: 0.6rem; }
+.start [data-view] { margin-top: clamp(1.75rem, 5vw, 3rem); }
+.start [data-companies] { padding: 0; list-style: none; border-top: 1px solid var(--line); max-width: var(--measure); }
+.start [data-companies] a { display: block; padding-block: 0.9rem; border-bottom: 1px solid var(--line); font-weight: 650; }
+.next { background: var(--tint); padding: clamp(1.25rem, 4vw, 2.5rem); }
+.next .options label { background: var(--paper); }
+.next fieldset { border: 0; padding: 0; margin: 0; min-width: 0; max-width: var(--measure); }
+.next .button.quiet:hover { background: var(--paper); }
+.next h2:focus { outline: none; }
+.next ol { padding-left: 1.4rem; }
+.next li + li { margin-top: 0.8rem; }
+.next code { display: block; width: fit-content; max-width: 100%; overflow-wrap: anywhere; background: var(--paper); padding: 0.6rem 0.8rem; margin-block: 0.5rem; font-size: 1rem; }
+.next .kicker { color: var(--soft); font-weight: 650; margin-bottom: 0.5rem; }
+.next .error:empty { display: none; }
+.task strong { display: block; font: 750 1.5rem/1.25 var(--head); overflow-wrap: anywhere; }
+.task .late { color: var(--warn); font-weight: 650; }
+.figures { max-width: 40rem; border-top: 1px solid var(--line); }
+.figures div { display: flex; justify-content: space-between; gap: 1.5rem; padding-block: 0.65rem; border-bottom: 1px solid var(--line); }
+.figures dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.copy-box { display: block; width: 100%; max-width: 46rem; margin-top: 0.8rem; font: 400 1rem/1.5 var(--body); color: var(--ink); padding: 0.8rem; border: 1px solid var(--soft); }
+.start ~ footer { margin-top: 0; }
+.bar .lang { margin-left: auto; }
+.button:disabled { opacity: 0.7; cursor: progress; }
+/* Stays in sight at the bottom of the window, also when the button is far above it. */
+.start [data-status]:not(:empty) { position: sticky; bottom: 1rem; width: fit-content; background: var(--ink); color: var(--paper); padding: 0.6rem 1rem; }

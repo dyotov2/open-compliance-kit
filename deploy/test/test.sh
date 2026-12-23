@@ -1,13 +1,13 @@
 #!/bin/bash
 # Proves the Probo wrapper on this computer. Needs Docker, curl, openssl and python3.
-#   ./test.sh                      run every check with the two-control sample
+#   ./test.sh                      run every check with the duties that the start page serves
 #   ./test.sh my-framework.json    use your own framework file for the import check
 #   KEEP=1 ./test.sh               leave Probo running afterwards, to look at it in a browser
 # Everything it creates is named ock-test-... and is removed at the end.
 set -euo pipefail
 cd "$(dirname "$0")"
-framework=${1:-sample-framework.json}
-[ -f "$framework" ] || { echo "No such file: $framework"; exit 1; }
+framework=${1:-}
+[ -z "$framework" ] || [ -f "$framework" ] || { echo "No such file: $framework"; exit 1; }
 
 NET=ock-test-net VOL=ock-test-data DB=ock-test-db S3=ock-test-s3 APP=ock-test-app IMG=ock-test-probo
 SUPA=ock-test-supabase SUPAHOST=db.ock-test.supabase.co   # ends like a real Supabase host, so the same rules apply
@@ -171,6 +171,11 @@ check "the owner can sign in with the password from Railway" bash -c '! grep "er
 check "the company exists with its exact name" is "$(q 'SELECT name FROM public.organizations')" 'Тест "Фирма" ООД'
 org=$(docker exec $DB psql -U postgres -d railway -XqAtc 'SELECT id FROM public.organizations')
 gql connect -H 'Content-Type: application/json' -d "{\"query\":\"mutation{assumeOrganizationSession(input:{organizationId:\\\"$org\\\",continue:\\\"$BASE\\\"}){result{__typename}}}\"}" > "$tmp/assume"
+if [ -z "$framework" ]; then
+  framework=$tmp/duties.json
+  curl -fs "$BASE/start/duties/bg.json" -o "$framework" || true
+  check "the start page serves the 26 duties" python3 -c 'import json,sys; assert len(json.load(open(sys.argv[1]))["controls"]) == 26' "$framework"
+fi
 gql console -F operations="{\"query\":\"mutation(\$input: ImportFrameworkInput!){importFramework(input:\$input){frameworkEdge{node{id name}}}}\",\"variables\":{\"input\":{\"organizationId\":\"$org\",\"file\":null}}}" \
   -F map='{"0":["variables.input.file"]}' -F "0=@$framework;type=application/json" > "$tmp/import"
 fw=$(pick importFramework.frameworkEdge.node.id < "$tmp/import") || { cat "$tmp/assume" "$tmp/import"; exit 1; }

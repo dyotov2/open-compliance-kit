@@ -1,8 +1,0 @@
-{
-  "id": "OCK-SAMPLE",
-  "name": "Sample framework",
-  "controls": [
-    { "id": "S.1", "name": "Name a responsible person", "description": "One person answers for security.", "best_practice": false },
-    { "id": "S.2", "name": "Keep backups", "description": "Пазете копие на друго място.", "best_practice": false }
-  ]
-}

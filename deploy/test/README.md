@@ -3,9 +3,9 @@
 You need Docker, curl, openssl and python3. The test makes its own throwaway passwords and removes everything it created.
 
 ```bash
-deploy/test/test.sh                                # all checks, with a sample of two controls
+deploy/test/test.sh                                # all checks, with the Bulgarian duties
 npm run build
-deploy/test/test.sh "$PWD/dist/export/probo-zks-bg.json"   # the same checks with the real Bulgarian file
+deploy/test/test.sh "$PWD/dist/export/probo-zks-en.json"   # the same checks with the English file
 KEEP=1 deploy/test/test.sh                         # leaves Probo running and prints its address
 ```
 

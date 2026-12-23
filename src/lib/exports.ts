@@ -45,6 +45,9 @@ export function toProbo(duties: Duty[], lang: Lang) {
   };
 }
 
+/** The file to import into Probo. */
+export const proboFile = (duties: Duty[], lang: Lang): string => JSON.stringify(toProbo(duties, lang), null, 2);
+
 function table(duties: Duty[], lang: Lang): string[][] {
   const t = labels[lang];
   return [

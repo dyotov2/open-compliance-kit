@@ -11,6 +11,8 @@ export interface Site {
   deployUrl: string | null;
   /** Public address of the source code, shown on the About page when set. */
   repoUrl: string | null;
+  /** Public address of this website, used by the start page to link to the check. */
+  publicUrl: string | null;
 }
 
 export const site: Site = {
@@ -22,4 +24,5 @@ export const site: Site = {
   lastReview: '2026-12-23',
   deployUrl: null,
   repoUrl: null,
+  publicUrl: null,
 };
