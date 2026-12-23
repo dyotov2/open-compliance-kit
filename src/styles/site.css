@@ -27,7 +27,6 @@ a:hover { text-decoration-thickness: 0.16em; }
 .button.quiet:hover { background: var(--tint); }
 
 .notice { background: var(--warn-tint); color: var(--warn); padding-block: 0.7rem; }
-.notice p { max-width: none; }
 .notice + .notice { border-top: 1px solid var(--line); }
 header { border-bottom: 1px solid var(--line); }
 .bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1.75rem; padding-block: 1rem; }
@@ -98,6 +97,7 @@ details .duty-body { margin-left: 13.75rem; }
 .result h2:focus { outline: none; }
 .result h2 { font-size: clamp(2rem, 1.5rem + 2.4vw, 3rem); }
 .result ul { padding-left: 1.2rem; }
+.result [data-group] { margin-top: 2rem; }
 .result li + li { margin-top: 0.6rem; }
 .refs { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0 !important; list-style: none; }
 .refs li { margin: 0 !important; }

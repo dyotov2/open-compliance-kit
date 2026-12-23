@@ -15,7 +15,7 @@ common:
   ordinance:
     bg: "Законът се допълва от наредби с минимални мерки. Те може да искат повече от описаното тук. Засега не ги обхващаме."
     en: "Ordinances with minimum measures add to the Act. They may ask for more than is described here. We do not cover them yet."
-  print: { bg: "Отпечатай", en: "Print" }
+  print: { bg: "Отпечатайте", en: "Print" }
 nav:
   check: { bg: "Проверка", en: "Check" }
   duties: { bg: "Задължения", en: "Duties" }
