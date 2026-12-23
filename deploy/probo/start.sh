@@ -70,6 +70,11 @@ if [ -z "${PROBOD_OPENAI_API_KEY:-}" ] && [ "${PROBOD_AGENT_DEFAULT_PROVIDER:-op
   export PROBOD_OPENAI_API_KEY=not-set PROBOD_OPENAI_BASE_URL=https://127.0.0.1:9/
 fi
 
+# Claude on the web and Claude Code introduce themselves with these addresses.
+# Set the variable to an empty value to refuse every AI tool.
+claude=https://claude.ai/oauth
+export PROBOD_OAUTH2_SERVER_CIMD_ALLOWED_CLIENT_IDS="${PROBOD_OAUTH2_SERVER_CIMD_ALLOWED_CLIENT_IDS-$claude/mcp-oauth-client-metadata,$claude/claude-code-client-metadata}"
+
 # The accounts to create: the owner, and one colleague at a time.
 check_account() { # check_account VARIABLE_PREFIX
   local email=$1_EMAIL password=$1_PASSWORD

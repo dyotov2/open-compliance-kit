@@ -179,6 +179,13 @@ assert sorted(row(e["node"], "sectionTitle") for e in got["controls"]["edges"]) 
 PY
 [ $failed = 0 ] || head -c 600 "$tmp/read"
 
+# --- Claude ------------------------------------------------------------------
+# Signs in as Claude on the web and as Claude Code, which needs the internet.
+PROBO_PASSWORD=$pw python3 mcp.py "$BASE" test@example.com > "$tmp/mcp" 2>&1 && claude=yes || claude=no
+check "Claude can sign in and save the company context, an unknown AI tool cannot" is $claude yes
+[ $claude = yes ] || tail -n 3 "$tmp/mcp"
+q "UPDATE public.organization_contexts SET product = NULL" >/dev/null   # the company is not described yet
+
 # --- Redeploy ----------------------------------------------------------------
 printf 'NEW_USER_EMAIL=second@example.com\nNEW_USER_PASSWORD=second-%s\n' "$pw" >> "$tmp/env"
 start
@@ -228,6 +235,7 @@ docker run -d --name ock-test-bad-railway --network $NET --memory 600m --env-fil
   -e PROBOD_OAUTH2_SERVER_SIGNING_KEY="$key" -e DATABASE_URL="${good%railway}fresh" $IMG >/dev/null
 for i in $(seq 60); do docker logs ock-test-bad-railway 2>&1 | grep -q -e "Settings are complete" -e "SETUP PROBLEM" && break; sleep 1; done
 check "accounts and company are created behind a Railway address" bash -c 'grep -q "Created the company" <<<"$1" && grep -q "Settings are complete" <<<"$1"' _ "$(docker logs ock-test-bad-railway 2>&1)"
+docker rm -fv ock-test-bad-railway >/dev/null
 
 check "Probo does not contact Let's Encrypt" bash -c '! grep -q letsencrypt.org/ <<<"$1"' _ "$logs"
 
