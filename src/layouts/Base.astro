@@ -6,10 +6,12 @@ import '../styles/site.css';
 import { site } from '../config/site';
 import copy from '../data/copy.yaml';
 import { edition, formatDate, other, routes } from '../lib/i18n';
-import type { Lang, Text } from '../lib/schema';
+import { type Lang, type Text, langs } from '../lib/schema';
 
-interface Props { lang: Lang; title: string; description: string; path: Text }
-const { lang, title, description, path } = Astro.props;
+interface Props { lang: Lang; title: string; description: string; path: Text; missing?: boolean }
+const { lang, title, description, path, missing = false } = Astro.props;
+// Search engines want full addresses here. Until the site has one, a relative address does no harm.
+const full = (to: string) => (site.publicUrl ? new URL(to, site.publicUrl).href : to);
 const c = copy.common;
 const nav = ['check', 'duties', 'basics', 'penalties', 'about'] as const;
 ---
@@ -23,8 +25,7 @@ const nav = ['check', 'duties', 'basics', 'penalties', 'about'] as const;
     <meta name="description" content={description} />
     {site.status === 'draft' && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="alternate" hreflang="bg" href={path.bg} />
-    <link rel="alternate" hreflang="en" href={path.en} />
+    {!missing && langs.map((l) => <link rel="alternate" hreflang={l} href={full(path[l])} />)}
   </head>
   <body>
     <a class="skip" href="#main">{c.skip[lang]}</a>

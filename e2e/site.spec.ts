@@ -29,6 +29,9 @@ for (const [bg, en] of pages)
       expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
       await page.setViewportSize({ width: 360, height: 740 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+      // Text at twice the size still fits, for people who enlarge it.
+      await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
       expect(errors).toEqual([]);
     });
 
@@ -61,4 +64,21 @@ test('every internal link works', async ({ page, request }) => {
 });
 test('the start page of an installed Probo is not part of the website', async ({ request }) => {
   expect((await request.get('/start/')).status()).toBe(404);
+});
+test('the page that does not exist names no other language version', async ({ page }) => {
+  await page.goto('/nothing-here/');
+  await expect(page.locator('h1')).toHaveText('Няма такава страница');
+  await expect(page.locator('link[rel=alternate]')).toHaveCount(0);
+});
+test('links that stand alone are easy to press on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const [url, name] of [['/en/', 'See the duties'], ['/en/duties/', 'Download the file for Probo (JSON)'], ['/en/duties/23-5-2/', 'Back to all duties']] as const) {
+    await page.goto(url);
+    expect((await page.getByRole('link', { name }).boundingBox())!.height).toBeGreaterThanOrEqual(30);
+  }
+});
+test('the first section keeps its distance from the introduction', async ({ page }) => {
+  await page.goto('/en/duties/');
+  const above = (await page.locator('main > .stack').boundingBox())!;
+  expect((await page.locator('#management').boundingBox())!.y - above.y - above.height).toBeGreaterThan(30);
 });

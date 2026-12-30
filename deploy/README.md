@@ -22,14 +22,15 @@ You pay Railway directly. This project takes nothing.
 | Hobby | $5 | $5 | no |
 | Pro | $20 | $20 | yes |
 
-If you use more than the included amount, you pay the difference. We expect $5 to $10 a month on Hobby for a small company. That is our estimate, from the memory the parts used in our own test and Railway's price of $10 a month for each GB. Railway describes Hobby as a plan for personal projects and Pro as the plan for teams. Check the [current prices](https://docs.railway.com/reference/pricing), and set a spending limit in your Railway account.
+If you use more than the included amount, you pay the difference. We expect $5 to $10 a month on Hobby for a small company. That is our estimate, from the memory the parts used in our own test and Railway's price of $10 a month for each GB. Railway describes Hobby as a plan for personal projects and Pro as the plan for teams. Check the [current prices](https://docs.railway.com/pricing/plans). In Railway open **Usage**, then **Set Usage Limits**, and set a **Custom email alert**. A **Hard limit** is different. When it is reached, Railway stops Probo. The lowest one is $10, so set it well above what you expect to pay.
 
 ## Install it
 
-1. Press **Deploy on Railway** on the guide website and sign in.
-2. In `OWNER_EMAIL` type your own work email address, and in `COMPANY_NAME` the name of your company. Leave everything else as it is.
-3. Press **Deploy** and wait until every box is green. The first time can take 10 minutes.
-4. Click the box **Probo**, then **Settings**, then **Networking**. Your address is there and ends in `.up.railway.app`.
+1. Sign in to Railway, open **Plans** and choose **Hobby** or **Pro**. A new account starts with a free trial. It stops after 30 days or when its $5 is used, and Probo stops with it.
+2. On the guide website open **Duties**, go to the end of the page and press **Install Probo on Railway**.
+3. In `OWNER_EMAIL` type your own work email address, and in `COMPANY_NAME` the name of your company. Leave everything else as it is.
+4. Press **Deploy** and wait until every box is green. The first time can take 10 minutes.
+5. Click the box **Probo**, then **Settings**, then **Networking**. Your address is there and ends in `.up.railway.app`.
 
 ## Do this straight away
 
@@ -50,11 +51,12 @@ If the button does not work, add them by hand. Download the Probo file from the 
 Claude can ask you about your company and then write the risks, controls, tasks and draft policies into Probo. You need a Claude account. The setup is long, so the free plan may run out before the end. If it does, carry on later in the same conversation.
 
 1. The start page shows the address to connect and the steps in Claude. Sign in to Probo when Claude asks, and allow the access.
-2. Copy the first message from the start page and paste it into a new conversation.
-3. Answer the questions. Claude shows you a plan and waits for your yes.
-4. Come back to the start page to see what is done and what comes next.
+2. In Claude open your connectors, choose Probo and then **Tool permissions**, and set the tools whose names begin with `delete`, `archive` or `publish` to **Blocked**.
+3. Copy the first message from the start page and paste it into a new conversation.
+4. Answer the questions. Claude shows you a plan and waits for your yes.
+5. Come back to the start page to see what is done and what comes next.
 
-**What Claude can do.** It sees and changes everything your own account can see and change in Probo. Our message tells it not to publish or delete anything, but that is an instruction and not a lock. When Claude asks for permission to use a tool that deletes or publishes, do not choose to always allow it.
+**What Claude can do.** It sees and changes everything your own account can see and change in Probo. Our message tells it not to publish or delete anything, but that is an instruction and not a lock. The lock is step 2, so do it before you paste the first message. For other tools that change something, do not choose **Always allow**.
 
 **What leaves Probo.** Your answers and the records Claude reads are sent to Anthropic, the company behind Claude. Do not give it passwords.
 
@@ -81,9 +83,13 @@ On the Pro plan you can connect an email server. Set `PROBOD_SMTP_ADDR`, `PROBOD
 
 Railway keeps daily copies for 6 days and weekly copies for 27 days. They can only be restored inside the same project, so deleting the project deletes them too. Uploaded files are in the **Bucket**, which has no backups. Keep the originals of your evidence somewhere else as well.
 
+To go back, open **Postgres**, then **Backups**, find the copy by its date and press **Restore**. Then press **Deploy** at the top of the project. Everything entered in Probo after that date is lost.
+
 ## Updates
 
 Railway tells you when we publish a new version. Make a backup of **Postgres** first, then accept the update. Probo is not available for a few minutes. Do not leave updates waiting for months, because they also fix security problems.
+
+This updates only **Probo**. When **Postgres** or **Chrome** needs a newer version, we will write what to change in the notes for the new version.
 
 ## If it does not start
 

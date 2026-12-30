@@ -1,4 +1,6 @@
 ---
+import InstallProbo from '../components/InstallProbo.astro';
+import { site } from '../config/site';
 import copy from '../data/copy.yaml';
 import Base from '../layouts/Base.astro';
 import { allBasics } from '../lib/content';
@@ -25,4 +27,5 @@ const basics = await allBasics();
       ))}
     </ol>
   </section>
+  {site.deployUrl && <section class="stack no-print"><h2>{copy.tools.proboTitle[lang]}</h2><InstallProbo lang={lang} /></section>}
 </Base>

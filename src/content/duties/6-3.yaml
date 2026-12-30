@@ -1,7 +1,7 @@
 id: "6-3"
 order: 24
 article: { bg: "чл. 6, ал. 3", en: "Art. 6(3)" }
-appliesTo: [all]
+appliesTo: [all, domain]
 edition: "ДВ 55/2026"
 reviewed: "2026-12-23"
 approved: false

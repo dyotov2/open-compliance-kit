@@ -210,9 +210,11 @@ $('[data-add]').addEventListener('click', async (e) => {
   const button = e.target as HTMLButtonElement;
   const label = button.textContent;
   const error = $('[data-step="duties"] .error');
+  const file = $('[data-file]');
   button.disabled = true;
   button.textContent = button.dataset.working!;
   error.textContent = '';
+  file.hidden = true;
   try {
     const file = await fetch(`/start/duties/${data.lang}.json`);
     if (!file.ok) throw new Error('The file of duties is missing');
@@ -220,7 +222,10 @@ $('[data-add]').addEventListener('click', async (e) => {
     await refresh(true);
   } catch (problem) {
     if (problem instanceof SignedOut) await refresh(true);
-    else error.textContent = problem instanceof NoAccess ? error.dataset.noAccess! : error.dataset.text!;
+    else {
+      error.textContent = problem instanceof NoAccess ? error.dataset.noAccess! : error.dataset.text!;
+      file.hidden = problem instanceof NoAccess;
+    }
   } finally {
     button.disabled = false;
     button.textContent = label;

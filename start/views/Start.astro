@@ -114,6 +114,7 @@ const figures = ['company', 'duties', 'linked', 'tasksDone', 'tasksOpen', 'tasks
             <p>{fill(s.duties.text[lang], { n: dutyCount })}</p>
             <p><button class="button" type="button" data-add data-working={s.duties.working[lang]}>{s.duties.button[lang]}</button></p>
             <p class="error" role="alert" data-text={s.duties.failed[lang]} data-no-access={s.duties.noAccess[lang]}></p>
+            <p data-file hidden><a class="alone" href={`/start/duties/${lang}.json`} download>{s.duties.file[lang]}</a></p>
           </div>
 
           <div class="stack" data-step="connect" hidden>
@@ -160,13 +161,15 @@ const figures = ['company', 'duties', 'linked', 'tasksDone', 'tasksOpen', 'tasks
             {figures.map((key) => <div><dt>{t.done[key][lang]}</dt><dd data-figure={key}></dd></div>)}
           </dl>
           <p class="small">{t.done.note[lang]}</p>
+          <div class="stack" data-explain>
+            <p><button class="button quiet" type="button" data-copy="followUp">{t.explain.button[lang]}</button></p>
+            <p class="small">{t.explain.help[lang]}</p>
+          </div>
           <div class="actions">
-            <button class="button quiet" type="button" data-copy="followUp" data-explain>{t.explain.button[lang]}</button>
             <a class="button quiet" data-to="" href="/">{t.openProbo[lang]}</a>
             <button class="button quiet" type="button" data-reconnect>{t.reconnect[lang]}</button>
             <button class="button quiet" type="button" data-change>{t.changeResult[lang]}</button>
           </div>
-          <p class="small" data-explain>{t.explain.help[lang]}</p>
         </section>
       </div>
 

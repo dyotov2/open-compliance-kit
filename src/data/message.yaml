@@ -28,8 +28,8 @@ steps:
     en: "Finish with a short summary and the first three things for me to do."
 # Added to the plan step when the duties are in Probo.
 dutiesScope:
-  bg: "Във всяко задължение пише за кого се отнася. Остави настрана тези, които не са за нас, и ми кажи кои са."
-  en: "Each duty says who it applies to. Leave out those that are not for us and tell me which they are."
+  bg: "Във всяко задължение пише за кого се отнася. Остави настрана само тези, които явно са за друг вид фирма, и ми кажи кои са. Ако не е сигурно дали законът важи за нас, запази задълженията за съществени и важни субекти и кажи, че това не е сигурно."
+  en: "Each duty says who it applies to. Leave out only those that are clearly for another kind of company and tell me which they are. If it is not certain whether the Act applies to us, keep the duties for essential and important entities and say that this is not certain."
 wait: { bg: "После изчакай да кажа „да“.", en: "Then wait for my yes." }
 # Used in place of the create step when the kit has no duties for this result.
 createBasics:
@@ -39,8 +39,9 @@ rulesTitle: { bg: "Правила.", en: "Rules." }
 rules:
   plan: { bg: "Първо покажи плана и чак тогава създавай рискове, мерки, задачи, доставчици и политики.", en: "Show the plan before you create any risks, controls, tasks, suppliers or policies." }
   drafts: { bg: "Остави всяка политика като чернова. Аз ги одобрявам и публикувам.", en: "Leave every policy as a draft. I approve and publish them myself." }
-  proof: { bg: "Отбелязвай нещо като свършено само когато ти дам доказателство и го свържи с мярката. Ако нямам доказателство, поискай го.", en: "Mark something as done only when I give you proof, and link the proof to the control. If I have no proof, ask me for it." }
-  delete: { bg: "Никога не изтривай нищо.", en: "Never delete anything." }
+  proof: { bg: "Отбелязвай нещо като свършено само когато ти покажа доказателство. Ако то има интернет адрес, свържи го с мярката. Ако е файл или снимка, кажи ми към коя мярка в Probo да го добавя и изчакай да потвърдя, че е там. Ако нямам доказателство, поискай го.", en: "Mark something as done only when I show you proof. If the proof has a web address, link it to the control. If it is a file or a picture, tell me which control in Probo to add it to and wait until I say it is there. If I have no proof, ask me for it." }
+  delete: { bg: "Никога не изтривай, не архивирай и не публикувай нищо. Не променяй и не разкачай записи, които са били там отпреди, без първо да ме попиташ.", en: "Never delete, archive or publish anything. Do not change or unlink records that were there before without asking me first." }
+  outside: { bg: "Не кани хора, не изпращай съобщения и не променяй настройки или публичната страница. Ако е нужно, кажи ми и аз ще го направя.", en: "Do not invite people, send messages or change settings or the public page. If this is needed, tell me and I will do it." }
   duties: { bg: "Никога не променяй текста на задълженията. Ако са в Probo, те са във framework с име „{framework}“.", en: "Never change the text of a duty. If the duties are in Probo, they are in the framework named “{framework}”." }
   secrets: { bg: "Не ми искай пароли или ключове и не ги записвай.", en: "Never ask me for passwords or keys, and do not save any." }
   unknown: { bg: "Когато не знаеш нещо, кажи го. Никога не казвай, че спазваме закона.", en: "Say when you do not know something. Never say that we comply with the law." }

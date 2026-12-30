@@ -1,3 +1,4 @@
+import { firstSentence } from '../src/lib/i18n';
 import { readFileSync, readdirSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import YAML from 'yaml';
@@ -40,6 +41,7 @@ test('23-5-2 gives 72 hours and the 24 hour trust service limit', () => {
 test('duties limited to some providers say so', () => {
   const to = (id: string) => duties.find((d) => d.id === id)!.appliesTo;
   expect(to('6-2')).toEqual(['digital', 'domain']);
+  expect(to('6-3')).toEqual(['all', 'domain']);
   expect(to('27v')).toEqual(['domain']);
 });
 test('suggestions never claim that the whole law asks for nothing more', () => {
@@ -47,6 +49,22 @@ test('suggestions never claim that the whole law asks for nothing more', () => {
     expect(d.lowCost.bg, d.id).not.toMatch(/не изисквания на закона|законът не/i);
     expect(d.lowCost.en, d.id).not.toMatch(/legal requirement|the law does not|required by law/i);
   }
+});
+test('English texts explain the Cyrillic name of the response team once', () => {
+  for (const d of duties.filter((x) => x.id.startsWith('23-5-')))
+    for (const text of [d.meaning.en, d.lowCost.en, ...d.evidence.en]) {
+      expect(text.split('СЕРИКС').length, d.id).toBeLessThanOrEqual(2);
+      if (text.includes('СЕРИКС')) expect(text, d.id).toContain('incident response team for your sector (СЕРИКС in Bulgarian)');
+    }
+});
+test('a page description is one short sentence', () => {
+  for (const d of duties)
+    for (const l of ['bg', 'en'] as const) {
+      const s = firstSentence(d.meaning[l]);
+      expect(s.length, `${d.id} ${s}`).toBeLessThanOrEqual(260);
+      expect(s, d.id).toMatch(/[.?]$/);
+      expect(d.meaning[l].startsWith(s), d.id).toBe(true);
+    }
 });
 test('penalties match the Act', () => {
   const p = (id: string) => {

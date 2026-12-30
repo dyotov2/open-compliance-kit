@@ -102,8 +102,9 @@ Before you publish, open the draft and check every variable. Each secret must be
 ## Updating Probo for everyone
 
 1. Change the tag and the digest in `deploy/probo/Dockerfile`.
-2. Run `deploy/test/test.sh`. All checks must pass.
-3. Merge to the main branch. Railway tells the companies that deployed the template, and each one decides when to update.
+2. Check whether Postgres 18 and Chrome have newer images. Railway does not tell the companies about these, because they are not built from this repository. If one is needed, change the tag here and in the template, and write in the notes for the new version what each company has to change.
+3. Run `deploy/test/test.sh`. All checks must pass.
+4. Merge to the main branch. Railway tells the companies that deployed the template, and each one decides when to update.
 
 Follow Probo's security notices at https://github.com/getprobo/probo/security/advisories, because the version is fixed here on purpose.
 

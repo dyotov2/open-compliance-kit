@@ -127,6 +127,8 @@ for (const [url, lang] of [['/start/', 'bg'], ['/start/en/', 'en']] as const) {
       expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
       await page.setViewportSize({ width: 375, height: 740 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+      await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
       expect(errors).toEqual([]);
     });
 }
@@ -148,7 +150,7 @@ test('the figures are those in Probo, across pages', async ({ page }) => {
   await remember(page, 'important', true);
   await page.goto('/start/');
   await expect(page.locator('[data-company]')).toHaveText('Примерна Сметка ООД');
-  for (const [key, value] of Object.entries({ company: 'има', duties: '3', linked: '2', tasksDone: '1', tasksOpen: '3', tasksLate: '1', drafts: '7' }))
+  for (const [key, value] of Object.entries({ company: 'записано', duties: '3', linked: '2', tasksDone: '1', tasksOpen: '3', tasksLate: '1', drafts: '7' }))
     await expect(figure(page, key), key).toHaveText(value);
   await expect(step(page)).toContainText('Двустепенно влизане');
   await expect(step(page)).toContainText('Срокът беше');
@@ -274,6 +276,7 @@ test('a person who may only look is sent to the owner for the duties', async ({ 
   await page.goto('/start/en/');
   await page.getByRole('button', { name: 'Add the duties' }).click();
   await expect(step(page).getByRole('alert')).toHaveText('Your account may not add the duties. Ask the owner to do it.');
+  await expect(page.getByRole('link', { name: 'Download the file' })).toBeHidden();
 });
 test('the company is opened once and not at every reading', async ({ page }) => {
   await probo(page, {}, full);
@@ -308,7 +311,7 @@ test('without browser storage the page works for this visit', async ({ page }) =
   await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('blocked', 'SecurityError'); } }));
   await probo(page, {}, { framework: BG, duties: [0] });
   await page.goto('/start/en/');
-  await page.getByLabel('You are likely an important entity').check();
+  await page.getByLabel('The Act likely applies to you as an important entity').check();
   await page.getByRole('button', { name: 'Remember the result' }).click();
   await page.getByRole('button', { name: 'I have connected Claude' }).click();
   await expect(step(page)).toHaveAttribute('data-step', 'context');
@@ -368,7 +371,7 @@ test('when the part with the focus goes away, the focus moves to what replaced i
   const s = await probo(page, {}, full);
   await remember(page, 'important', true);
   await page.goto('/start/en/');
-  await page.getByRole('button', { name: 'Ask Claude what comes next' }).focus();
+  await page.getByRole('button', { name: 'Copy a question for Claude' }).focus();
   s.signedIn = false;
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await expect(page.getByRole('heading', { name: 'Sign in to start' })).toBeFocused();
@@ -377,7 +380,7 @@ test('reading again does not take the focus from where the person is', async ({ 
   const s = await probo(page, {}, full);
   await remember(page, 'important', true);
   await page.goto('/start/en/');
-  const button = page.getByRole('button', { name: 'Ask Claude what comes next' });
+  const button = page.getByRole('button', { name: 'Copy a question for Claude' });
   await button.focus();
   s.data['org-1']!.drafts = 9;
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
@@ -447,7 +450,7 @@ test('the result is chosen, remembered and can be changed', async ({ page }) => 
   const basics = await clipboard(page);
   expect(basics).toContain('The Act probably does not apply to you');
   expect(basics).toContain('The ten basic measures');
-  expect(basics.match(/^- /gm)!.length).toBe(7 + 10);
+  expect(basics.match(/^- /gm)!.length).toBe(8 + 10);
   await page.getByRole('button', { name: 'Change the result of the check' }).click();
   await expect(step(page)).toHaveAttribute('data-step', 'result');
 });
@@ -457,7 +460,7 @@ test('the message carries the result and the duties by name', async ({ page }) =
   await page.goto('/start/en/');
   await page.getByRole('button', { name: 'Copy the message' }).click();
   await expect(page.getByRole('status')).toHaveText('Copied.');
-  expect(await clipboard(page)).toContain('You are likely an essential entity');
+  expect(await clipboard(page)).toContain('The Act likely applies to you as an essential entity');
   expect(await clipboard(page)).toContain(EN);
 });
 test('the message names the duties as they are in Probo, also in the other language', async ({ page }) => {
@@ -489,7 +492,7 @@ test('when copying is refused the text is shown and selected', async ({ page }) 
   await remember(page, 'important', true);
   await page.addInitScript(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('no')); });
   await page.goto('/start/en/');
-  await page.getByRole('button', { name: 'Ask Claude what comes next' }).click();
+  await page.getByRole('button', { name: 'Copy a question for Claude' }).click();
   const box = page.getByRole('textbox', { name: 'Text to copy' });
   await expect(box).toBeFocused();
   expect(await box.evaluate((t: HTMLTextAreaElement) => t.value.slice(t.selectionStart, t.selectionEnd))).toMatch(/^What is done in Probo/);
@@ -530,6 +533,7 @@ test.describe('the duties button', () => {
     await page.goto('/start/en/');
     await page.getByRole('button', { name: 'Add the duties' }).click();
     await expect(page.getByRole('alert')).toContainText('The duties were not added');
+    await expect(page.getByRole('link', { name: 'Download the file' })).toHaveAttribute('href', '/start/duties/en.json');
     s.importFails = false;
     await page.getByRole('button', { name: 'Add the duties' }).click();
     await expect(step(page)).toHaveAttribute('data-step', 'connect');

@@ -11,8 +11,8 @@ kind:
 activities:
   title: { bg: "С какво се занимавате?", en: "What do you do?" }
   help:
-    bg: "Отбележете всичко, което правите за клиенти, дори да е малка част от работата ви."
-    en: "Tick everything you do for customers, even if it is a small part of your business."
+    bg: "Отбележете всичко, което правите за клиенти, дори да е малка част от работата ви. Дейностите са подредени по сектори. Отворете вашия. Ако дейността ви я няма, изберете „Нищо от изброеното“."
+    en: "Tick everything you do for customers, even if it is a small part of your business. The activities are grouped by sector. Open yours. If your activity is not there, choose “None of these”."
   none: { bg: "Нищо от изброеното", en: "None of these" }
 jurisdiction:
   title: { bg: "Установена ли е фирмата ви в България?", en: "Is your company established in Bulgaria?" }

@@ -44,7 +44,7 @@ steps:
       en: "The check on our website shows whether the Bulgarian Cybersecurity Act applies to you. Choose the result you got. If you are not sure, choose “The Act may apply to you”. Your choice is kept only in this browser."
     link: { bg: "Направете проверката", en: "Take the check" }
     button: { bg: "Запомнете резултата", en: "Remember the result" }
-    cancel: { bg: "Откажете", en: "Cancel" }
+    cancel: { bg: "Отказ", en: "Cancel" }
     missing: { bg: "Изберете резултат, за да продължите.", en: "Choose a result to continue." }
   duties:
     title: { bg: "Добавете задълженията по закона", en: "Add the duties under the Act" }
@@ -53,7 +53,8 @@ steps:
       en: "One button adds {n} duties to Probo, explained in plain language. The text is added word for word from our file and Claude does not write it."
     button: { bg: "Добавете задълженията", en: "Add the duties" }
     working: { bg: "Добавяме задълженията.", en: "Adding the duties." }
-    failed: { bg: "Задълженията не бяха добавени. Опитайте отново. Ако пак не стане, внесете файла по ръководството.", en: "The duties were not added. Try again. If it fails again, import the file as the guide shows." }
+    failed: { bg: "Задълженията не бяха добавени. Опитайте отново. Ако пак не стане, изтеглете файла, отворете Governance и после Frameworks в Probo, натиснете Import и го изберете.", en: "The duties were not added. Try again. If it fails again, download the file, open Governance and then Frameworks in Probo, press Import and choose it." }
+    file: { bg: "Изтеглете файла", en: "Download the file" }
     noAccess: { bg: "Профилът ви не може да добави задълженията. Помолете собственика да го направи.", en: "Your account may not add the duties. Ask the owner to do it." }
   connect:
     title: { bg: "Свържете Claude с Probo", en: "Connect Claude to Probo" }
@@ -67,8 +68,9 @@ steps:
       - { bg: "Копирайте този адрес.", en: "Copy this address." }
       - { bg: "Отворете връзките в Claude, натиснете Add и после Add custom connector.", en: "Open the connectors in Claude, press Add and then Add custom connector." }
       - { bg: "Поставете адреса, натиснете Continue и после Add.", en: "Paste the address, press Continue and then Add." }
-      - { bg: "Влезте в Probo, когато Claude ви попита, и разрешете достъпа.", en: "Sign in to Probo when Claude asks you, and allow the access." }
-    team: { bg: "В плановете Team и Enterprise връзката се добавя от собственик на организацията в Claude.", en: "On the Team and Enterprise plans an owner of the organisation in Claude adds the connector." }
+      - { bg: "Ако видите Connect, натиснете го. Влезте в Probo, когато Claude ви попита, и разрешете достъпа.", en: "If you see Connect, press it. Sign in to Probo when Claude asks you, and allow the access." }
+      - { bg: "В Claude отворете новата връзка и в Tool permissions поставете на Blocked инструментите, чиито имена започват с delete, archive или publish. Така Claude не може да изтрие или публикува нищо.", en: "In Claude open the new connector and under Tool permissions set the tools whose names begin with delete, archive or publish to Blocked. Claude then cannot delete or publish anything." }
+    team: { bg: "Безплатният план позволява една такава връзка. В плановете Team и Enterprise я добавя собственик на организацията в Claude от Organization settings, Connectors. След това всеки натиска Connect.", en: "The free plan allows one connector of this kind. On the Team and Enterprise plans an owner of the organisation in Claude adds it under Organization settings, Connectors. After that each person presses Connect." }
     copy: { bg: "Копирайте адреса", en: "Copy the address" }
     open: { bg: "Връзките в Claude", en: "Connectors in Claude" }
     button: { bg: "Свързах Claude", en: "I have connected Claude" }
@@ -88,8 +90,8 @@ steps:
     late: { bg: "Срокът беше {date}", en: "It was due {date}" }
     noDate: { bg: "Без срок", en: "No date" }
     text:
-      bg: "Когато я свършите, пазете доказателство, например снимка на настройката. Добавете го в Probo или го опишете на Claude."
-      en: "When it is done, keep some proof, such as a screenshot of the setting. Add it in Probo or describe it to Claude."
+      bg: "Когато я свършите, пазете доказателство, например снимка на екрана с настройката. Добавете го към мярката в Probo и после кажете на Claude, че задачата е свършена."
+      en: "When it is done, keep some proof, such as a screenshot of the setting. Add it to the control in Probo and then tell Claude that the task is done."
     button: { bg: "Отворете задачите", en: "Open the tasks" }
     emptyTitle: { bg: "Няма отворени задачи", en: "There are no open tasks" }
     emptyText:
@@ -101,7 +103,7 @@ openClaude: { bg: "Отворете Claude", en: "Open Claude" }
 done:
   title: { bg: "Какво е свършено", en: "What is done" }
   company: { bg: "Описание на фирмата", en: "Description of the company" }
-  yes: { bg: "има", en: "there" }
+  yes: { bg: "записано", en: "saved" }
   no: { bg: "още няма", en: "not yet" }
   duties: { bg: "Задължения в Probo", en: "Duties in Probo" }
   linked: { bg: "Задължения със свързана мярка", en: "Duties with a linked control" }
@@ -113,7 +115,7 @@ done:
     bg: "Числата идват от Probo. Те показват свършената работа, а не дали спазвате закона."
     en: "The figures come from Probo. They show the work done, not whether you comply with the law."
 explain:
-  button: { bg: "Попитайте Claude какво следва", en: "Ask Claude what comes next" }
-  help: { bg: "Копира въпрос, който поставяте в Claude.", en: "Copies a question that you paste into Claude." }
+  button: { bg: "Копирайте въпрос към Claude", en: "Copy a question for Claude" }
+  help: { bg: "Поставете въпроса в Claude и той ще ви обясни какво следва.", en: "Paste the question into Claude and it will explain what comes next." }
 reconnect: { bg: "Как да свържете Claude", en: "How to connect Claude" }
 changeResult: { bg: "Сменете резултата от проверката", en: "Change the result of the check" }

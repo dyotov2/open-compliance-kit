@@ -1,6 +1,7 @@
 ---
 import copy from '../data/copy.yaml';
 import questions from '../data/questions.yaml';
+import { site } from '../config/site';
 import Base from '../layouts/Base.astro';
 import { activities } from '../lib/assess';
 import { routes } from '../lib/i18n';
@@ -20,7 +21,7 @@ const next: Record<string, [string, string][]> = {
   limited: [[`${routes.duties[lang]}#state`, copy.home.dutiesLink[lang]]],
   possible: [[routes.duties[lang], copy.home.dutiesLink[lang]]],
   'not-covered': [[routes.basics[lang], copy.home.basicsLink[lang]]],
-  'outside-kit': [],
+  'outside-kit': [[routes.duties[lang], copy.home.dutiesLink[lang]]],
 };
 ---
 
@@ -46,16 +47,15 @@ const next: Record<string, [string, string][]> = {
               {key === 'activities' ? (
                 <>
                   {sectors.map((s, i) => (
-                    <div class="group" role="group" aria-labelledby={`sector-${i}`}>
-                      <h3 id={`sector-${i}`}>{s.name}</h3>
+                    <details class="sector">
+                      <summary><span id={`sector-${i}`}>{s.name}</span> <span class="small" data-count data-text={c.ticked[lang]}></span></summary>
+                      <div class="group" role="group" aria-labelledby={`sector-${i}`}>
                       {s.items.map((a) => <label><input type="checkbox" name={key} value={a.id} /><span>{a.label[lang]}</span></label>)}
-                    </div>
+                      </div>
+                    </details>
                   ))}
-                  <div class="group" role="group" aria-labelledby="sector-other">
-                  <h3 id="sector-other">{lang === 'bg' ? 'Друго' : 'Other'}</h3>
                   <label><input type="checkbox" name={key} value="none" data-alone /><span>{q.none[lang]}</span></label>
                   <label><input type="checkbox" name={key} value="unknown" data-alone /><span>{c.unknown[lang]}</span></label>
-                  </div>
                 </>
               ) : (
                 <>
@@ -89,7 +89,8 @@ const next: Record<string, [string, string][]> = {
       ))}
       <div data-group="articles" class="stack"><h3>{c.sources[lang]}</h3><ul class="refs">{entries(copy.articles).map(([k, t]) => <li data-item={k}><span class="ref">{t[lang]}</span></li>)}</ul></div>
       <p class="small">{c.estimate[lang]}</p>
-      <details data-answers><summary>{c.answers[lang]}</summary><dl class="answers"></dl></details>
+      {site.deployUrl && <p class="small no-print">{c.remember[lang]}</p>}
+      <details data-answers data-change-one={c.changeOne[lang]}><summary>{c.answers[lang]}</summary><dl class="answers"></dl></details>
       <div class="actions">
         <button class="button quiet" type="button" data-change>{c.change[lang]}</button>
         <button class="button quiet" type="button" data-restart>{c.restart[lang]}</button>
@@ -109,6 +110,9 @@ const next: Record<string, [string, string][]> = {
   const result = $('[data-result]');
   const error = $('[data-error]');
   let step = 0;
+  /** One answer is being changed from the result, so the next stop is the result again. */
+  let changing = false;
+  const toTop = () => $('.check').scrollIntoView({ block: 'start' });
 
   const read = (): Partial<Answers> => {
     const data = new FormData(form);
@@ -138,15 +142,15 @@ const next: Record<string, [string, string][]> = {
     progress.textContent = step < 2 ? '' : progress.dataset.text!.replace('{n}', String(step + 1)).replace('{total}', String(list.length));
     $('.progress span').style.width = `${(step / 13) * 100}%`;
     const submit = $<HTMLButtonElement>('[type=submit]', form);
-    submit.textContent = (step > 0 && step === list.length - 1 ? submit.dataset.finish : submit.dataset.next)!;
+    submit.textContent = (changing || (step > 0 && step === list.length - 1) ? submit.dataset.finish : submit.dataset.next)!;
     $('[data-back]').hidden = step === 0;
     intro(step === 0);
     error.textContent = '';
     form.hidden = false;
     result.hidden = true;
     if (focus) {
-      $('h2:not([hidden])', field(key)).focus();
-      window.scrollTo({ top: 0 });
+      $('h2:not([hidden])', field(key)).focus({ preventScroll: true });
+      toTop();
     }
   }
 
@@ -161,19 +165,26 @@ const next: Record<string, [string, string][]> = {
     }
     const dl = $('.answers', result);
     dl.replaceChildren(
-      ...visibleQuestions(partial).flatMap((key) => {
+      ...visibleQuestions(partial).flatMap((key, i) => {
         const dt = document.createElement('dt');
         dt.textContent = (key === 'jurisdiction' ? $(`h2[data-variant="${jurisdictionWording(partial.activities)}"]`, field(key)) : $('h2', field(key))).textContent;
         const dd = document.createElement('dd');
         dd.textContent = $$<HTMLInputElement>('input:checked', field(key)).map((i) => i.nextElementSibling!.textContent).join('; ');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'link no-print';
+        button.textContent = $('[data-answers]').dataset.changeOne!;
+        button.setAttribute('aria-label', `${button.textContent}, ${dt.textContent}`);
+        button.addEventListener('click', () => { changing = true; go(i); });
+        dd.append(' ', button);
         return [dt, dd];
       }),
     );
     form.hidden = true;
     intro(false);
     result.hidden = false;
-    $(`[data-main="${r.main}"] h2`, result).focus();
-    window.scrollTo({ top: 0 });
+    $(`[data-main="${r.main}"] h2`, result).focus({ preventScroll: true });
+    toTop();
   }
 
   // Each step is one entry in the browser history, so the back button goes back one question.
@@ -184,6 +195,7 @@ const next: Record<string, [string, string][]> = {
     step === visibleQuestions(read()).length ? finish() : show();
   };
   window.addEventListener('popstate', (e) => {
+    changing = false;
     const list = visibleQuestions(read());
     const open = list.findIndex((key) => !$('input:checked', field(key)));
     // Never past the first question that has no answer, for example after starting again.
@@ -197,12 +209,24 @@ const next: Record<string, [string, string][]> = {
     if (!$('input:checked', field(key))) {
       $('.options', field(key)).before(error);
       error.textContent = error.dataset.text!;
-      $('input', field(key)).focus({ preventScroll: true });
+      $('summary, input', field(key)).focus({ preventScroll: true });
       error.scrollIntoView({ block: 'center' });
       return;
     }
-    go(step + 1);
+    if (!changing) return go(step + 1);
+    // Straight back to the result, unless the new answer opened a question that has no answer yet.
+    const list = visibleQuestions(read());
+    const open = list.findIndex((k) => !$('input:checked', field(k)));
+    go(open < 0 ? list.length : open);
   });
+  /** Says on each closed sector how many of its activities are ticked. */
+  function count() {
+    $$('.sector').forEach((s) => {
+      const n = $$('input:checked', s).length;
+      const box = $('[data-count]', s);
+      box.textContent = n ? box.dataset.text!.replace('{n}', String(n)) : '';
+    });
+  }
   let wording = jurisdictionWording();
   form.addEventListener('change', (e) => {
     error.textContent = '';
@@ -212,14 +236,21 @@ const next: Record<string, [string, string][]> = {
       $$<HTMLInputElement>('[name=activities]', form).forEach((i) => {
         if (i !== box && ('alone' in box.dataset || 'alone' in i.dataset)) i.checked = false;
       });
+    count();
     // Another activity can change what the establishment question asks, so an old answer no longer fits.
     const now = jurisdictionWording(read().activities);
     if (now !== wording) $$<HTMLInputElement>('[name=jurisdiction]', form).forEach((i) => (i.checked = false));
     wording = now;
   });
   $('[data-back]').addEventListener('click', () => history.back());
-  $('[data-change]').addEventListener('click', () => go(0));
-  $('[data-restart]').addEventListener('click', () => { form.reset(); go(0); });
+  $('[data-change]').addEventListener('click', () => { changing = false; go(0); });
+  $('[data-restart]').addEventListener('click', () => {
+    changing = false;
+    form.reset();
+    $$<HTMLDetailsElement>('.sector').forEach((s) => (s.open = false));
+    count();
+    go(0);
+  });
   form.reset();
   history.replaceState({ step: 0 }, '');
   show(false);

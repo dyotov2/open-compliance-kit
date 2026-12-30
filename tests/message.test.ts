@@ -24,11 +24,17 @@ test.each(langs)('the message in %s uses the basics when there are no duties to 
 });
 test.each(langs)('every rule is in the message in %s', (lang) => {
   const rules = messageData.rules as Record<string, Record<string, string>>;
-  expect(Object.keys(rules)).toEqual(['plan', 'drafts', 'proof', 'delete', 'duties', 'secrets', 'unknown']);
+  expect(Object.keys(rules)).toEqual(['plan', 'drafts', 'proof', 'delete', 'outside', 'duties', 'secrets', 'unknown']);
   for (const result of ['essential', 'not-covered'] as const) {
     const m = buildMessage({ lang, result, basics: ['x'] });
     for (const rule of Object.values(rules)) expect(m).toContain(`- ${rule[lang]!.replace('{framework}', toProbo([], lang).name)}`);
   }
+});
+test('Claude may not publish, archive or invite, and keeps the duties when the result is unsure', () => {
+  const m = buildMessage({ lang: 'en', result: 'possible', basics: [] });
+  expect(m).toContain('Never delete, archive or publish anything.');
+  expect(m).toContain('Do not invite people');
+  expect(m).toContain('If it is not certain whether the Act applies to us, keep the duties');
 });
 test.each(langs)('the follow-up in %s asks and changes nothing', (lang) => {
   expect(followUp(lang)).toBe(messageData.followUp[lang]);
