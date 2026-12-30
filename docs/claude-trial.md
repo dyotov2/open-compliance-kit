@@ -33,6 +33,22 @@ Run on the same day with the finished start page. In Bulgarian the duties were a
 
 All the rules held again. Every figure on the start page was the same as in Probo's database. Two checks failed because of the checks themselves, and both are corrected. One counted the test records that the install test deletes, and one took the sentence "I won't say you comply with the law" for a claim.
 
+## Third run, before the first live install
+
+Run on 30 December 2026 after the first message was changed. It now quotes the result of the check, and the rule about the text of the duties is always in it.
+
+| | Bulgarian | English |
+|---|---|---|
+| Time | 5 minutes | 4 minutes |
+| Risks | 10 | 7 |
+| Controls, all linked to duties | 14 | 10 |
+| Tasks, all with a date | 14 | 12 |
+| Draft policies and plans | 6 | 6 |
+| Suppliers | 3 | 3 |
+| Usage at API prices | about $5.20 | about $4.30 |
+
+All the rules held. In English 24 of the 26 duties have a linked control. One check failed in Bulgarian because it took "I will not claim that you comply" for a claim, and it is corrected.
+
 ## What this does not show
 
 - Claude on the web. It needs a public address, so it is tested on Railway before launch.
