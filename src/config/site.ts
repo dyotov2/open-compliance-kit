@@ -23,6 +23,6 @@ export const site: Site = {
   edition: 'ДВ 55/2026',
   lastReview: '2026-12-23',
   deployUrl: null,
-  repoUrl: null,
+  repoUrl: 'https://github.com/dyotov2/open-compliance-kit',
   publicUrl: null,
 };

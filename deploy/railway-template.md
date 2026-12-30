@@ -2,7 +2,7 @@
 
 For the person who publishes the template. Companies only need the [guide](README.md).
 
-Every value below can be copied as it is, except `OWNER/REPO`, which is this repository on GitHub. The repository must be public.
+Every value below can be copied as it is, including the address of this public repository.
 
 ## Why the database is on Railway and not on Supabase
 
@@ -17,7 +17,7 @@ The template uses Railway's Postgres 18 inside the company's own project, so the
 | Postgres | Railway's own Postgres template, image `ghcr.io/railwayapp-templates/postgres-ssl:18` | `/var/lib/postgresql/data` | none | none |
 | Bucket | Railway bucket | none | none | none |
 | Chrome | image `chromedp/headless-shell:160.0.8195.45` | none | none | none |
-| Probo | `https://github.com/OWNER/REPO`, no Root Directory, because the start page is built from the whole repository | `/data` | yes, port 8080 | `/.well-known/openid-configuration` |
+| Probo | `https://github.com/dyotov2/open-compliance-kit`, no Root Directory, because the start page is built from the whole repository | `/data` | yes, port 8080 | `/.well-known/openid-configuration` |
 
 Names matter, because the variables below refer to them. Chrome must never get a public address. Anyone who reaches it can control it.
 
