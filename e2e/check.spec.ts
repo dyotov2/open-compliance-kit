@@ -130,6 +130,23 @@ test('the browser back button goes back one question and keeps the answers', asy
   expect(new URL(page.url()).search + new URL(page.url()).hash).toBe('');
   expect(JSON.stringify(await page.evaluate(() => history.state))).not.toMatch(/food|lt50|le10/);
 });
+test('the skip link keeps the question and the result', async ({ page }) => {
+  await page.goto('/en/check/');
+  await tick(page, 'kind', 'company');
+  await page.locator('[type=submit]').click();
+  await expect(page.locator('[data-q=activities]')).toBeVisible();
+  await page.locator('.skip').focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#main$/);
+  await expect(page.locator('[data-q=activities]')).toBeVisible();
+
+  await run(page, '/en/check/', small);
+  await page.locator('.skip').focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#main$/);
+  await expect(page.locator('[data-result]')).toBeVisible();
+});
+
 test('forward after starting again cannot skip questions', async ({ page }) => {
   await run(page, '/en/check/', small);
   await page.getByRole('button', { name: 'Start again' }).click();

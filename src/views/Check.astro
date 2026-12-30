@@ -195,11 +195,13 @@ const next: Record<string, [string, string][]> = {
     step === visibleQuestions(read()).length ? finish() : show();
   };
   window.addEventListener('popstate', (e) => {
+    // The skip link also lands here, with no step. The page then stays where it is.
+    if (!e.state) return;
     changing = false;
     const list = visibleQuestions(read());
     const open = list.findIndex((key) => !$('input:checked', field(key)));
     // Never past the first question that has no answer, for example after starting again.
-    step = Math.min(e.state?.step ?? 0, open < 0 ? list.length : open);
+    step = Math.min(e.state.step, open < 0 ? list.length : open);
     step === list.length ? finish() : show();
   });
 

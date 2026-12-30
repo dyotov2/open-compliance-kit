@@ -13,7 +13,7 @@ NET=ock-test-net VOL=ock-test-data DB=ock-test-db S3=ock-test-s3 APP=ock-test-ap
 SUPA=ock-test-supabase SUPAHOST=db.ock-test.supabase.co   # ends like a real Supabase host, so the same rules apply
 DB_IMAGE=ghcr.io/railwayapp-templates/postgres-ssl:18     # what Railway's own Postgres template runs
 CHROME_IMAGE=chromedp/headless-shell:160.0.8195.45           # as in railway-template.md
-S3_IMAGE=minio/minio@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e
+S3_IMAGE=versity/versitygw@sha256:6c597c8e9f7aa4ea25ebc1c414349949d1b385a08eac84705e1ec2a876bb8158 # v1.12.0
 SUPA_IMAGE=${SUPA_IMAGE:-public.ecr.aws/supabase/postgres:17.6.1.158}
 tmp=$(mktemp -d); passed=0; failed=0
 
@@ -80,8 +80,8 @@ docker run -d --name $SUPA --network $NET --network-alias $SUPAHOST --memory 500
   -e POSTGRES_PASSWORD="$pw" -v "$tmp:/tls:ro" --entrypoint sh $SUPA_IMAGE -c '
   cp /tls/server.* /tmp/ && chown postgres /tmp/server.* && chmod 600 /tmp/server.key
   exec docker-entrypoint.sh postgres -D /etc/postgresql -c ssl=on -c ssl_cert_file=/tmp/server.crt -c ssl_key_file=/tmp/server.key' >/dev/null
-docker run -d --name $S3 --network $NET --memory 300m -e MINIO_ROOT_USER=ocktest -e MINIO_ROOT_PASSWORD="$pw" \
-  --entrypoint sh $S3_IMAGE -c 'mkdir -p /data/probo && exec minio server /data' >/dev/null
+docker run -d --name $S3 --network $NET --memory 300m -e ROOT_ACCESS_KEY=ocktest -e ROOT_SECRET_KEY="$pw" \
+  --entrypoint sh $S3_IMAGE -c 'mkdir -p /data/probo && exec versitygw --port :9000 --region us-east-1 posix /data' >/dev/null
 
 docker run -d --name $CHROME --network $NET --memory 500m $CHROME_IMAGE >/dev/null
 
@@ -210,8 +210,9 @@ check "Claude can sign in and save the company context, an unknown AI tool canno
 [ $claude = yes ] || tail -n 3 "$tmp/mcp"
 q "UPDATE public.organization_contexts SET product = NULL" >/dev/null   # the company is not described yet
 
-# A stranger's huge request must not reach Probo, which would keep all of it in memory
-head -c 200000000 /dev/zero | tr '\0' ' ' > "$tmp/huge"
+# A stranger's huge request must not reach Probo, which would keep all of it in memory.
+# 20 MB is allowed for a file but not for anything else, so this tests the lower limit.
+head -c 20000000 /dev/zero | tr '\0' ' ' > "$tmp/huge"
 huge() { curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' "$@" --data-binary "@$tmp/huge" "$BASE/api/connect/v1/graphql"; }
 check "a huge request from a stranger is refused" is "$(huge)" 413
 check "also when it does not say how large it is" is "$(huge -H 'Transfer-Encoding: chunked')" 413

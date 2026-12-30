@@ -21,7 +21,7 @@ failed:
     en: "So no figures are shown here. Try again in a moment."
   button: { bg: "Опитайте отново", en: "Try again" }
 noAccess:
-  title: { bg: "Профилът ви не вижда този преглед", en: "Your account does not see this overview" }
+  title: { bg: "Нямате достъп до този преглед", en: "You do not have access to this overview" }
   text:
     bg: "Ролята ви в Probo дава достъп само до част от данните. Отворете Probo, за да видите своята част. Собственикът може да смени ролята ви."
     en: "Your role in Probo opens only a part of the data. Open Probo to see your part. The owner can change your role."
@@ -67,9 +67,11 @@ steps:
     steps:
       - { bg: "Копирайте този адрес.", en: "Copy this address." }
       - { bg: "Отворете връзките в Claude, натиснете Add и после Add custom connector.", en: "Open the connectors in Claude, press Add and then Add custom connector." }
-      - { bg: "Поставете адреса, натиснете Continue и после Add.", en: "Paste the address, press Continue and then Add." }
+      - { bg: "Поставете адреса. Ако има поле за име, напишете Probo. Натиснете Continue и после Add.", en: "Paste the address. If there is a field for a name, type Probo. Press Continue and then Add." }
       - { bg: "Ако видите Connect, натиснете го. Влезте в Probo, когато Claude ви попита, и разрешете достъпа.", en: "If you see Connect, press it. Sign in to Probo when Claude asks you, and allow the access." }
-      - { bg: "В Claude отворете новата връзка и в Tool permissions поставете на Blocked инструментите, чиито имена започват с delete, archive или publish. Така Claude не може да изтрие или публикува нищо.", en: "In Claude open the new connector and under Tool permissions set the tools whose names begin with delete, archive or publish to Blocked. Claude then cannot delete or publish anything." }
+    safety:
+      bg: "Claude ви пита, преди да ползва инструмент от Probo. Откажете, ако името на инструмента започва с delete, remove, revoke, archive или publish, и никога не избирайте Always allow за него."
+      en: "Claude asks you before it uses a tool from Probo. Refuse if the name of the tool begins with delete, remove, revoke, archive or publish, and never choose Always allow for it."
     team: { bg: "Безплатният план позволява една такава връзка. В плановете Team и Enterprise я добавя собственик на организацията в Claude от Organization settings, Connectors. След това всеки натиска Connect.", en: "The free plan allows one connector of this kind. On the Team and Enterprise plans an owner of the organisation in Claude adds it under Organization settings, Connectors. After that each person presses Connect." }
     copy: { bg: "Копирайте адреса", en: "Copy the address" }
     open: { bg: "Връзките в Claude", en: "Connectors in Claude" }

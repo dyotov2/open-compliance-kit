@@ -264,7 +264,7 @@ for (const forbidden of ['frameworks(first', 'tasks(first']) {
   test(`a person whose role may not read ${forbidden} is told so, without a pointless retry`, async ({ page }) => {
     await probo(page, { forbidden });
     await page.goto('/start/en/');
-    await expect(page.getByRole('heading', { name: 'Your account does not see this overview' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'You do not have access to this overview' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Try again' })).toBeHidden();
     await expect(page.getByRole('link', { name: 'Open Probo' })).toBeVisible();
     await expect(page.locator('[data-done]')).toBeHidden();
@@ -439,6 +439,7 @@ test('the result is chosen, remembered and can be changed', async ({ page }) => 
   await expect(step(page)).toHaveAttribute('data-step', 'connect');
   await expect(step(page).locator('h2')).toBeFocused();
   await expect(step(page)).toContainText('are sent to Anthropic');
+  await expect(step(page)).toContainText('Refuse if the name of the tool begins with delete, remove, revoke, archive or publish');
   await expect(step(page)).toContainText('http://127.0.0.1:4398/api/mcp/v1');
   await page.getByRole('button', { name: 'I have connected Claude' }).click();
   await expect(step(page)).toHaveAttribute('data-step', 'context');

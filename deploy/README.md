@@ -51,12 +51,13 @@ If the button does not work, add them by hand. Download the Probo file from the 
 Claude can ask you about your company and then write the risks, controls, tasks and draft policies into Probo. You need a Claude account. The setup is long, so the free plan may run out before the end. If it does, carry on later in the same conversation.
 
 1. The start page shows the address to connect and the steps in Claude. Sign in to Probo when Claude asks, and allow the access.
-2. In Claude open your connectors, choose Probo and then **Tool permissions**, and set the tools whose names begin with `delete`, `archive` or `publish` to **Blocked**.
-3. Copy the first message from the start page and paste it into a new conversation.
-4. Answer the questions. Claude shows you a plan and waits for your yes.
-5. Come back to the start page to see what is done and what comes next.
+2. Copy the first message from the start page and paste it into a new conversation.
+3. Answer the questions. Claude shows you a plan and waits for your yes.
+4. Come back to the start page to see what is done and what comes next.
 
-**What Claude can do.** It sees and changes everything your own account can see and change in Probo. Our message tells it not to publish or delete anything, but that is an instruction and not a lock. The lock is step 2, so do it before you paste the first message. For other tools that change something, do not choose **Always allow**.
+**What Claude can do.** It sees and changes everything your own account can see and change in Probo. Our message tells it not to publish or delete anything, but that is an instruction and not a lock. Claude asks you before it uses a tool. Refuse if the name of the tool begins with `delete`, `remove`, `revoke`, `archive` or `publish`, and never choose **Always allow** for it. For tools that begin with `create` or `link` you can choose it, to save time.
+
+If you want a lock on these tools, open your connectors in Claude, choose Probo and then **Tool permissions**, and set those tools to **Blocked**. There are more than 80 in a long list, so do this on a computer.
 
 **What leaves Probo.** Your answers and the records Claude reads are sent to Anthropic, the company behind Claude. Do not give it passwords.
 
@@ -85,7 +86,7 @@ Railway keeps daily copies for 6 days and weekly copies for 27 days. They can on
 
 ## Go back to an earlier state
 
-1. If the trouble began with an update, open **Probo**, then **Deployments**, and bring back the deployment from before it. Otherwise the new version changes the restored data again.
+1. If the trouble began with an update, open **Probo**, then **Deployments**. Press the three dots next to the deployment from before the update and choose **Rollback**. A few days after the update this option disappears. Then choose **Redeploy** in the same place. If you skip this step, the new version changes the restored data again.
 2. Open **Postgres**, then **Backups**, find the copy by its date and press **Restore**.
 3. Press **Deploy** at the top of the project.
 
@@ -101,7 +102,7 @@ This updates only **Probo**. When **Postgres** or **Chrome** needs a newer versi
 
 Click **Probo**, then **Deployments**, then the logs. Look for a line that starts with `SETUP PROBLEM`. It says what is wrong and what to do.
 
-**If you mistyped your email address** in `OWNER_EMAIL`, your account is under the mistyped address. Put it back as it was, sign in with it and the same password, and then add the right address as described in **Add a colleague**. Give it the role **Owner**.
+**If you mistyped your email address** in `OWNER_EMAIL`, your account is under the mistyped address. Do not change `OWNER_EMAIL`. If you already have, put the mistyped address back. Sign in with the mistyped address and `OWNER_PASSWORD`. Then add your right address as described in **Add a colleague** and give it the role **Owner**.
 
 ## What this does not cover
 

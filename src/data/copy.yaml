@@ -66,7 +66,7 @@ check:
   error: { bg: "Изберете отговор, за да продължите.", en: "Choose an answer to continue." }
   change: { bg: "Променете отговорите", en: "Change your answers" }
   changeOne: { bg: "Променете", en: "Change" }
-  ticked: { bg: "отбелязани {n}", en: "{n} ticked" }
+  ticked: { bg: "отбелязахте {n}", en: "{n} ticked" }
   remember:
     bg: "Запомнете този резултат. Ако инсталирате Probo, началната страница ще ви попита за него."
     en: "Remember this result. If you install Probo, its start page will ask you for it."
