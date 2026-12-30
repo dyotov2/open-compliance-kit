@@ -255,10 +255,17 @@ docker exec $APP bash -c 'kill "$(cat /tmp/nginx.pid)"'
 check "the web server comes back when it stops alone" bash -c 'sleep 0.5; for i in $(seq 20); do curl -fs -o /dev/null "$1/start/" && exit; sleep 0.5; done; exit 1' _ "$BASE"
 check "it was really stopped" has "$(docker logs $APP 2>&1)" "The web server stopped. Starting it again."
 check "Probo records the visitor's address, not its own" is "$(q "SELECT count(*) FROM public.audit_log_entries WHERE origin_ip LIKE '127.%'")" 0
-gql console -H 'Content-Type: application/json' -d "{\"query\":\"mutation{deleteInternalControl(input:{internalControlId:\\\"$control\\\"}){__typename} deleteDocument(input:{documentId:\\\"$document\\\"}){__typename}}\"}" > "$tmp/deleted"
+gql console -H 'X-Real-IP: 203.0.113.7' -H 'Content-Type: application/json' -d "{\"query\":\"mutation{deleteInternalControl(input:{internalControlId:\\\"$control\\\"}){__typename} deleteDocument(input:{documentId:\\\"$document\\\"}){__typename}}\"}" > "$tmp/deleted"
 grep -q errors "$tmp/deleted" && cat "$tmp/deleted"
+check "a visitor cannot choose the recorded address" is "$(q "SELECT count(*) FROM public.audit_log_entries WHERE origin_ip LIKE '203.%'")" 0
 logs=$(docker logs $APP 2>&1)
-start -e PROBOD_OAUTH2_SERVER_SIGNING_KEY="$key"
+# An interrupted first start can leave the owner's account unconfirmed.
+q "UPDATE identities SET email_address_verified = false" >/dev/null
+start -e PROBOD_OAUTH2_SERVER_SIGNING_KEY="$key" -e RAILWAY_ENVIRONMENT_ID=test
+check "an account that was left unconfirmed is confirmed at the next start" is "$(q "SELECT email_address_verified FROM identities WHERE email_address = 'test@example.com'")" t
+made=$(gql console -H 'X-Real-IP: 203.0.113.7' -H 'Content-Type: application/json' -d "{\"query\":\"mutation{createFramework(input:{organizationId:\\\"$org\\\",name:\\\"Address\\\"}){frameworkEdge{node{id}}}}\"}" | grep -oE '"id":"[^"]+' | head -n1 | cut -d'"' -f4 || true)
+gql console -H 'Content-Type: application/json' -d "{\"query\":\"mutation{deleteFramework(input:{frameworkId:\\\"$made\\\"}){__typename}}\"}" >/dev/null
+check "on Railway the visitor's own address is recorded" test "$(q "SELECT count(*) FROM public.audit_log_entries WHERE origin_ip LIKE '203.0.113.7%'")" -gt 0
 check "a signing key given as a variable wins" test "$(jwks)" != "$j1"
 logs+=$(docker logs $APP 2>&1)
 check "no password or key in the logs" bash -c '! grep -qF -e "$1" -e "PRIVATE KEY" -e "$(sed -n "s/PROBOD_ENCRYPTION_KEY=//p" "$2")" <<<"$3"' _ "$pw" "$tmp/env" "$logs"
@@ -266,10 +273,17 @@ check "no password or key in the logs" bash -c '! grep -qF -e "$1" -e "PRIVATE K
 # With the kind of address Railway gives, so with secure cookies, on an empty database
 docker exec $DB psql -U postgres -XqAt -c "CREATE DATABASE fresh" >/dev/null
 grep -v -e COOKIE_SECURE -e PROBOD_BASE_URL "$tmp/env" > "$tmp/env-railway"
-docker run -d --name ock-test-bad-railway --network $NET --memory 600m --env-file "$tmp/env-railway" -e RAILWAY_PUBLIC_DOMAIN=ock-test.up.railway.app \
-  -e PROBOD_OAUTH2_SERVER_SIGNING_KEY="$key" -e DATABASE_URL="${good%railway}fresh" $IMG >/dev/null
-for i in $(seq 60); do docker logs ock-test-bad-railway 2>&1 | grep -q -e "Settings are complete" -e "SETUP PROBLEM" && break; sleep 1; done
+railway() {
+  docker run -d --name ock-test-bad-railway --network $NET --memory 600m --env-file "$tmp/env-railway" -e RAILWAY_PUBLIC_DOMAIN=ock-test.up.railway.app \
+    -e PROBOD_OAUTH2_SERVER_SIGNING_KEY="$key" -e DATABASE_URL="${good%railway}fresh" "$@" $IMG >/dev/null
+  for i in $(seq 60); do docker logs ock-test-bad-railway 2>&1 | grep -q -e "Settings are complete" -e "SETUP PROBLEM" && break; sleep 1; done
+}
+railway
 check "accounts and company are created behind a Railway address" bash -c 'grep -q "Created the company" <<<"$1" && grep -q "Settings are complete" <<<"$1"' _ "$(docker logs ock-test-bad-railway 2>&1)"
+docker rm -fv ock-test-bad-railway >/dev/null
+docker exec $DB psql -U postgres -d fresh -XqAt -c "SET session_replication_role = replica" -c "DELETE FROM organizations" >/dev/null
+railway -e OWNER_PASSWORD=another-password-1234
+check "Probo still starts when the only company is gone and the password has changed" bash -c 'grep -q "There is no company" <<<"$1" && grep -q "Settings are complete" <<<"$1"' _ "$(docker logs ock-test-bad-railway 2>&1)"
 docker rm -fv ock-test-bad-railway >/dev/null
 
 check "Probo does not contact Let's Encrypt" bash -c '! grep -q letsencrypt.org/ <<<"$1"' _ "$logs"

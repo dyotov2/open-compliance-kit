@@ -147,10 +147,17 @@ exists() { # exists TABLE CONDITION
   [ "$(sql "SELECT to_regclass('public.$1') IS NOT NULL")" = t ] && [ "$(sql "SELECT count(*) FROM $1 WHERE $2")" != 0 ]
 }
 json() { local v=${1//\\/\\\\}; v=${v//\"/\\\"}; printf '"%s"' "$(tr -d '\000-\037' <<<"$v")"; }
+# The owner of this Railway project typed the address, so no emailed link is needed.
+confirm() { # confirm VARIABLE
+  sql "UPDATE identities SET email_address_verified = true, updated_at = now() WHERE email_address = '${!1}'::citext AND NOT email_address_verified" \
+    || stop "The account in $1 could not be confirmed. Reason given: $(tail -n1 /tmp/db-error)"
+}
 missing=()
 for who in OWNER NEW_USER; do
   email=${who}_EMAIL
-  [ -z "${!email:-}" ] || exists identities "email_address = '${!email}'::citext" || missing+=("$who")
+  [ -n "${!email:-}" ] || continue
+  # An interrupted first start can leave an account that is not confirmed yet.
+  if exists identities "email_address = '${!email}'::citext"; then confirm "$email"; else missing+=("$who"); fi
 done
 company=; exists organizations true || company=${COMPANY_NAME:-My company}
 if [ ${#missing[@]} -gt 0 ] || [ -n "$company" ]; then
@@ -170,18 +177,19 @@ if [ ${#missing[@]} -gt 0 ] || [ -n "$company" ]; then
     email=${who}_EMAIL password=${who}_PASSWORD
     answer=$(ask <<<"{\"query\":\"mutation(\$i:SignUpInput!){signUp(input:\$i){identity{id}}}\",\"variables\":{\"i\":{\"email\":$(json "${!email}"),\"password\":$(json "${!password}"),\"fullName\":$(json "${!email%%@*}")}}}") || answer=
     done_ok || stop "The account in $email could not be created."
-    # The owner of this Railway project typed the address, so no emailed link is needed.
-    sql "UPDATE identities SET email_address_verified = true, updated_at = now() WHERE email_address = '${!email}'::citext" \
-      || stop "The account in $email could not be confirmed. Reason given: $(tail -n1 /tmp/db-error)"
+    confirm "$email"
     echo "Created the account in $email. Its password is in $password."
   done
   if [ -n "$company" ]; then # Probo refuses this once registration is closed.
     rm -f /tmp/jar
     answer=$(ask <<<"{\"query\":\"mutation(\$i:SignInInput!){signIn(input:\$i){session{id}}}\",\"variables\":{\"i\":{\"email\":$(json "$OWNER_EMAIL"),\"password\":$(json "$OWNER_PASSWORD")}}}") || answer=
-    done_ok || stop "The owner could not sign in to create the company. Check OWNER_PASSWORD."
-    answer=$(ask <<<"{\"query\":\"mutation(\$i:CreateOrganizationInput!){createOrganization(input:\$i){organization{id}}}\",\"variables\":{\"i\":{\"name\":$(json "$company")}}}") || answer=
-    done_ok || stop "The company in COMPANY_NAME could not be created."
-    echo "Created the company."
+    if done_ok; then
+      answer=$(ask <<<"{\"query\":\"mutation(\$i:CreateOrganizationInput!){createOrganization(input:\$i){organization{id}}}\",\"variables\":{\"i\":{\"name\":$(json "$company")}}}") || answer=
+      done_ok || stop "The company in COMPANY_NAME could not be created."
+      echo "Created the company."
+    else # The password was changed later, which is no reason to keep Probo closed.
+      echo "There is no company and OWNER_PASSWORD is not the owner's password today. To get a new company, set it to the present password and deploy again." >&2
+    fi
   fi
   rm -f /tmp/jar
   kill -TERM $probo; wait $probo || true
@@ -192,6 +200,7 @@ fi
 # It starts only now, when registration is closed, and it is given no settings or keys.
 [[ ${PORT:-8080} =~ ^[0-9]+$ ]] || stop "PORT must be a number."
 sed "s/PORT/${PORT:-8080}/" /etc/ock/nginx.conf > /tmp/nginx.conf
+[ -n "${RAILWAY_ENVIRONMENT_ID:-}" ] || sed -i '/ \$http_x_real_ip;$/d' /tmp/nginx.conf
 as_probo=(); [ "$(id -u)" != 0 ] || as_probo=(setpriv --reuid=probo --regid=probo --init-groups)
 web=(env -i PATH="$PATH" ${as_probo[@]+"${as_probo[@]}"})
 "${web[@]}" nginx -t -q -e stderr -c /tmp/nginx.conf || stop "The web server could not start."
