@@ -64,6 +64,7 @@ openssl x509 -req -in "$tmp/server.csr" -CA "$tmp/ca.crt" -CAkey "$tmp/ca.key" -
   echo "OWNER_PASSWORD=$pw"
   echo 'COMPANY_NAME=Тест "Фирма" ООД'
   echo "PROBOD_AWS_BUCKET=probo"
+  echo "PROBOD_AWS_REGION=us-east-1"
   echo "PROBOD_AWS_ENDPOINT=http://$S3:9000"
   echo "PROBOD_AWS_ACCESS_KEY_ID=ocktest"
   echo "PROBOD_AWS_SECRET_ACCESS_KEY=$pw"
