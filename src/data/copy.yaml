@@ -138,7 +138,7 @@ findOut:
   groupLinks:
     bg: "Колко хора, какъв оборот и какви активи имат фирмите, с които сте свързани. Част от техните стойности или всички може да се добавят към вашите."
     en: "How many people, what turnover and what assets the companies linked to yours have. Some or all of their figures may be added to yours."
-  designated: { bg: "Дали държавен орган ви е определил за съществен, важен или критичен субект", en: "Whether a state authority has named you an essential, important or critical entity" }
+  designated: { bg: "Дали български държавен орган ви е определил за съществен, важен или критичен субект", en: "Whether a Bulgarian state authority has named you an essential, important or critical entity" }
   electronicPublicServices: { bg: "Дали предоставяте обществена услуга с онлайн заявления или документи по смисъла на Закона за електронното управление", en: "Whether you provide a public service with online applications or documents under the E-Government Act" }
   criticalResearch: { bg: "Дали научните ви изследвания са критични за някой от секторите в закона", en: "Whether your research is critical for one of the sectors in the Act" }
   soleProvider: { bg: "Дали има друг доставчик на същата услуга в страната или в района ви", en: "Whether anyone else in the country or in your area provides the same service" }

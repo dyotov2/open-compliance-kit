@@ -24,6 +24,9 @@ export const appliesTo = (d: Duty, lang: Lang) => d.appliesTo.map((w) => labels[
 /** The name of our framework in Probo. The start page and Claude find it by this name. */
 export const frameworkName = (lang: Lang): string => labels[lang].name;
 
+/** A line in the text of each of our duties, for when somebody renames the framework. */
+export const dutyMark = (lang: Lang): string => labels[lang].low;
+
 export function toProbo(duties: Duty[], lang: Lang) {
   const t = labels[lang];
   return {

@@ -33,7 +33,7 @@ jurisdiction:
     yes: { bg: "Да", en: "Yes" }
     no: { bg: "Не", en: "No" }
 designated:
-  title: { bg: "Определял ли ви е държавен орган за съществен, важен или критичен субект, по този или по друг закон?", en: "Has a state authority named you an essential, important or critical entity, under this Act or another law?" }
+  title: { bg: "Определял ли ви е български държавен орган за съществен, важен или критичен субект, по този или по друг закон?", en: "Has a Bulgarian state authority named you an essential, important or critical entity, under this Act or another law?" }
   help:
     bg: "Проверете и по-старите писма. Определените преди години оператори на съществени услуги остават в обхвата. Критичните субекти се определят по други правила, но този закон важи и за тях."
     en: "Check older letters too. Operators of essential services named years ago stay covered. Critical entities are named under other rules, but this Act covers them too."

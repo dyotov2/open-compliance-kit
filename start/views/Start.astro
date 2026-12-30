@@ -9,7 +9,7 @@ import copy from '../../src/data/copy.yaml';
 import t from '../../src/data/start.yaml';
 import type { Main } from '../../src/lib/assess';
 import { allBasics, allDuties } from '../../src/lib/content';
-import { frameworkName } from '../../src/lib/exports';
+import { dutyMark, frameworkName } from '../../src/lib/exports';
 import { fill, other, routes } from '../../src/lib/i18n';
 import { buildMessage, followUp } from '../../src/lib/message';
 import { type Lang, langs } from '../../src/lib/schema';
@@ -25,7 +25,7 @@ const dutyCount = (await allDuties()).length;
 // Built here, so the browser gets plain texts and no code that writes them.
 const data = {
   lang,
-  frameworks: langs.map(frameworkName),
+  frameworks: { names: langs.map(frameworkName), marks: langs.map(dutyMark) },
   ownFramework: frameworkName(lang),
   messages: Object.fromEntries(results.map((result) => [result, buildMessage({ lang, result, basics })])),
   followUp: followUp(lang),

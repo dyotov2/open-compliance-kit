@@ -41,7 +41,7 @@ rules:
   drafts: { bg: "Остави всяка политика като чернова. Аз ги одобрявам и публикувам.", en: "Leave every policy as a draft. I approve and publish them myself." }
   proof: { bg: "Отбелязвай нещо като свършено само когато ти дам доказателство и го свържи с мярката. Ако нямам доказателство, поискай го.", en: "Mark something as done only when I give you proof, and link the proof to the control. If I have no proof, ask me for it." }
   delete: { bg: "Никога не изтривай нищо.", en: "Never delete anything." }
-  duties: { bg: "Никога не променяй текста на задълженията. Те са във framework с име „{framework}“.", en: "Never change the text of a duty. The duties are in the framework named “{framework}”." }
+  duties: { bg: "Никога не променяй текста на задълженията. Ако са в Probo, те са във framework с име „{framework}“.", en: "Never change the text of a duty. If the duties are in Probo, they are in the framework named “{framework}”." }
   secrets: { bg: "Не ми искай пароли или ключове и не ги записвай.", en: "Never ask me for passwords or keys, and do not save any." }
   unknown: { bg: "Когато не знаеш нещо, кажи го. Никога не казвай, че спазваме закона.", en: "Say when you do not know something. Never say that we comply with the law." }
 basicsTitle: { bg: "Десетте основни мерки.", en: "The ten basic measures." }

@@ -23,15 +23,18 @@ let reading: Reading | undefined;
 /** A step the person opened again. It stays open until its button is pressed. */
 let opened: Step | undefined;
 let turn = 0;
+let busy = false;
 
 const view = (name: string) => $$('[data-view]').forEach((e) => (e.hidden = e.dataset.view !== name));
+/** Older Safari does not have checkVisibility. */
+const visible = (e: Element) => e.getClientRects().length > 0;
 /** Moves the focus to the heading of the part that is shown. */
-const focusHeading = () => $$('[data-view] h2[tabindex]').find((h) => h.checkVisibility())?.focus();
+const focusHeading = () => $$('[data-view] h2[tabindex]').find(visible)?.focus();
 /** Changes the page. When that hides the element with the focus, the focus goes to what replaced it. */
 function change(what: () => void, focus: boolean) {
   const before = document.activeElement;
   what();
-  if (focus || (before && before !== document.body && !before.checkVisibility())) focusHeading();
+  if (focus || (before && before !== document.body && !visible(before))) focusHeading();
 }
 const show = (key: string, on: boolean) => $$(`[data-${key}]`).forEach((e) => (e.hidden = !on));
 
@@ -73,6 +76,7 @@ const render = (focus = false) => change(draw, focus);
 /** Reads Probo again. Old figures stay only while the new ones are on their way. */
 async function refresh(focus = false) {
   const mine = ++turn;
+  busy = true;
   try {
     const list = await companies();
     const joined = list.filter((c) => c.joined);
@@ -94,6 +98,8 @@ async function refresh(focus = false) {
       forget();
       view(e instanceof SignedOut ? 'signedOut' : 'failed');
     }, focus);
+  } finally {
+    if (mine === turn) busy = false;
   }
 }
 function forget() {
@@ -197,11 +203,15 @@ $('[data-add]').addEventListener('click', async (e) => {
   }
 });
 // People go to Claude or to Probo and come back, so the figures are read again.
+// Browsers report a return in two ways, and one reading is enough.
+const returned = () => {
+  if (!busy) refresh();
+};
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') refresh();
+  if (document.visibilityState === 'visible') returned();
 });
 // With two windows side by side the page never becomes hidden.
-window.addEventListener('focus', () => refresh());
+window.addEventListener('focus', returned);
 
 view('loading');
 refresh();

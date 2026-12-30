@@ -16,7 +16,7 @@ const day = (n: number) => new Date(Date.now() + n * 86400000).toISOString();
 interface State {
   signedIn: boolean; fail: boolean; needsPassword: boolean; importFails: boolean; importedByOther: boolean;
   companies: { id: string; name: string }[]; inviting: { id: string; name: string }[];
-  data: Record<string, { context: object | null; framework: string | null; duties: number[]; tasks: object[]; drafts: number; edited?: number; published?: number }>;
+  data: Record<string, { context: object | null; framework: string | null; duties: number[]; tasks: object[]; drafts: number; edited?: number; retitled?: number; published?: number }>;
   imports: string[];
 }
 /** Answers like Probo v0.380.0 does. The shapes were recorded from a real installation. */
@@ -51,7 +51,7 @@ async function probo(page: Page, over: Partial<State> = {}, company: Partial<Sta
     if (query.includes('viewer'))
       return reply({ viewer: { profiles: { edges: s.companies.map((organization) => ({ node: { organization } })) }, invitingOrganizations: s.inviting } });
     if (!assumed) return refuse('ASSUMPTION_REQUIRED');
-    if (query.includes('controls')) {
+    if (query.includes('internalControls')) {
       const d = Object.values(s.data).find((c) => c.framework)!;
       return reply({ node: { controls: edges(d.duties.map((totalCount) => ({ internalControls: { totalCount } }))) } });
     }
@@ -63,14 +63,20 @@ async function probo(page: Page, over: Partial<State> = {}, company: Partial<Sta
       return { ...edges(second ? list.slice(half) : list.slice(0, half)), pageInfo: { hasNextPage: !second && list.length > 1, endCursor: 'more' } };
     };
     if (query.includes('documents')) {
-      const document = (n: number, currentPublishedMajor: number | null, status?: string) => Array.from({ length: n }, () => ({
+      const details = { title: 'Политика', classification: 'INTERNAL', documentType: 'POLICY', orientation: 'PORTRAIT' };
+      const document = (n: number, currentPublishedMajor: number | null, status?: string, title = details.title) => Array.from({ length: n }, () => ({
+        ...details, title, latestPublishedVersion: currentPublishedMajor ? details : null,
         currentPublishedMajor, history: edges([{ versions: status ? [{ status }] : [] }]),
       }));
-      return reply({ node: { documents: paged([...document(d.published ?? 2, 1, 'PUBLISHED'), ...document(d.drafts, null), ...document(d.edited ?? 0, 1)]) } });
+      return reply({ node: { documents: paged([...document(d.published ?? 2, 1, 'PUBLISHED'), ...document(d.drafts, null), ...document(d.edited ?? 0, 1), ...document(d.retitled ?? 0, 1, 'PUBLISHED', 'Ново име')]) } });
     }
     return reply({ node: {
       context: d.context, tasks: paged(d.tasks),
-      frameworks: edges([{ id: 'other', name: 'NIS 2' }, ...(d.framework ? [{ id: 'fw', name: d.framework }] : [])]),
+      frameworks: edges([
+        { id: 'other', name: 'NIS 2', controls: edges([{ description: 'Policies' }]) },
+        { id: 'empty', name: 'Празна', controls: edges([]) },
+        ...(d.framework ? [{ id: 'fw', name: d.framework, controls: edges([{ description: 'Текст.\n\nКак да започнете с малък бюджет\nТекст.' }]) }] : []),
+      ]),
     } });
   });
   return s;
@@ -146,10 +152,10 @@ test('the figures are those in Probo, across pages', async ({ page }) => {
   await expect(step(page).getByRole('link')).toHaveAttribute('href', '/organizations/org-1/tasks');
 });
 test('a published document with newer changes also waits to be published', async ({ page }) => {
-  await probo(page, {}, { ...full, drafts: 2, edited: 3, published: 4 });
+  await probo(page, {}, { ...full, drafts: 2, edited: 3, retitled: 1, published: 4 });
   await remember(page, 'important', true);
   await page.goto('/start/en/');
-  await expect(figure(page, 'drafts')).toHaveText('5');
+  await expect(figure(page, 'drafts')).toHaveText('6');
 });
 test('a failed reading shows no figures and can be repeated', async ({ page }) => {
   const s = await probo(page, { fail: true }, full);
@@ -227,6 +233,34 @@ test('the address can be opened again after pressing connected too early', async
   await expect(step(page)).toHaveAttribute('data-step', 'context');
   await page.getByRole('button', { name: 'How to connect Claude' }).click();
   await expect(step(page)).toContainText('/api/mcp/v1');
+});
+test('the duties are found also when somebody renamed them in Probo', async ({ page }) => {
+  await probo(page, {}, { framework: 'Нашият закон', duties: [1, 0] });
+  await remember(page, 'important');
+  await page.goto('/start/en/');
+  await expect(step(page)).toHaveAttribute('data-step', 'connect');
+  await expect(figure(page, 'duties')).toHaveText('2');
+});
+test('coming back reads Probo once, not twice', async ({ page }) => {
+  await probo(page, {}, full);
+  await remember(page, 'important', true);
+  await page.goto('/start/en/');
+  await expect(figure(page, 'drafts')).toHaveText('7');
+  let reads = 0;
+  page.on('request', (r) => { if (r.postData()?.includes('viewer')) reads++; });
+  await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('focus')); });
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(300);
+  expect(reads).toBe(1);
+});
+test('older Safari has no checkVisibility and the page still works', async ({ page }) => {
+  await page.addInitScript(() => { delete (Element.prototype as any).checkVisibility; });
+  await probo(page, {}, { framework: BG, duties: [0] });
+  await remember(page, 'important');
+  await page.goto('/start/en/');
+  await page.getByRole('button', { name: 'I have connected Claude' }).click();
+  await expect(step(page)).toHaveAttribute('data-step', 'context');
+  await expect(step(page).locator('h2:visible')).toBeFocused();
 });
 test('a change of the result can be cancelled', async ({ page }) => {
   await probo(page, {}, full);
