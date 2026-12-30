@@ -79,3 +79,7 @@ test('Excel file holds every duty as text, whatever the regional setting', () =>
   expect(sheet).not.toContain('<f>');
   expect(sheet).toContain('Как да започнете с малък бюджет');
 });
+test('both languages share one id, so Probo never holds the duties twice', () => {
+  expect(toProbo([], 'bg').id).toBe('BG-ZKS');
+  expect(toProbo([], 'en').id).toBe('BG-ZKS');
+});

@@ -50,11 +50,20 @@ async function open(id: string): Promise<void> {
 
 const COMPANY = `query($id:ID!,$after:CursorKey){node(id:$id){... on Organization{
   context{product architecture team processes customers}
-  documents(first:1,filter:{published:false,status:[ACTIVE]}){totalCount}
   frameworks(first:100){edges{node{id name}}}
   tasks(first:100,after:$after){pageInfo{hasNextPage endCursor} edges{node{name state deadline}}}}}}`;
+const DOCUMENTS = `query($id:ID!,$after:CursorKey){node(id:$id){... on Organization{
+  documents(first:100,after:$after,filter:{status:[ACTIVE]}){pageInfo{hasNextPage endCursor} edges{node{
+    currentPublishedMajor history(first:1){edges{node{versions{status}}}}}}}}}}`;
 const CONTROLS = `query($id:ID!,$after:CursorKey){node(id:$id){... on Framework{
   controls(first:100,after:$after){pageInfo{hasNextPage endCursor} edges{node{internalControls(first:1){totalCount}}}}}}}`;
+
+/** Never published, or changed after the last time. The newest revision then belongs to no published version. */
+const waits = (d: any): boolean => {
+  const newest = d.history.edges[0]?.node;
+  if (!newest) return d.currentPublishedMajor === null;
+  return !newest.versions?.some((v: any) => v.status === 'PUBLISHED');
+};
 
 /** Reads everything or fails, so that a part of the data is never shown as the whole. */
 export async function read(id: string, frameworkNames: string[]): Promise<Reading> {
@@ -62,8 +71,9 @@ export async function read(id: string, frameworkNames: string[]): Promise<Readin
   const company = async (after: string | null) => (await ask<any>('console', COMPANY, { id, after })).node;
   const first = await company(null);
   const ours = first.frameworks.edges.map((e: any) => e.node).find((f: any) => frameworkNames.includes(f.name));
-  const [tasks, controls] = await Promise.all([
+  const [tasks, documents, controls] = await Promise.all([
     all<RawTask>(async (after) => (await company(after)).tasks, first.tasks),
+    all<any>(async (after) => (await ask<any>('console', DOCUMENTS, { id, after })).node.documents),
     ours && all<any>(async (after) => (await ask<any>('console', CONTROLS, { id: ours.id, after })).node.controls),
   ]);
   return {
@@ -71,7 +81,7 @@ export async function read(id: string, frameworkNames: string[]): Promise<Readin
     framework: ours?.name ?? null,
     duties: controls ? controls.map((c: any) => ({ linked: c.internalControls.totalCount > 0 })) : null,
     tasks,
-    drafts: first.documents.totalCount,
+    drafts: documents.filter(waits).length,
   };
 }
 
@@ -85,6 +95,12 @@ export async function addDuties(id: string, file: Blob, frameworkNames: string[]
   }));
   form.set('map', JSON.stringify({ 0: ['variables.input.file'] }));
   form.set('0', file, 'duties.json');
-  await send('console', form, {}, 90);
-  return 'added';
+  try {
+    await send('console', form, {}, 90);
+    return 'added';
+  } catch (problem) {
+    // Probo refuses the second of two people who press at the same moment. The duties are there then.
+    if (!(problem instanceof SignedOut) && (await read(id, frameworkNames)).framework) return 'already-there';
+    throw problem;
+  }
 }

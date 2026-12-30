@@ -14,15 +14,15 @@ const task = (name: string, state = 'TODO', deadline: string | null = null) => (
 const day = (n: number) => new Date(Date.now() + n * 86400000).toISOString();
 
 interface State {
-  signedIn: boolean; fail: boolean; needsPassword: boolean; importFails: boolean;
+  signedIn: boolean; fail: boolean; needsPassword: boolean; importFails: boolean; importedByOther: boolean;
   companies: { id: string; name: string }[]; inviting: { id: string; name: string }[];
-  data: Record<string, { context: object | null; framework: string | null; duties: number[]; tasks: object[]; drafts: number }>;
+  data: Record<string, { context: object | null; framework: string | null; duties: number[]; tasks: object[]; drafts: number; edited?: number; published?: number }>;
   imports: string[];
 }
 /** Answers like Probo v0.380.0 does. The shapes were recorded from a real installation. */
 async function probo(page: Page, over: Partial<State> = {}, company: Partial<State['data'][string]> = {}) {
   const s: State = {
-    signedIn: true, fail: false, needsPassword: false, importFails: false, imports: [],
+    signedIn: true, fail: false, needsPassword: false, importFails: false, importedByOther: false, imports: [],
     companies: [{ id: 'org-1', name: 'Примерна Сметка ООД' }], inviting: [],
     data: { 'org-1': { context: empty, framework: null, duties: [], tasks: [], drafts: 0, ...company } }, ...over,
   };
@@ -35,7 +35,9 @@ async function probo(page: Page, over: Partial<State> = {}, company: Partial<Sta
     if (s.fail) return route.fulfill({ status: 502, body: 'Bad gateway' });
     if (!s.signedIn) return refuse('UNAUTHENTICATED', console ? 401 : 200);
     if (body.includes('importFramework')) {
-      if (s.importFails) return refuse('INTERNAL');
+      // Probo refuses a second framework with the same id in one company.
+      if (s.importedByOther) Object.assign(s.data[assumed]!, { framework: BG, duties: [0, 0] });
+      if (s.importFails || s.importedByOther) return refuse('INTERNAL');
       s.imports.push(body);
       await new Promise((r) => setTimeout(r, 150));
       Object.assign(s.data[assumed]!, { framework: body.includes(BG) ? BG : EN, duties: [0, 0] });
@@ -54,12 +56,20 @@ async function probo(page: Page, over: Partial<State> = {}, company: Partial<Sta
       return reply({ node: { controls: edges(d.duties.map((totalCount) => ({ internalControls: { totalCount } }))) } });
     }
     const d = s.data[variables.id]!;
-    // Two pages of tasks, so that reading only the first one shows.
+    // Two pages of each list, so that reading only the first one shows.
     const second = variables.after === 'more';
-    const half = Math.ceil(d.tasks.length / 2);
-    const tasks = { ...edges(second ? d.tasks.slice(half) : d.tasks.slice(0, half)), pageInfo: { hasNextPage: !second && d.tasks.length > 1, endCursor: 'more' } };
+    const paged = (list: unknown[]) => {
+      const half = Math.ceil(list.length / 2);
+      return { ...edges(second ? list.slice(half) : list.slice(0, half)), pageInfo: { hasNextPage: !second && list.length > 1, endCursor: 'more' } };
+    };
+    if (query.includes('documents')) {
+      const document = (n: number, currentPublishedMajor: number | null, status?: string) => Array.from({ length: n }, () => ({
+        currentPublishedMajor, history: edges([{ versions: status ? [{ status }] : [] }]),
+      }));
+      return reply({ node: { documents: paged([...document(d.published ?? 2, 1, 'PUBLISHED'), ...document(d.drafts, null), ...document(d.edited ?? 0, 1)]) } });
+    }
     return reply({ node: {
-      context: d.context, tasks, documents: { totalCount: d.drafts },
+      context: d.context, tasks: paged(d.tasks),
       frameworks: edges([{ id: 'other', name: 'NIS 2' }, ...(d.framework ? [{ id: 'fw', name: d.framework }] : [])]),
     } });
   });
@@ -134,6 +144,12 @@ test('the figures are those in Probo, across pages', async ({ page }) => {
   await expect(step(page)).toContainText('Двустепенно влизане');
   await expect(step(page)).toContainText('Срокът беше');
   await expect(step(page).getByRole('link')).toHaveAttribute('href', '/organizations/org-1/tasks');
+});
+test('a published document with newer changes also waits to be published', async ({ page }) => {
+  await probo(page, {}, { ...full, drafts: 2, edited: 3, published: 4 });
+  await remember(page, 'important', true);
+  await page.goto('/start/en/');
+  await expect(figure(page, 'drafts')).toHaveText('5');
 });
 test('a failed reading shows no figures and can be repeated', async ({ page }) => {
   const s = await probo(page, { fail: true }, full);
@@ -212,6 +228,56 @@ test('the address can be opened again after pressing connected too early', async
   await page.getByRole('button', { name: 'How to connect Claude' }).click();
   await expect(step(page)).toContainText('/api/mcp/v1');
 });
+test('a change of the result can be cancelled', async ({ page }) => {
+  await probo(page, {}, full);
+  await remember(page, 'important', true);
+  await page.goto('/start/en/');
+  await page.getByRole('button', { name: 'Change the result of the check' }).click();
+  await expect(step(page)).toHaveAttribute('data-step', 'result');
+  await page.getByLabel('The Act probably does not apply to you').check();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(step(page)).toHaveAttribute('data-step', 'work');
+  await expect(step(page).locator('h2:visible')).toBeFocused();
+  expect(await page.evaluate(() => localStorage.getItem('result'))).toBe('{"org-1":"important"}');
+});
+test('the first choice of a result has nothing to cancel', async ({ page }) => {
+  await probo(page);
+  await page.goto('/start/en/');
+  await expect(step(page)).toHaveAttribute('data-step', 'result');
+  await expect(page.getByRole('button', { name: 'Cancel' })).toBeHidden();
+  await expect(step(page)).toContainText('kept only in this browser');
+});
+test('after a failed retry the focus stays with the message', async ({ page }) => {
+  const s = await probo(page, { fail: true });
+  await page.goto('/start/en/');
+  const again = page.getByRole('button', { name: 'Try again' });
+  await again.click();
+  await expect(page.getByRole('heading', { name: 'We could not read the data from Probo' })).toBeFocused();
+  s.fail = false;
+  s.signedIn = false;
+  await again.click();
+  await expect(page.getByRole('heading', { name: 'Sign in to start' })).toBeFocused();
+});
+test('when the part with the focus goes away, the focus moves to what replaced it', async ({ page }) => {
+  const s = await probo(page, {}, full);
+  await remember(page, 'important', true);
+  await page.goto('/start/en/');
+  await page.getByRole('button', { name: 'Ask Claude what comes next' }).focus();
+  s.signedIn = false;
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(page.getByRole('heading', { name: 'Sign in to start' })).toBeFocused();
+});
+test('reading again does not take the focus from where the person is', async ({ page }) => {
+  const s = await probo(page, {}, full);
+  await remember(page, 'important', true);
+  await page.goto('/start/en/');
+  const button = page.getByRole('button', { name: 'Ask Claude what comes next' });
+  await button.focus();
+  s.data['org-1']!.drafts = 9;
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(figure(page, 'drafts')).toHaveText('9');
+  await expect(button).toBeFocused();
+});
 test('an invited colleague is sent to the page with Join', async ({ page }) => {
   await probo(page, { companies: [], inviting: [{ id: 'org-1', name: 'Примерна Сметка ООД' }] });
   await page.goto('/start/en/');
@@ -275,7 +341,7 @@ test('the result is chosen, remembered and can be changed', async ({ page }) => 
   const basics = await clipboard(page);
   expect(basics).toContain('The Act probably does not apply to you');
   expect(basics).toContain('The ten basic measures');
-  expect(basics.match(/^- /gm)!.length).toBe(6 + 10);
+  expect(basics.match(/^- /gm)!.length).toBe(7 + 10);
   await page.getByRole('button', { name: 'Change the result of the check' }).click();
   await expect(step(page)).toHaveAttribute('data-step', 'result');
 });
@@ -343,6 +409,14 @@ test.describe('the duties button', () => {
     await page.getByRole('button', { name: 'Add the duties' }).click();
     await expect(step(page)).toHaveAttribute('data-step', 'connect');
     expect(s.imports).toHaveLength(0);
+  });
+  test('two people pressing at the same moment is not an error', async ({ page }) => {
+    await probo(page, { importedByOther: true });
+    await remember(page, 'important');
+    await page.goto('/start/en/');
+    await page.getByRole('button', { name: 'Add the duties' }).click();
+    await expect(step(page)).toHaveAttribute('data-step', 'connect');
+    await expect(figure(page, 'duties')).toHaveText('2');
   });
   test('says when it failed and works again', async ({ page }) => {
     const s = await probo(page, { importFails: true });

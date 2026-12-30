@@ -103,7 +103,10 @@ const figures = ['company', 'duties', 'linked', 'tasksDone', 'tasksOpen', 'tasks
               </div>
             </fieldset>
             <p class="error" role="alert" data-text={s.result.missing[lang]}></p>
-            <p><button class="button" type="submit">{s.result.button[lang]}</button></p>
+            <div class="actions">
+              <button class="button" type="submit">{s.result.button[lang]}</button>
+              <button class="button quiet" type="button" data-cancel hidden>{s.result.cancel[lang]}</button>
+            </div>
           </form>
 
           <div class="stack" data-step="duties" hidden>

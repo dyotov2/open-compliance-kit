@@ -27,7 +27,8 @@ export const frameworkName = (lang: Lang): string => labels[lang].name;
 export function toProbo(duties: Duty[], lang: Lang) {
   const t = labels[lang];
   return {
-    id: `BG-ZKS-${lang.toUpperCase()}`,
+    // The same in both languages. Probo refuses a second framework with this id in one company.
+    id: 'BG-ZKS',
     name: frameworkName(lang),
     controls: inOrder(duties).map((d) => ({
       id: d.article[lang],

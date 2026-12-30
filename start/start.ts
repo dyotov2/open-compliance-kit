@@ -25,10 +25,18 @@ let opened: Step | undefined;
 let turn = 0;
 
 const view = (name: string) => $$('[data-view]').forEach((e) => (e.hidden = e.dataset.view !== name));
+/** Moves the focus to the heading of the part that is shown. */
+const focusHeading = () => $$('[data-view] h2[tabindex]').find((h) => h.checkVisibility())?.focus();
+/** Changes the page. When that hides the element with the focus, the focus goes to what replaced it. */
+function change(what: () => void, focus: boolean) {
+  const before = document.activeElement;
+  what();
+  if (focus || (before && before !== document.body && !before.checkVisibility())) focusHeading();
+}
 const show = (key: string, on: boolean) => $$(`[data-${key}]`).forEach((e) => (e.hidden = !on));
 
 /** Puts the page in line with what was last read. */
-function render(focus = false) {
+function draw() {
   const id = company!.id;
   const figures = summarize(reading!, new Date());
   const result = resultOf(id);
@@ -56,10 +64,11 @@ function render(focus = false) {
   show('explain', connected() || figures.described);
   show('change', Boolean(result) && step !== 'result');
   show('reconnect', ['context', 'plan', 'work'].includes(step));
+  show('cancel', opened === 'result');
   $('[data-company]').textContent = company!.name;
   view('ready');
-  if (focus) $(`[data-step="${step}"] h2:not([hidden])`).focus();
 }
+const render = (focus = false) => change(draw, focus);
 
 /** Reads Probo again. Old figures stay only while the new ones are on their way. */
 async function refresh(focus = false) {
@@ -74,13 +83,17 @@ async function refresh(focus = false) {
     company = chosen;
     reading = next;
     if (chosen) return render(focus);
-    forget();
-    if (joined.length) return choose(joined);
-    view(list.length ? 'invited' : 'noCompany');
+    change(() => {
+      forget();
+      if (joined.length) return choose(joined);
+      view(list.length ? 'invited' : 'noCompany');
+    }, focus);
   } catch (e) {
     if (mine !== turn) return;
-    forget();
-    view(e instanceof SignedOut ? 'signedOut' : 'failed');
+    change(() => {
+      forget();
+      view(e instanceof SignedOut ? 'signedOut' : 'failed');
+    }, focus);
   }
 }
 function forget() {
@@ -133,7 +146,7 @@ $('[data-address]').textContent = address;
 $<HTMLAnchorElement>('[data-signin]').href = `/auth/login?continue=${encodeURIComponent(location.href)}`;
 $<HTMLAnchorElement>('a.lang').search = location.search;
 $$('[data-copy]').forEach((b) => b.addEventListener('click', () => copyText(texts[b.dataset.copy!]!())));
-$('[data-again]').addEventListener('click', () => refresh());
+$('[data-again]').addEventListener('click', () => refresh(true));
 $('[data-connected]').addEventListener('click', () => {
   localStorage.setItem('connected', 'yes');
   opened = undefined;
@@ -145,6 +158,12 @@ const reopen = (step: Step) => () => {
   render(true);
 };
 $('[data-change]').addEventListener('click', reopen('result'));
+$('[data-cancel]').addEventListener('click', () => {
+  $<HTMLFormElement>('[data-step="result"]').reset();
+  $('[data-step="result"] .error').textContent = '';
+  opened = undefined;
+  render(true);
+});
 $('[data-reconnect]').addEventListener('click', reopen('connect'));
 $('[data-step="result"]').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -170,7 +189,7 @@ $('[data-add]').addEventListener('click', async (e) => {
     await addDuties(company!.id, await file.blob(), data.frameworks);
     await refresh(true);
   } catch (problem) {
-    if (problem instanceof SignedOut) await refresh();
+    if (problem instanceof SignedOut) await refresh(true);
     else error.textContent = error.dataset.text!;
   } finally {
     button.disabled = false;

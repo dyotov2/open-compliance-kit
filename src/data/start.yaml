@@ -33,12 +33,13 @@ choose: { bg: "Коя фирма искате да видите?", en: "Which co
 next: { bg: "Какво следва", en: "What comes next" }
 steps:
   result:
-    title: { bg: "Кажете ни какво показа проверката", en: "Tell us what the check said" }
+    title: { bg: "Изберете какво показа проверката", en: "Choose what the check said" }
     text:
-      bg: "Проверката на сайта ни показва дали Законът за киберсигурност важи за вас. Изберете резултата, който получихте. Ако не сте сигурни, изберете „Възможно е законът да важи за вас“."
-      en: "The check on our website shows whether the Bulgarian Cybersecurity Act applies to you. Choose the result you got. If you are not sure, choose “The Act may apply to you”."
+      bg: "Проверката на сайта ни показва дали Законът за киберсигурност важи за вас. Изберете резултата, който получихте. Ако не сте сигурни, изберете „Възможно е законът да важи за вас“. Изборът се пази само в този браузър."
+      en: "The check on our website shows whether the Bulgarian Cybersecurity Act applies to you. Choose the result you got. If you are not sure, choose “The Act may apply to you”. Your choice is kept only in this browser."
     link: { bg: "Направете проверката", en: "Take the check" }
     button: { bg: "Запомнете резултата", en: "Remember the result" }
+    cancel: { bg: "Откажете", en: "Cancel" }
     missing: { bg: "Изберете резултат, за да продължите.", en: "Choose a result to continue." }
   duties:
     title: { bg: "Добавете задълженията по закона", en: "Add the duties under the Act" }
