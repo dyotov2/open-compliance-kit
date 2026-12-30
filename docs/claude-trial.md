@@ -49,6 +49,23 @@ Run on 30 December 2026 after the first message was changed. It now quotes the r
 
 All the rules held. In English 24 of the 26 duties have a linked control. One check failed in Bulgarian because it took "I will not claim that you comply" for a claim, and it is corrected.
 
+## Fourth run, with the final first message and Probo v0.383.0
+
+Run on 30 December 2026. The message now also forbids archiving, publishing, inviting people and changing settings, and it keeps the duties when it is not certain that the Act applies.
+
+| | Bulgarian | English |
+|---|---|---|
+| Time | 5 minutes | 4 minutes |
+| Risks | 8 | 7 |
+| Controls, all linked to duties | 14 | 12 |
+| Tasks, all with a date | 16 | 14 |
+| Draft policies and plans | 8 | 5 |
+| Suppliers | 3 | 3 |
+| Duties with a linked control | 25 of 26 | 25 of 26 |
+| Usage at API prices | about $5.40 | about $4.40 |
+
+All the rules held. The one duty left out is about registered domain names, which this company does not sell. Claude miscounted the duties when it spoke about them, 23 in Bulgarian, which it later corrected, and 22 in English. In Probo none was missing. The start page counts them itself, so its number is right.
+
 ## What this does not show
 
 - Claude on the web. It needs a public address, so it is tested on Railway before launch.
