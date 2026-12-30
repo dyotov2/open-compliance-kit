@@ -14,7 +14,7 @@ SUPA=ock-test-supabase SUPAHOST=db.ock-test.supabase.co   # ends like a real Sup
 DB_IMAGE=ghcr.io/railwayapp-templates/postgres-ssl:18     # what Railway's own Postgres template runs
 CHROME_IMAGE=chromedp/headless-shell:160.0.8195.45           # as in railway-template.md
 S3_IMAGE=versity/versitygw@sha256:6c597c8e9f7aa4ea25ebc1c414349949d1b385a08eac84705e1ec2a876bb8158 # v1.12.0
-SUPA_IMAGE=${SUPA_IMAGE:-public.ecr.aws/supabase/postgres:17.6.1.158}
+SUPA_IMAGE=${SUPA_IMAGE:-ghcr.io/supabase/postgres:17.6.1.158}
 tmp=$(mktemp -d); passed=0; failed=0
 
 remove() {
