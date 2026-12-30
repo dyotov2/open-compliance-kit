@@ -55,7 +55,7 @@ Claude can ask you about your company and then write the risks, controls, tasks 
 3. Answer the questions. Claude shows you a plan and waits for your yes.
 4. Come back to the start page to see what is done and what comes next.
 
-**What Claude can do.** It sees and changes everything your own account can see and change in Probo. Our message tells it not to publish or delete anything, but that is an instruction and not a lock. Claude asks you before it uses a tool. Refuse if the name of the tool begins with `delete`, `remove`, `revoke`, `archive` or `publish`, and never choose **Always allow** for it. For tools that begin with `create` or `link` you can choose it, to save time.
+**What Claude can do.** It sees and changes everything your own account can see and change in Probo. Our message tells it not to publish or delete anything, but that is an instruction and not a lock. Claude asks you before it uses a tool. Refuse if the name of the tool begins with `delete`, `remove`, `revoke`, `archive` or `publish`, and never choose **Always allow** for it. Do the same for tools that begin with `create` or `invite`, because they add people or change settings. For tools that begin with `add` or `link` you can choose **Always allow**, to save time.
 
 If you want a lock on these tools, open your connectors in Claude, choose Probo and then **Tool permissions**, and set those tools to **Blocked**. There are more than 80 in a long list, so do this on a computer.
 

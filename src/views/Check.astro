@@ -196,7 +196,7 @@ const next: Record<string, [string, string][]> = {
   };
   window.addEventListener('popstate', (e) => {
     // The skip link also lands here, with no step. The page then stays where it is.
-    if (!e.state) return;
+    if (!e.state) return history.replaceState({ step }, '');
     changing = false;
     const list = visibleQuestions(read());
     const open = list.findIndex((key) => !$('input:checked', field(key)));

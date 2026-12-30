@@ -139,6 +139,11 @@ test('the skip link keeps the question and the result', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/#main$/);
   await expect(page.locator('[data-q=activities]')).toBeVisible();
+  await tick(page, 'activities', 'food');
+  await page.locator('[type=submit]').click();
+  await expect(page.locator('[data-q=activities]')).toBeHidden();
+  await page.goBack();
+  await expect(page.locator('[data-q=activities]')).toBeVisible();
 
   await run(page, '/en/check/', small);
   await page.locator('.skip').focus();
