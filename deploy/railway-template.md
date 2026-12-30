@@ -6,7 +6,7 @@ Every value below can be copied as it is, including the address of this public r
 
 ## Why the database is on Railway and not on Supabase
 
-Probo v0.380.0 needs Postgres 18. Supabase offers Postgres 15 and 17. On Supabase's own Postgres 17 image Probo stops during its first start, at migration `20261006T092010Z`. `start.sh` therefore refuses anything older than 18 with a clear message.
+Probo v0.383.0 needs Postgres 18. Supabase offers Postgres 15 and 17. On Supabase's own Postgres 17 image Probo stops during its first start, at migration `20261006T092010Z`. `start.sh` therefore refuses anything older than 18 with a clear message.
 
 The template uses Railway's Postgres 18 inside the company's own project, so there is no connection string to paste. The Supabase rules in `start.sh` (certificate check, closed data API, port 6543 refused) are ready for the day Supabase offers Postgres 18. Then only `DATABASE_URL` has to change.
 
@@ -19,7 +19,9 @@ The template uses Railway's Postgres 18 inside the company's own project, so the
 | Chrome | image `chromedp/headless-shell:160.0.8195.45` | none | none | none |
 | Probo | `https://github.com/dyotov2/open-compliance-kit`, no Root Directory, because the start page is built from the whole repository | `/data` | yes, port 8080 | `/.well-known/openid-configuration` |
 
-Names matter, because the variables below refer to them. Chrome must never get a public address. Anyone who reaches it can control it.
+Names matter, because the variables below refer to them. Under **Settings** set the restart policy of Postgres, Chrome and Probo to **Always**. With Railway's default a database outage of some minutes leaves Probo stopped until someone deploys again.
+
+Chrome must never get a public address. Anyone who reaches it can control it.
 
 ## Variables of Probo
 
@@ -40,6 +42,7 @@ Names matter, because the variables below refer to them. Chrome must never get a
 | `PROBOD_AWS_ACCESS_KEY_ID` | `${{Bucket.ACCESS_KEY_ID}}` | no |
 | `PROBOD_AWS_SECRET_ACCESS_KEY` | `${{Bucket.SECRET_ACCESS_KEY}}` | no |
 | `PROBOD_CHROME_DP_ADDR` | `${{Chrome.RAILWAY_PRIVATE_DOMAIN}}:9222` | no |
+| `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` | `15` | no |
 
 Description for `OWNER_EMAIL`: "Your own work email address. It becomes your sign-in name."
 
@@ -100,6 +103,8 @@ Before you publish, open the draft and check every variable. Each secret must be
 ```
 
 ## Updating Probo for everyone
+
+Railway offers every merge to the main branch to the companies as an update, also when only a text of the website has changed. So work on another branch, and merge to main only when there is something for them.
 
 1. Change the tag and the digest in `deploy/probo/Dockerfile`.
 2. Check whether Postgres 18 and Chrome have newer images. Railway does not tell the companies about these, because they are not built from this repository. If one is needed, change the tag here and in the template, and write in the notes for the new version what each company has to change.

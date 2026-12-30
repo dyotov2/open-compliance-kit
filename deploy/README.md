@@ -36,7 +36,7 @@ If you use more than the included amount, you pay the difference. We expect $5 t
 
 **Sign in.** In Railway open **Probo**, then **Variables**, and copy `OWNER_PASSWORD`. Open your address and sign in with your email and this password. Your account is already there, and nobody else can register. Your address always opens the start page. It shows what is done and the one thing to do next.
 
-**Save the secrets.** On the same page copy `OWNER_PASSWORD`, `PROBOD_ENCRYPTION_KEY`, `PROBOD_AUTH_PASSWORD_PEPPER` and `PROBOD_AUTH_COOKIE_SECRET` into your password manager. Without the encryption key some stored data cannot be read again. Without the pepper nobody can sign in with their password.
+**Save the secrets.** On the same page copy `OWNER_PASSWORD`, `PROBOD_ENCRYPTION_KEY`, `PROBOD_AUTH_PASSWORD_PEPPER` and `PROBOD_AUTH_COOKIE_SECRET` into your password manager. Do not change or delete the last three in Railway. Without the encryption key some stored data cannot be read again. Without the pepper nobody can sign in with their password.
 
 **Turn on backups.** In Railway open **Postgres**, then **Backups**, and turn on the daily and weekly schedules. Do the same for **Probo**. On Hobby they are off until you do this. Do it before you connect Claude, so that you can go back if something goes wrong.
 
@@ -83,17 +83,25 @@ On the Pro plan you can connect an email server. Set `PROBOD_SMTP_ADDR`, `PROBOD
 
 Railway keeps daily copies for 6 days and weekly copies for 27 days. They can only be restored inside the same project, so deleting the project deletes them too. Uploaded files are in the **Bucket**, which has no backups. Keep the originals of your evidence somewhere else as well.
 
-To go back, open **Postgres**, then **Backups**, find the copy by its date and press **Restore**. Then press **Deploy** at the top of the project. Everything entered in Probo after that date is lost.
+## Go back to an earlier state
+
+1. If the trouble began with an update, open **Probo**, then **Deployments**, and bring back the deployment from before it. Otherwise the new version changes the restored data again.
+2. Open **Postgres**, then **Backups**, find the copy by its date and press **Restore**.
+3. Press **Deploy** at the top of the project.
+
+Everything entered in Probo after that date is lost. Files in the **Bucket** stay as they are today.
 
 ## Updates
 
-Railway tells you when we publish a new version. Make a backup of **Postgres** first, then accept the update. Probo is not available for a few minutes. Do not leave updates waiting for months, because they also fix security problems.
+Railway shows a notice in your project when we publish a new version. Probo itself does not show it, so open the project once a month. Make a backup of **Postgres** first, then accept the update. Probo is not available for a few minutes. Do not leave updates waiting for months, because they also fix security problems.
 
 This updates only **Probo**. When **Postgres** or **Chrome** needs a newer version, we will write what to change in the notes for the new version.
 
 ## If it does not start
 
 Click **Probo**, then **Deployments**, then the logs. Look for a line that starts with `SETUP PROBLEM`. It says what is wrong and what to do.
+
+**If you mistyped your email address** in `OWNER_EMAIL`, your account is under the mistyped address. Put it back as it was, sign in with it and the same password, and then add the right address as described in **Add a colleague**. Give it the role **Owner**.
 
 ## What this does not cover
 

@@ -7,6 +7,9 @@ SUPABASE_CA=/etc/ssl/supabase-root-2021.crt
 KEY=/data/oauth2-signing-key.pem
 MIN_POSTGRES=${MIN_POSTGRES:-18}   # the oldest version this Probo release can use
 
+# Bash as the first process ignores a stop signal unless told otherwise.
+trap 'exit 143' TERM INT
+
 stop() { echo "SETUP PROBLEM: $*" >&2; exit 1; }
 decode() { printf '%s' "$1" | perl -0pe 's/%([0-9A-Fa-f]{2})/chr hex $1/ge'; }
 
@@ -63,7 +66,7 @@ export PROBOD_TRUST_CENTER_TLS_MODE="${PROBOD_TRUST_CENTER_TLS_MODE:-external}"
 # --- 4. Values the template must provide -------------------------------------
 for name in PROBOD_ENCRYPTION_KEY PROBOD_AUTH_COOKIE_SECRET PROBOD_AUTH_PASSWORD_PEPPER \
   PROBOD_AWS_BUCKET PROBOD_AWS_ENDPOINT PROBOD_AWS_ACCESS_KEY_ID PROBOD_AWS_SECRET_ACCESS_KEY; do
-  [ -n "${!name:-}" ] || stop "$name is empty. Deploy again from the template, or restore the saved value."
+  [ -n "${!name:-}" ] || stop "$name is empty. Restore the value you saved in your password manager. If this is a new installation, deploy again from the template."
 done
 export PROBOD_AWS_REGION="${PROBOD_AWS_REGION:-auto}"
 
@@ -79,14 +82,10 @@ claude=https://claude.ai/oauth
 export PROBOD_OAUTH2_SERVER_CIMD_ALLOWED_CLIENT_IDS="${PROBOD_OAUTH2_SERVER_CIMD_ALLOWED_CLIENT_IDS-$claude/mcp-oauth-client-metadata,$claude/claude-code-client-metadata}"
 
 # The accounts to create: the owner, and one colleague at a time.
-check_account() { # check_account VARIABLE_PREFIX
-  local email=$1_EMAIL password=$1_PASSWORD
-  [[ ${!email} =~ ^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[A-Za-z]+$ ]] || stop "$email is not an email address."
-  [[ ${!password:-} =~ ^[A-Za-z0-9._-]{16,}$ ]] || stop "$password must have at least 16 letters and digits."
-}
+check_email() { [[ ${!1} =~ ^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[A-Za-z]+$ ]] || stop "$1 is not an email address."; }
 [ -n "${OWNER_EMAIL:-}" ] || stop "OWNER_EMAIL is empty. Set it to your own email address. It becomes the first account."
-check_account OWNER
-[ -z "${NEW_USER_EMAIL:-}" ] || check_account NEW_USER
+check_email OWNER_EMAIL
+[ -z "${NEW_USER_EMAIL:-}" ] || check_email NEW_USER_EMAIL
 # Nobody can register from the internet, not even in the first minutes.
 export PROBOD_AUTH_DISABLE_SIGNUP="${PROBOD_AUTH_DISABLE_SIGNUP:-true}"
 
@@ -94,13 +93,16 @@ export PROBOD_AUTH_DISABLE_SIGNUP="${PROBOD_AUTH_DISABLE_SIGNUP:-true}"
 if [ -z "${PROBOD_OAUTH2_SERVER_SIGNING_KEY:-}" ]; then
   [ -z "${RAILWAY_ENVIRONMENT_ID:-}" ] || [ "${RAILWAY_VOLUME_MOUNT_PATH:-}" = /data ] || stop "No volume is attached at /data, so the signing key would be lost at every update. Attach a volume with the mount path /data."
   [ -d /data ] && [ -w /data ] || stop "The folder /data is missing or read only. Attach a volume with the mount path /data."
+  if [ -e "$KEY" ] && ! openssl pkey -in "$KEY" -noout 2>/dev/null; then
+    mv "$KEY" "$KEY.damaged"
+    echo "The signing key on the volume was damaged and gets replaced. Claude has to be connected again." >&2
+  fi
   if [ ! -e "$KEY" ]; then
     (umask 077; openssl genpkey -quiet -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$KEY.new") || stop "The signing key could not be written to /data."
     mv "$KEY.new" "$KEY"
     echo "Created a new signing key on the volume."
   fi
   chmod 600 "$KEY"
-  openssl pkey -in "$KEY" -noout 2>/dev/null || stop "The signing key on the volume is damaged. Restore $KEY from a backup, or delete it to get a new one."
   PROBOD_OAUTH2_SERVER_SIGNING_KEY=$(cat "$KEY")
 fi
 export PROBOD_OAUTH2_SERVER_SIGNING_KEY
@@ -152,12 +154,34 @@ confirm() { # confirm VARIABLE
   sql "UPDATE identities SET email_address_verified = true, updated_at = now() WHERE email_address = '${!1}'::citext AND NOT email_address_verified" \
     || stop "The account in $1 could not be confirmed. Reason given: $(tail -n1 /tmp/db-error)"
 }
+# With another key or pepper Probo starts as usual, but nobody can sign in or some data
+# cannot be read. The volume keeps a fingerprint of both, which does not give them away.
+if [ -d /data ] && [ -w /data ]; then
+  prints=/data/secret-fingerprints
+  for name in PROBOD_ENCRYPTION_KEY PROBOD_AUTH_PASSWORD_PEPPER; do
+    print="$name $(printf 'ock:%s:%s' "$name" "${!name}" | sha256sum | cut -d' ' -f1)"
+    ! grep -qx "$print" "$prints" 2>/dev/null || continue
+    if grep -q "^$name " "$prints" 2>/dev/null && exists identities true; then
+      stop "$name is not the value this installation was made with. Restore the value you saved in your password manager and deploy again."
+    fi
+    (umask 077; { grep -v "^$name " "$prints" 2>/dev/null || true; echo "$print"; } > "$prints.new") && mv "$prints.new" "$prints" \
+      || stop "The folder /data cannot be written to."
+  done
+fi
 missing=()
 for who in OWNER NEW_USER; do
   email=${who}_EMAIL
   [ -n "${!email:-}" ] || continue
   # An interrupted first start can leave an account that is not confirmed yet.
-  if exists identities "email_address = '${!email}'::citext"; then confirm "$email"; else missing+=("$who"); fi
+  if exists identities "email_address = '${!email}'::citext"; then confirm "$email"
+  elif [ $who = OWNER ] && exists organizations true; then
+    echo "The company belongs to another account, so no account was made for OWNER_EMAIL. Set OWNER_EMAIL back to the first address and sign in with it. To add another person, use NEW_USER_EMAIL as the guide shows." >&2
+  else
+    # A password is needed only to make the account. Later it may be gone from here.
+    password=${who}_PASSWORD
+    [[ ${!password:-} =~ ^[A-Za-z0-9._-]{16,}$ ]] || stop "$password must have at least 16 letters and digits."
+    missing+=("$who")
+  fi
 done
 company=; exists organizations true || company=${COMPANY_NAME:-My company}
 if [ ${#missing[@]} -gt 0 ] || [ -n "$company" ]; then
@@ -168,11 +192,13 @@ if [ ${#missing[@]} -gt 0 ] || [ -n "$company" ]; then
   done_ok() { [[ $answer == *'"id"'* && $answer != *'"errors"'* ]]; }
   (export PROBOD_AUTH_DISABLE_SIGNUP=false PROBOD_AUTH_COOKIE_SECURE=false; run_probo) &
   probo=$!
+  up=
   for _ in $(seq 240); do
-    curl -fs -o /dev/null http://127.0.0.1:18080/auth/login && break
+    ! curl -fs -o /dev/null http://127.0.0.1:18080/auth/login || { up=yes; break; }
     kill -0 $probo 2>/dev/null || stop "Probo stopped while it was preparing the database. The lines above say why."
     sleep 1
   done
+  [ -n "$up" ] || stop "Probo needed more than four minutes to prepare the database. Deploy again. It carries on from where it stopped."
   for who in ${missing[@]+"${missing[@]}"}; do
     email=${who}_EMAIL password=${who}_PASSWORD
     answer=$(ask <<<"{\"query\":\"mutation(\$i:SignUpInput!){signUp(input:\$i){identity{id}}}\",\"variables\":{\"i\":{\"email\":$(json "${!email}"),\"password\":$(json "${!password}"),\"fullName\":$(json "${!email%%@*}")}}}") || answer=
@@ -182,7 +208,7 @@ if [ ${#missing[@]} -gt 0 ] || [ -n "$company" ]; then
   done
   if [ -n "$company" ]; then # Probo refuses this once registration is closed.
     rm -f /tmp/jar
-    answer=$(ask <<<"{\"query\":\"mutation(\$i:SignInInput!){signIn(input:\$i){session{id}}}\",\"variables\":{\"i\":{\"email\":$(json "$OWNER_EMAIL"),\"password\":$(json "$OWNER_PASSWORD")}}}") || answer=
+    answer=$(ask <<<"{\"query\":\"mutation(\$i:SignInInput!){signIn(input:\$i){session{id}}}\",\"variables\":{\"i\":{\"email\":$(json "$OWNER_EMAIL"),\"password\":$(json "${OWNER_PASSWORD:-}")}}}") || answer=
     if done_ok; then
       answer=$(ask <<<"{\"query\":\"mutation(\$i:CreateOrganizationInput!){createOrganization(input:\$i){organization{id}}}\",\"variables\":{\"i\":{\"name\":$(json "$company")}}}") || answer=
       done_ok || stop "The company in COMPANY_NAME could not be created."

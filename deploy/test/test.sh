@@ -9,14 +9,16 @@ cd "$(dirname "$0")"
 framework=${1:-}
 [ -z "$framework" ] || [ -f "$framework" ] || { echo "No such file: $framework"; exit 1; }
 
-NET=ock-test-net VOL=ock-test-data DB=ock-test-db S3=ock-test-s3 APP=ock-test-app IMG=ock-test-probo
+NET=ock-test-net VOL=ock-test-data DB=ock-test-db S3=ock-test-s3 APP=ock-test-app CHROME=ock-test-chrome IMG=ock-test-probo
 SUPA=ock-test-supabase SUPAHOST=db.ock-test.supabase.co   # ends like a real Supabase host, so the same rules apply
 DB_IMAGE=ghcr.io/railwayapp-templates/postgres-ssl:18     # what Railway's own Postgres template runs
+CHROME_IMAGE=chromedp/headless-shell:160.0.8195.45           # as in railway-template.md
+S3_IMAGE=minio/minio@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e
 SUPA_IMAGE=${SUPA_IMAGE:-public.ecr.aws/supabase/postgres:17.6.1.158}
 tmp=$(mktemp -d); passed=0; failed=0
 
 remove() {
-  docker ps -aq --filter name='^ock-test-(db|supabase|s3|app|bad)' | xargs docker rm -fv >/dev/null 2>&1 || true
+  docker ps -aq --filter name='^ock-test-(db|supabase|s3|app|chrome|bad)' | xargs docker rm -fv >/dev/null 2>&1 || true
   docker volume rm $VOL >/dev/null 2>&1 || true
   docker network rm $NET >/dev/null 2>&1 || true
 }
@@ -24,7 +26,7 @@ finish() {
   code=$?; rm -rf "$tmp"
   if [ "${KEEP:-}" = 1 ] && [ $code = 0 ]; then
     echo "Left running at $BASE  Sign in as test@example.com with password $pw"
-    echo "Clean up with: docker rm -fv $DB $S3 $APP; docker volume rm $VOL; docker network rm $NET"
+    echo "Clean up with: docker rm -fv $DB $S3 $CHROME $APP; docker volume rm $VOL; docker network rm $NET"
   else remove; fi
 }
 trap finish EXIT
@@ -66,6 +68,7 @@ openssl x509 -req -in "$tmp/server.csr" -CA "$tmp/ca.crt" -CAkey "$tmp/ca.key" -
   echo "PROBOD_AWS_ACCESS_KEY_ID=ocktest"
   echo "PROBOD_AWS_SECRET_ACCESS_KEY=$pw"
   echo "PROBOD_AWS_USE_PATH_STYLE=true"
+  echo "PROBOD_CHROME_DP_ADDR=$CHROME:9222"
 } > "$tmp/env"
 
 # --- Two databases (the template's, and one like Supabase's) and a file store --
@@ -78,7 +81,9 @@ docker run -d --name $SUPA --network $NET --network-alias $SUPAHOST --memory 500
   cp /tls/server.* /tmp/ && chown postgres /tmp/server.* && chmod 600 /tmp/server.key
   exec docker-entrypoint.sh postgres -D /etc/postgresql -c ssl=on -c ssl_cert_file=/tmp/server.crt -c ssl_key_file=/tmp/server.key' >/dev/null
 docker run -d --name $S3 --network $NET --memory 300m -e MINIO_ROOT_USER=ocktest -e MINIO_ROOT_PASSWORD="$pw" \
-  --entrypoint sh minio/minio -c 'mkdir -p /data/probo && exec minio server /data' >/dev/null
+  --entrypoint sh $S3_IMAGE -c 'mkdir -p /data/probo && exec minio server /data' >/dev/null
+
+docker run -d --name $CHROME --network $NET --memory 500m $CHROME_IMAGE >/dev/null
 
 # --- Bad settings must stop with a clear message -----------------------------
 bad() { # bad name "expected words" docker options...
@@ -93,6 +98,7 @@ bad template "still contains [YOUR-PASSWORD]" -e DATABASE_URL="postgresql://post
 bad bad-ca   "not a valid PEM" -e DATABASE_URL="$good" -e PROBOD_PG_CA_BUNDLE=nonsense &
 bad no-owner "OWNER_EMAIL is empty" -e DATABASE_URL="$good" -e OWNER_EMAIL= &
 bad bad-owner "OWNER_EMAIL is not" -e DATABASE_URL="$good" -e OWNER_EMAIL="x';drop@example.com" &
+bad no-key   "Restore the value you saved in your password manager" -e DATABASE_URL="$good" -e PROBOD_ENCRYPTION_KEY= &
 bad no-data  "/data is missing" -e DATABASE_URL="$good" &
 wait
 ready() { for i in $(seq 90); do docker logs "$1" 2>&1 | grep -q "init process complete" && docker exec "$1" pg_isready -q -h 127.0.0.1 && return; sleep 1; done; echo "$1 did not start"; exit 1; }
@@ -103,6 +109,7 @@ ca=$(cat "$tmp/ca.crt")
 docker exec $DB psql -U postgres -XqAt -c "CREATE DATABASE used" -c "\\c used" -c "CREATE TABLE someone_elses (id int)" >/dev/null
 with_key=(-e PROBOD_OAUTH2_SERVER_SIGNING_KEY="$key")
 bad wrong-pass  "password authentication failed" -e DATABASE_URL="${good/p%40/x}" "${with_key[@]}" &
+bad short-pass  "OWNER_PASSWORD must have at least 16" -e DATABASE_URL="$good" -e OWNER_PASSWORD=short "${with_key[@]}" &
 bad used-db     "another application" -e DATABASE_URL="${good%railway}used" "${with_key[@]}" &
 bad wrong-ca    "certificate verify failed" -e DATABASE_URL="$supa" "${with_key[@]}" &
 bad supabase-17 "runs Postgres 17 and this Probo release needs Postgres 18" -e DATABASE_URL="$supa" -e PROBOD_PG_CA_BUNDLE="$ca" "${with_key[@]}" &
@@ -139,6 +146,7 @@ start() { # a new container each time, as in a Railway redeploy. The volume stay
 jwks() { curl -fs "$BASE/api/connect/v1/oauth2/jwks"; }
 keyfile() { docker exec $APP stat -c '%a' /data/oauth2-signing-key.pem; docker exec -u 0 $APP sha256sum /data/oauth2-signing-key.pem; }
 SECONDS=0; start; echo "      first start took ${SECONDS}s"
+logs=$(docker logs $APP 2>&1)
 
 echo "      migrations recorded: $(q 'SELECT count(*) FROM public.schema_versions')"
 check "migrations finished" test "$(q 'SELECT count(*) FROM public.schema_versions')" -gt 700
@@ -161,13 +169,13 @@ pick() { python3 -c 'import json,sys; d=json.load(sys.stdin)["data"]
 for k in sys.argv[1].split("."): d=d[k]
 print(d)' "$1"; }
 signup() { # a stranger tries to register from the internet
-  echo "{\"query\":\"mutation{signUp(input:{email:\\\"$1\\\",password:\\\"stranger-$pw\\\",fullName:\\\"Stranger\\\"}){identity{id}}}\"}" | gql connect -H 'Content-Type: application/json' -d @-
+  echo "{\"query\":\"mutation{signUp(input:{email:\\\"$1\\\",password:\\\"stranger-$pw\\\",fullName:\\\"Stranger\\\"}){identity{id}}}\"}" | curl -s -H "Origin: $BASE" "$BASE/api/connect/v1/graphql" -H 'Content-Type: application/json' -d @-
 }
 signup second@example.com > "$tmp/closed"
-check "a stranger cannot register, not even right after the installation" grep -q '"errors"' "$tmp/closed"
+check "a stranger cannot register, not even right after the installation" grep -qi 'signup is disabled' "$tmp/closed"
 signin="{\"query\":\"mutation{signIn(input:{email:\\\"test@example.com\\\",password:\\\"$pw\\\"}){session{id}}}\"}"
 gql connect -H 'Content-Type: application/json' -d "$signin" > "$tmp/signin"
-check "the owner can sign in with the password from Railway" bash -c '! grep "errors" "$1"' _ "$tmp/signin"
+check "the owner can sign in with the password from Railway" bash -c '! grep "errors" "$1" && grep -q "\"session\"" "$1"' _ "$tmp/signin"
 check "the company exists with its exact name" is "$(q 'SELECT name FROM public.organizations')" 'Тест "Фирма" ООД'
 org=$(docker exec $DB psql -U postgres -d railway -XqAtc 'SELECT id FROM public.organizations')
 gql connect -H 'Content-Type: application/json' -d "{\"query\":\"mutation{assumeOrganizationSession(input:{organizationId:\\\"$org\\\",continue:\\\"$BASE\\\"}){result{__typename}}}\"}" > "$tmp/assume"
@@ -202,9 +210,18 @@ check "Claude can sign in and save the company context, an unknown AI tool canno
 [ $claude = yes ] || tail -n 3 "$tmp/mcp"
 q "UPDATE public.organization_contexts SET product = NULL" >/dev/null   # the company is not described yet
 
+# A stranger's huge request must not reach Probo, which would keep all of it in memory
+head -c 200000000 /dev/zero | tr '\0' ' ' > "$tmp/huge"
+huge() { curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' "$@" --data-binary "@$tmp/huge" "$BASE/api/connect/v1/graphql"; }
+check "a huge request from a stranger is refused" is "$(huge)" 413
+check "also when it does not say how large it is" is "$(huge -H 'Transfer-Encoding: chunked')" 413
+rm "$tmp/huge"
+check "Probo is still running after that" bash -c '[ "$(docker inspect -f "{{.State.Running}} {{.RestartCount}}" "$1")" = "true 0" ] && curl -fs -o /dev/null "$2/auth/login"' _ $APP "$BASE"
+
 # --- Redeploy ----------------------------------------------------------------
 printf 'NEW_USER_EMAIL=second@example.com\nNEW_USER_PASSWORD=second-%s\n' "$pw" >> "$tmp/env"
-start -e PROBOD_OAUTH2_SERVER_CIMD_ALLOWED_CLIENT_IDS=none
+# The owner has moved the password to a password manager and removed it from Railway
+start -e PROBOD_OAUTH2_SERVER_CIMD_ALLOWED_CLIENT_IDS=none -e OWNER_PASSWORD=
 check "with the value none Claude is refused too" has "$(PROBO_PASSWORD=$pw python3 mcp.py "$BASE" test@example.com --token "$tmp/token" 2>&1)" "invalid_client"
 check "signing key survives a redeploy" is "$k1$j1" "$(keyfile)$(jwks)"
 check "data survives a redeploy" is "$(q "SELECT count(*) FROM public.frameworks")" 1
@@ -233,9 +250,9 @@ ask jar-colleague "$assume" "{\"i\":{\"organizationId\":\"$org\",\"continue\":\"
 check "the colleague is active only after joining" is "$before then $(states)" "ACTIVE,PENDING then ACTIVE,ACTIVE"
 check "the colleague joins without an email and can open the company" grep -q OrganizationSessionCreated "$tmp/opened"
 grep -q OrganizationSessionCreated "$tmp/opened" || cat "$tmp/added" "$tmp/invited" "$tmp/joined" "$tmp/opened"
-check "the owner's password still works after that" bash -c '! grep "errors" <<<"$1"' _ "$(gql connect -H 'Content-Type: application/json' -d "$signin")"
+check "the owner's password still works after that" bash -c '! grep "errors" <<<"$1" && grep -q "\"session\"" <<<"$1"' _ "$(gql connect -H 'Content-Type: application/json' -d "$signin")"
 signup third@example.com > "$tmp/closed"
-check "registration stays closed after adding a colleague" grep -q '"errors"' "$tmp/closed"
+check "registration stays closed after adding a colleague" grep -qi 'signup is disabled' "$tmp/closed"
 check "only the two accounts exist" is "$(q "SELECT count(*) FROM public.identities")" 2
 docker exec -u 0 --privileged $APP cat /proc/1/environ | tr '\0' '\n' > "$tmp/environ"
 check "Probo itself does not hold the account passwords" bash -c 'grep -q ^PROBOD_BASE_URL= "$1" && ! grep -qE "^(OWNER|NEW_USER)_|^DATABASE_URL=" "$1"' _ "$tmp/environ"
@@ -248,17 +265,18 @@ gql console -F operations="{\"query\":\"mutation(\$i:UploadInternalControlEviden
   -F map='{"0":["variables.i.file"]}' -F "0=@$tmp/large.pdf;type=application/pdf" > "$tmp/upload"
 check "a file of 20 MB can be added as evidence" bash -c '! grep "errors" "$1" && grep -q uploadInternalControlEvidence "$1"' _ "$tmp/upload"
 [ $failed = 0 ] || head -c 300 "$tmp/upload"
+gql console -H 'Content-Type: application/json' -d "{\"query\":\"mutation{exportDocumentPDF(input:{documentId:\\\"$document\\\",withWatermark:false}){data}}\"}" > "$tmp/pdf"
+check "a document can be saved as PDF" bash -c 'python3 -c "import json,sys,base64; d=json.load(open(sys.argv[1]))[\"data\"][\"exportDocumentPDF\"][\"data\"]; assert base64.b64decode(d.split(\",\")[-1]).startswith(b\"%PDF\")" "$1"' _ "$tmp/pdf" || head -c 300 "$tmp/pdf"
 live=$(curl -si --http1.1 --max-time 3 -b "$tmp/jar" -H "Origin: $BASE" -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' \
   -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' "$BASE/api/collaboration/v1/$document?mode=editing" | tr -d '\0' | head -n 1) || true
 check "live editing connects" has "$live" "101 Switching Protocols"
 docker exec $APP bash -c 'kill "$(cat /tmp/nginx.pid)"'
 check "the web server comes back when it stops alone" bash -c 'sleep 0.5; for i in $(seq 20); do curl -fs -o /dev/null "$1/start/" && exit; sleep 0.5; done; exit 1' _ "$BASE"
 check "it was really stopped" has "$(docker logs $APP 2>&1)" "The web server stopped. Starting it again."
-check "Probo records the visitor's address, not its own" is "$(q "SELECT count(*) FROM public.audit_log_entries WHERE origin_ip LIKE '127.%'")" 0
+check "Probo records the visitor's address, not its own" is "$(q "SELECT count(*) > 0 AND count(*) FILTER (WHERE origin_ip LIKE '127.%' OR origin_ip IS NULL) = 0 FROM public.audit_log_entries")" t
 gql console -H 'X-Real-IP: 203.0.113.7' -H 'Content-Type: application/json' -d "{\"query\":\"mutation{deleteInternalControl(input:{internalControlId:\\\"$control\\\"}){__typename} deleteDocument(input:{documentId:\\\"$document\\\"}){__typename}}\"}" > "$tmp/deleted"
-grep -q errors "$tmp/deleted" && cat "$tmp/deleted"
-check "a visitor cannot choose the recorded address" is "$(q "SELECT count(*) FROM public.audit_log_entries WHERE origin_ip LIKE '203.%'")" 0
-logs=$(docker logs $APP 2>&1)
+check "a visitor cannot choose the recorded address" is "$(grep -c errors "$tmp/deleted") $(grep -c deleteDocument "$tmp/deleted") $(q "SELECT count(*) FROM public.audit_log_entries WHERE origin_ip LIKE '203.%'")" "0 1 0"
+logs+=$(docker logs $APP 2>&1)
 # An interrupted first start can leave the owner's account unconfirmed.
 q "UPDATE identities SET email_address_verified = false" >/dev/null
 start -e PROBOD_OAUTH2_SERVER_SIGNING_KEY="$key" -e RAILWAY_ENVIRONMENT_ID=test
@@ -266,7 +284,26 @@ check "an account that was left unconfirmed is confirmed at the next start" is "
 made=$(gql console -H 'X-Real-IP: 203.0.113.7' -H 'Content-Type: application/json' -d "{\"query\":\"mutation{createFramework(input:{organizationId:\\\"$org\\\",name:\\\"Address\\\"}){frameworkEdge{node{id}}}}\"}" | grep -oE '"id":"[^"]+' | head -n1 | cut -d'"' -f4 || true)
 gql console -H 'Content-Type: application/json' -d "{\"query\":\"mutation{deleteFramework(input:{frameworkId:\\\"$made\\\"}){__typename}}\"}" >/dev/null
 check "on Railway the visitor's own address is recorded" test "$(q "SELECT count(*) FROM public.audit_log_entries WHERE origin_ip LIKE '203.0.113.7%'")" -gt 0
-check "a signing key given as a variable wins" test "$(jwks)" != "$j1"
+j2=$(jwks)
+check "a signing key given as a variable wins" bash -c '[[ $1 == *\"kid\"* && $1 != "$2" ]]' _ "$j2" "$j1"
+logs+=$(docker logs $APP 2>&1)
+
+# --- Mistakes after the installation -----------------------------------------
+again() { # again "expected words" docker options...   starts on the same database and volume
+  local want=$1 out; shift
+  docker rm -f $APP >/dev/null 2>&1 || true
+  docker run -d --name $APP --network $NET --memory 600m -p 127.0.0.1:$port:8080 --env-file "$tmp/env" -e DATABASE_URL="$good" -v $VOL:/data "$@" $IMG >/dev/null
+  for i in $(seq 60); do out=$(docker logs $APP 2>&1); has "$out" "Settings are complete" && break; has "$out" "SETUP PROBLEM" && break; sleep 0.5; done
+  logs+=$out; has "$out" "$want" || { echo "$out" | tail -n 3; return 1; }
+}
+other=$(openssl rand -base64 32)
+check "a changed password pepper is noticed" again "PROBOD_AUTH_PASSWORD_PEPPER is not the value" -e PROBOD_AUTH_PASSWORD_PEPPER="$other"
+check "a changed encryption key is noticed" again "PROBOD_ENCRYPTION_KEY is not the value" -e PROBOD_ENCRYPTION_KEY="$other"
+check "a new address in OWNER_EMAIL is explained" again "belongs to another account" -e OWNER_EMAIL=typo@example.com
+check "and makes no empty account" is "$(q "SELECT count(*) FROM public.identities WHERE email_address = 'typo@example.com'")" 0
+docker exec -u 0 $APP sh -c 'echo broken > /data/oauth2-signing-key.pem'
+check "a damaged signing key is replaced" again "Claude has to be connected again"
+check "and Probo starts with the new one" bash -c 'for i in $(seq 60); do curl -fs "$1/api/connect/v1/oauth2/jwks" | grep -q kid && exit; sleep 1; done; exit 1' _ "$BASE"
 logs+=$(docker logs $APP 2>&1)
 check "no password or key in the logs" bash -c '! grep -qF -e "$1" -e "PRIVATE KEY" -e "$(sed -n "s/PROBOD_ENCRYPTION_KEY=//p" "$2")" <<<"$3"' _ "$pw" "$tmp/env" "$logs"
 
