@@ -188,6 +188,12 @@ assert got["name"] == want["name"]
 assert sorted(row(e["node"], "sectionTitle") for e in got["controls"]["edges"]) == sorted(row(c, "id") for c in want["controls"])
 PY
 [ $failed = 0 ] || head -c 600 "$tmp/read"
+if grep -q '"id": "BG-ZKS"' "$framework"; then
+  curl -fs "$BASE/start/duties/en.json" -o "$tmp/duties-en.json"
+  gql console -F operations="{\"query\":\"mutation(\$input: ImportFrameworkInput!){importFramework(input:\$input){frameworkEdge{node{id}}}}\",\"variables\":{\"input\":{\"organizationId\":\"$org\",\"file\":null}}}" \
+    -F map='{"0":["variables.input.file"]}' -F "0=@$tmp/duties-en.json;type=application/json" > "$tmp/again"
+  check "Probo refuses the duties a second time, also in the other language" bash -c 'grep -q "errors" "$1" && [ "$2" = 1 ]' _ "$tmp/again" "$(q 'SELECT count(*) FROM public.frameworks')"
+fi
 
 # --- Claude ------------------------------------------------------------------
 # Signs in as Claude on the web and as Claude Code, which needs the internet.
@@ -245,6 +251,9 @@ check "a file of 20 MB can be added as evidence" bash -c '! grep "errors" "$1" &
 live=$(curl -si --http1.1 --max-time 3 -b "$tmp/jar" -H "Origin: $BASE" -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' \
   -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' "$BASE/api/collaboration/v1/$document?mode=editing" | tr -d '\0' | head -n 1) || true
 check "live editing connects" has "$live" "101 Switching Protocols"
+docker exec $APP bash -c 'kill "$(cat /tmp/nginx.pid)"'
+check "the web server comes back when it stops alone" bash -c 'sleep 0.5; for i in $(seq 20); do curl -fs -o /dev/null "$1/start/" && exit; sleep 0.5; done; exit 1' _ "$BASE"
+check "it was really stopped" has "$(docker logs $APP 2>&1)" "The web server stopped. Starting it again."
 check "Probo records the visitor's address, not its own" is "$(q "SELECT count(*) FROM public.audit_log_entries WHERE origin_ip LIKE '127.%'")" 0
 gql console -H 'Content-Type: application/json' -d "{\"query\":\"mutation{deleteInternalControl(input:{internalControlId:\\\"$control\\\"}){__typename} deleteDocument(input:{documentId:\\\"$document\\\"}){__typename}}\"}" > "$tmp/deleted"
 grep -q errors "$tmp/deleted" && cat "$tmp/deleted"

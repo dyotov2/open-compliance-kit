@@ -193,6 +193,13 @@ fi
 [[ ${PORT:-8080} =~ ^[0-9]+$ ]] || stop "PORT must be a number."
 sed "s/PORT/${PORT:-8080}/" /etc/ock/nginx.conf > /tmp/nginx.conf
 as_probo=(); [ "$(id -u)" != 0 ] || as_probo=(setpriv --reuid=probo --regid=probo --init-groups)
-env -i PATH="$PATH" ${as_probo[@]+"${as_probo[@]}"} nginx -e stderr -c /tmp/nginx.conf || stop "The web server could not start."
+web=(env -i PATH="$PATH" ${as_probo[@]+"${as_probo[@]}"})
+"${web[@]}" nginx -t -q -e stderr -c /tmp/nginx.conf || stop "The web server could not start."
+# Without it nobody reaches Probo, so it is started again if it ever stops alone.
+"${web[@]}" bash -c 'while :; do
+  nginx -e stderr -c /tmp/nginx.conf -g "daemon off;" || true
+  echo "The web server stopped. Starting it again." >&2
+  sleep 1
+done' &
 echo "Settings are complete. Starting Probo at $PROBOD_BASE_URL"
 run_probo "$@"
