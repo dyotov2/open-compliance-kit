@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'vitest';
+process.env.TZ = 'Europe/Sofia';
 import type { Main } from '../src/lib/assess';
 import { type Raw, type RawTask, needsDuties, nextStep, summarize } from '../src/lib/progress';
 
 const now = new Date(2027, 0, 5, 9, 30);
-const at = (day: number, hour = 0) => new Date(2027, 0, day, hour).toISOString();
+/** Probo keeps a deadline as a day at 00:00 UTC. Claude may send any hour of that day. */
+const at = (day: number, time = '00:00:00') => `2027-01-${String(day).padStart(2, '0')}T${time}Z`;
 const task = (state: RawTask['state'], deadline: string | null = null, name = 'x'): RawTask => ({ name, state, deadline });
 const none = { product: null, architecture: null, team: null, processes: null, customers: null };
 const raw = (over: Partial<Raw> = {}): Raw => ({ context: none, duties: null, tasks: [], drafts: 0, ...over });
@@ -16,7 +18,10 @@ describe('summarize', () => {
     expect(tasks).toEqual({ done: 1, open: 2, late: 1 });
   });
   test('a task due today is not late at any hour', () => {
-    for (const hour of [0, 8, 23]) expect(summarize(raw({ tasks: [task('TODO', at(5, hour))] }), now).tasks.late).toBe(0);
+    for (const time of ['00:00:00', '08:00:00', '23:59:59']) expect(summarize(raw({ tasks: [task('TODO', at(5, time))] }), now).tasks.late).toBe(0);
+  });
+  test('a task due yesterday is late at any hour, also east of UTC', () => {
+    for (const time of ['00:00:00', '23:59:59']) expect(summarize(raw({ tasks: [task('TODO', at(4, time))] }), now).tasks.late).toBe(1);
   });
   test('the urgent task is the open one with the nearest date', () => {
     const tasks = [task('TODO', null, 'no date'), task('TODO', at(9), 'later'), task('DONE', at(1), 'done'), task('IN_PROGRESS', at(3), 'first')];

@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { type Page, expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
-test.use({ baseURL: 'http://127.0.0.1:4398', permissions: ['clipboard-read', 'clipboard-write'] });
+test.use({ timezoneId: 'Europe/Sofia', baseURL: 'http://127.0.0.1:4398', permissions: ['clipboard-read', 'clipboard-write'] });
 
 const BG = 'Закон за киберсигурност (България)';
 const EN = 'Cybersecurity Act (Bulgaria)';
@@ -15,6 +15,8 @@ const day = (n: number) => new Date(Date.now() + n * 86400000).toISOString();
 
 interface State {
   signedIn: boolean; fail: boolean; needsPassword: boolean; importFails: boolean; importedByOther: boolean;
+  /** A part of the data, or the import, that this person's role may not use. */
+  forbidden: string | null;
   companies: { id: string; name: string }[]; inviting: { id: string; name: string }[];
   data: Record<string, { context: object | null; framework: string | null; duties: number[]; tasks: object[]; drafts: number; edited?: number; retitled?: number; published?: number }>;
   imports: string[];
@@ -22,7 +24,7 @@ interface State {
 /** Answers like Probo v0.380.0 does. The shapes were recorded from a real installation. */
 async function probo(page: Page, over: Partial<State> = {}, company: Partial<State['data'][string]> = {}) {
   const s: State = {
-    signedIn: true, fail: false, needsPassword: false, importFails: false, importedByOther: false, imports: [],
+    signedIn: true, fail: false, needsPassword: false, importFails: false, importedByOther: false, forbidden: null, imports: [],
     companies: [{ id: 'org-1', name: 'Примерна Сметка ООД' }], inviting: [],
     data: { 'org-1': { context: empty, framework: null, duties: [], tasks: [], drafts: 0, ...company } }, ...over,
   };
@@ -34,6 +36,7 @@ async function probo(page: Page, over: Partial<State> = {}, company: Partial<Sta
     const refuse = (code: string, status = 200) => route.fulfill({ status, json: { errors: [{ message: code, extensions: { code } }], data: null } });
     if (s.fail) return route.fulfill({ status: 502, body: 'Bad gateway' });
     if (!s.signedIn) return refuse('UNAUTHENTICATED', console ? 401 : 200);
+    if (s.forbidden && body.includes(s.forbidden)) return refuse('FORBIDDEN');
     if (body.includes('importFramework')) {
       // Probo refuses a second framework with the same id in one company.
       if (s.importedByOther) Object.assign(s.data[assumed]!, { framework: BG, duties: [0, 0] });
@@ -240,6 +243,75 @@ test('the duties are found also when somebody renamed them in Probo', async ({ p
   await page.goto('/start/en/');
   await expect(step(page)).toHaveAttribute('data-step', 'connect');
   await expect(figure(page, 'duties')).toHaveText('2');
+});
+test('the first duty of the framework is read, not the newest control', async ({ page }) => {
+  await probo(page);
+  const request = page.waitForRequest((r) => (r.postData() ?? '').includes('frameworks(first'));
+  await page.goto('/start/en/');
+  expect((await request).postData()).toContain('controls(first:1,orderBy:{field:CREATED_AT,direction:ASC})');
+});
+test('a framework name with a dollar sign reaches the message unchanged', async ({ page }) => {
+  await probo(page, {}, { framework: "Law $& and $$", duties: [0] });
+  await remember(page, 'important', true);
+  await page.goto('/start/en/');
+  await page.getByRole('button', { name: 'Copy the message' }).click();
+  await expect(page.locator('[data-status]')).toHaveText('Copied.');
+  expect(await clipboard(page)).toContain('“Law $& and $$”');
+});
+for (const forbidden of ['frameworks(first', 'tasks(first']) {
+  test(`a person whose role may not read ${forbidden} is told so, without a pointless retry`, async ({ page }) => {
+    await probo(page, { forbidden });
+    await page.goto('/start/en/');
+    await expect(page.getByRole('heading', { name: 'Your account does not see this overview' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Try again' })).toBeHidden();
+    await expect(page.getByRole('link', { name: 'Open Probo' })).toBeVisible();
+    await expect(page.locator('[data-done]')).toBeHidden();
+  });
+}
+test('a person who may only look is sent to the owner for the duties', async ({ page }) => {
+  await probo(page, { forbidden: 'importFramework' });
+  await remember(page, 'important');
+  await page.goto('/start/en/');
+  await page.getByRole('button', { name: 'Add the duties' }).click();
+  await expect(step(page).getByRole('alert')).toHaveText('Your account may not add the duties. Ask the owner to do it.');
+});
+test('the company is opened once and not at every reading', async ({ page }) => {
+  await probo(page, {}, full);
+  await remember(page, 'important', true);
+  let opened = 0;
+  page.on('request', (r) => { if (r.postData()?.includes('assumeOrganizationSession')) opened++; });
+  await page.goto('/start/en/');
+  await expect(figure(page, 'drafts')).toHaveText('7');
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(300);
+  expect(opened).toBe(1);
+});
+test('a deadline shows the same day as in Probo', async ({ page }) => {
+  await probo(page, {}, { ...full, tasks: [task('Краен час', 'TODO', '2126-01-15T23:59:59Z')] });
+  await remember(page, 'important', true);
+  await page.goto('/start/en/');
+  await expect(page.locator('[data-due]')).toHaveText('Due 15 January 2126');
+});
+test('what was said about copying goes away with the step', async ({ page }) => {
+  const s = await probo(page, {}, { framework: BG, duties: [0] });
+  await remember(page, 'important', true);
+  await page.goto('/start/en/');
+  await page.getByRole('button', { name: 'Copy the message' }).click();
+  await expect(page.locator('[data-status]')).toHaveText('Copied.');
+  s.data['org-1']!.context = described;
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(step(page)).toHaveAttribute('data-step', 'plan');
+  await expect(page.locator('[data-status]')).toHaveText('');
+});
+test('without browser storage the page works for this visit', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('blocked', 'SecurityError'); } }));
+  await probo(page, {}, { framework: BG, duties: [0] });
+  await page.goto('/start/en/');
+  await page.getByLabel('You are likely an important entity').check();
+  await page.getByRole('button', { name: 'Remember the result' }).click();
+  await page.getByRole('button', { name: 'I have connected Claude' }).click();
+  await expect(step(page)).toHaveAttribute('data-step', 'context');
 });
 test('coming back reads Probo once, not twice', async ({ page }) => {
   await probo(page, {}, full);

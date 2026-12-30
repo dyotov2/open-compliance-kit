@@ -76,7 +76,7 @@ const figures = ['company', 'duties', 'linked', 'tasksDone', 'tasksOpen', 'tasks
         </div>
       </section>
 
-      {(['invited', 'noCompany'] as const).map((view) => (
+      {(['noAccess', 'invited', 'noCompany'] as const).map((view) => (
         <section class="stack" data-view={view} hidden>
           <h2 tabindex="-1">{t[view].title[lang]}</h2>
           <p>{t[view].text[lang]}</p>
@@ -113,7 +113,7 @@ const figures = ['company', 'duties', 'linked', 'tasksDone', 'tasksOpen', 'tasks
             <h2 tabindex="-1">{s.duties.title[lang]}</h2>
             <p>{fill(s.duties.text[lang], { n: dutyCount })}</p>
             <p><button class="button" type="button" data-add data-working={s.duties.working[lang]}>{s.duties.button[lang]}</button></p>
-            <p class="error" role="alert" data-text={s.duties.failed[lang]}></p>
+            <p class="error" role="alert" data-text={s.duties.failed[lang]} data-no-access={s.duties.noAccess[lang]}></p>
           </div>
 
           <div class="stack" data-step="connect" hidden>

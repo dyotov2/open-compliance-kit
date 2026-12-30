@@ -26,11 +26,13 @@ export type Step = 'result' | 'duties' | 'connect' | 'context' | 'plan' | 'work'
 export const needsDuties = (result: Main): boolean => result !== 'not-covered' && result !== 'outside-kit';
 
 const isOpen = (t: RawTask) => t.state === 'BACKLOG' || t.state === 'TODO' || t.state === 'IN_PROGRESS';
-const due = (t: RawTask) => (t.deadline ? new Date(t.deadline).getTime() : Infinity);
+/** A deadline is a day, as in Probo. The hour in it means nothing. */
+export const dueDay = (t: RawTask): string | null => t.deadline?.slice(0, 10) ?? null;
+const order = (t: RawTask) => dueDay(t) ?? '9999';
 
 export function summarize(raw: Raw, now: Date): Figures {
   const open = raw.tasks.filter(isOpen);
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
   return {
     described: Boolean(raw.context?.product?.trim()),
     duties: raw.duties?.length ?? null,
@@ -38,9 +40,9 @@ export function summarize(raw: Raw, now: Date): Figures {
     tasks: {
       done: raw.tasks.filter((t) => t.state === 'DONE').length,
       open: open.length,
-      late: open.filter((t) => due(t) < today).length,
+      late: open.filter((t) => order(t) < today).length,
     },
-    urgent: open.reduce<RawTask | null>((first, t) => (first && due(first) <= due(t) ? first : t), null),
+    urgent: open.reduce<RawTask | null>((first, t) => (first && order(first) <= order(t) ? first : t), null),
     drafts: raw.drafts,
   };
 }

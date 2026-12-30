@@ -2,6 +2,10 @@ import type { Raw, RawTask } from './progress';
 
 /** The person has to sign in, or sign in again. */
 export class SignedOut extends Error {}
+/** The person's role in Probo does not allow this, so trying again cannot help. */
+export class NoAccess extends Error {}
+/** Probo wants the company to be opened first in this session. */
+class NotOpened extends Error {}
 export interface Company { id: string; name: string; joined: boolean }
 /** What Probo holds, with the name our framework has there. */
 export type Reading = Raw & { framework: string | null };
@@ -15,7 +19,10 @@ async function send<T>(api: 'connect' | 'console', body: BodyInit, headers: Head
   const response = await fetch(`/api/${api}/v1/graphql`, { method: 'POST', body, headers, cache: 'no-store', signal: AbortSignal.timeout(seconds * 1000) });
   if (response.status === 401) throw new SignedOut();
   const { data, errors } = await response.json();
-  if (errors?.some((e: any) => e.extensions?.code === 'UNAUTHENTICATED')) throw new SignedOut();
+  const has = (code: string) => errors?.some((e: any) => e.extensions?.code === code);
+  if (has('UNAUTHENTICATED')) throw new SignedOut();
+  if (has('ASSUMPTION_REQUIRED')) throw new NotOpened();
+  if (has('FORBIDDEN')) throw new NoAccess();
   if (errors?.length || !data) throw new Error(errors?.[0]?.message ?? `Probo answered ${response.status}`);
   return data;
 }
@@ -52,7 +59,7 @@ async function open(id: string): Promise<void> {
 
 const COMPANY = `query($id:ID!,$after:CursorKey){node(id:$id){... on Organization{
   context{product architecture team processes customers}
-  frameworks(first:100){edges{node{id name controls(first:1){edges{node{description}}}}}}
+  frameworks(first:100){edges{node{id name controls(first:1,orderBy:{field:CREATED_AT,direction:ASC}){edges{node{description}}}}}}
   tasks(first:100,after:$after){pageInfo{hasNextPage endCursor} edges{node{name state deadline}}}}}}`;
 const DOCUMENTS = `query($id:ID!,$after:CursorKey){node(id:$id){... on Organization{
   documents(first:50,after:$after,filter:{status:[ACTIVE]}){pageInfo{hasNextPage endCursor} edges{node{
@@ -72,9 +79,12 @@ const waits = (d: any): boolean => {
 
 /** Reads everything or fails, so that a part of the data is never shown as the whole. */
 export async function read(id: string, known: Ours): Promise<Reading> {
-  await open(id);
   const company = async (after: string | null) => (await ask<any>('console', COMPANY, { id, after })).node;
-  const first = await company(null);
+  const first = await company(null).catch(async (problem) => {
+    if (!(problem instanceof NotOpened)) throw problem;
+    await open(id); // Each opening leaves a record in Probo, so only when it is needed.
+    return company(null);
+  });
   const frameworks = first.frameworks.edges.map((e: any) => e.node);
   const ours = frameworks.find((f: any) => known.names.includes(f.name))
     ?? frameworks.find((f: any) => known.marks.some((mark) => f.controls.edges[0]?.node.description?.includes(mark)));
@@ -107,7 +117,7 @@ export async function addDuties(id: string, file: Blob, known: Ours): Promise<'a
     return 'added';
   } catch (problem) {
     // Probo refuses the second of two people who press at the same moment. The duties are there then.
-    if (!(problem instanceof SignedOut) && (await read(id, known)).framework) return 'already-there';
+    if (!(problem instanceof SignedOut || problem instanceof NoAccess) && (await read(id, known)).framework) return 'already-there';
     throw problem;
   }
 }

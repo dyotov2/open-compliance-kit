@@ -1,27 +1,45 @@
 import type { Main } from '../src/lib/assess';
-import { fill } from '../src/lib/i18n';
-import { type Company, type Reading, SignedOut, addDuties, companies, read } from '../src/lib/probo';
-import { type Step, nextStep, summarize } from '../src/lib/progress';
+import { fill, formatDate } from '../src/lib/i18n';
+import { type Company, NoAccess, type Reading, SignedOut, addDuties, companies, read } from '../src/lib/probo';
+import { type Step, dueDay, nextStep, summarize } from '../src/lib/progress';
 
 const $ = <T extends HTMLElement>(s: string, root: ParentNode = document) => root.querySelector<T>(s)!;
 const $$ = <T extends HTMLElement>(s: string, root: ParentNode = document) => [...root.querySelectorAll<T>(s)];
 const data = JSON.parse($('#data').textContent!);
 
-// The only two things this page remembers, and only in this browser.
+// The only two things this page remembers, and only in this browser. When the
+// browser allows no storage, they last for this visit.
+const visit = new Map<string, string>();
+const recall = (key: 'result' | 'connected') => {
+  try {
+    return visit.get(key) ?? localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+const keep = (key: 'result' | 'connected', value: string) => {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    visit.set(key, value);
+  }
+};
 const stored = (): Record<string, Main> => {
   try {
-    return JSON.parse(localStorage.getItem('result') ?? '{}') ?? {};
+    return JSON.parse(recall('result') ?? '{}') ?? {};
   } catch {
     return {};
   }
 };
 const resultOf = (id: string): Main | null => (stored()[id]! in data.messages ? stored()[id]! : null);
-const connected = () => localStorage.getItem('connected') === 'yes';
+const connected = () => recall('connected') === 'yes';
 
 let company: Company | undefined;
 let reading: Reading | undefined;
 /** A step the person opened again. It stays open until its button is pressed. */
 let opened: Step | undefined;
+/** The step that the page shows now. */
+let shown: Step | undefined;
 let turn = 0;
 let busy = false;
 
@@ -45,12 +63,15 @@ function draw() {
   const result = resultOf(id);
   const step = opened ?? nextStep({ result, connected: connected(), figures });
   $$('[data-step]').forEach((e) => (e.hidden = e.dataset.step !== step));
+  if (step !== shown) clearCopy();
+  shown = step;
 
   const { urgent, tasks } = figures;
   $$('[data-when]').forEach((e) => (e.hidden = (e.dataset.when === 'open') !== Boolean(urgent)));
   if (urgent) {
     const late = tasks.late > 0; // The most urgent task is the late one, if there is any.
-    const date = urgent.deadline && new Intl.DateTimeFormat(data.lang === 'bg' ? 'bg-BG' : 'en-GB', { dateStyle: 'long' }).format(new Date(urgent.deadline));
+    const day = dueDay(urgent);
+    const date = day && formatDate(day, data.lang);
     $('[data-task]').textContent = urgent.name;
     $('[data-due]').textContent = date ? fill(late ? data.late : data.due, { date }) : data.noDate;
     $('[data-due]').className = late ? 'late' : '';
@@ -96,15 +117,18 @@ async function refresh(focus = false) {
     if (mine !== turn) return;
     change(() => {
       forget();
-      view(e instanceof SignedOut ? 'signedOut' : 'failed');
+      view(e instanceof SignedOut ? 'signedOut' : e instanceof NoAccess ? 'noAccess' : 'failed');
     }, focus);
   } finally {
     if (mine === turn) busy = false;
   }
 }
 function forget() {
-  company = reading = undefined;
+  company = reading = shown = undefined;
   $('[data-company]').textContent = '';
+  clearCopy();
+}
+function clearCopy() {
   $('[data-status]').textContent = '';
   $('[data-box]').hidden = true;
 }
@@ -125,6 +149,7 @@ function choose(list: Company[]) {
 async function copyText(text: string) {
   const status = $('[data-status]');
   const box = $<HTMLTextAreaElement>('[data-box]');
+  status.textContent = ''; // So that a second copy is announced too.
   try {
     await navigator.clipboard.writeText(text);
     box.hidden = true;
@@ -144,7 +169,7 @@ const texts: Record<string, () => string> = {
   // The duties can be in Probo in the other language, so the message uses their name there.
   message: () => {
     const text: string = data.messages[resultOf(company!.id)!];
-    return reading!.framework ? text.replace(data.ownFramework, reading!.framework) : text;
+    return reading!.framework ? text.replace(data.ownFramework, () => reading!.framework!) : text;
   },
 };
 
@@ -154,9 +179,8 @@ $<HTMLAnchorElement>('a.lang').search = location.search;
 $$('[data-copy]').forEach((b) => b.addEventListener('click', () => copyText(texts[b.dataset.copy!]!())));
 $('[data-again]').addEventListener('click', () => refresh(true));
 $('[data-connected]').addEventListener('click', () => {
-  localStorage.setItem('connected', 'yes');
+  keep('connected', 'yes');
   opened = undefined;
-  $('[data-status]').textContent = '';
   refresh(true);
 });
 const reopen = (step: Step) => () => {
@@ -178,7 +202,7 @@ $('[data-step="result"]').addEventListener('submit', (e) => {
   const error = $('.error', form);
   error.textContent = result ? '' : error.dataset.text!;
   if (!result) return;
-  localStorage.setItem('result', JSON.stringify({ ...stored(), [company!.id]: result }));
+  keep('result', JSON.stringify({ ...stored(), [company!.id]: result }));
   opened = undefined;
   render(true);
 });
@@ -196,7 +220,7 @@ $('[data-add]').addEventListener('click', async (e) => {
     await refresh(true);
   } catch (problem) {
     if (problem instanceof SignedOut) await refresh(true);
-    else error.textContent = error.dataset.text!;
+    else error.textContent = problem instanceof NoAccess ? error.dataset.noAccess! : error.dataset.text!;
   } finally {
     button.disabled = false;
     button.textContent = label;

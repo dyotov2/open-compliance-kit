@@ -17,9 +17,14 @@ signedOut:
 failed:
   title: { bg: "Не успяхме да прочетем данните от Probo", en: "We could not read the data from Probo" }
   text:
-    bg: "Затова тук не показваме числа. Опитайте отново след малко. Ако профилът ви е с ограничени права, собственикът ще види данните."
-    en: "So no figures are shown here. Try again in a moment. If your account has limited rights, the owner will be able to see the data."
+    bg: "Затова тук не показваме числа. Опитайте отново след малко."
+    en: "So no figures are shown here. Try again in a moment."
   button: { bg: "Опитайте отново", en: "Try again" }
+noAccess:
+  title: { bg: "Профилът ви не вижда този преглед", en: "Your account does not see this overview" }
+  text:
+    bg: "Ролята ви в Probo дава достъп само до част от данните. Отворете Probo, за да видите своята част. Собственикът може да смени ролята ви."
+    en: "Your role in Probo opens only a part of the data. Open Probo to see your part. The owner can change your role."
 invited:
   title: { bg: "Първо се присъединете към фирмата", en: "First join the company" }
   text:
@@ -49,6 +54,7 @@ steps:
     button: { bg: "Добавете задълженията", en: "Add the duties" }
     working: { bg: "Добавяме задълженията.", en: "Adding the duties." }
     failed: { bg: "Задълженията не бяха добавени. Опитайте отново. Ако пак не стане, внесете файла по ръководството.", en: "The duties were not added. Try again. If it fails again, import the file as the guide shows." }
+    noAccess: { bg: "Профилът ви не може да добави задълженията. Помолете собственика да го направи.", en: "Your account may not add the duties. Ask the owner to do it." }
   connect:
     title: { bg: "Свържете Claude с Probo", en: "Connect Claude to Probo" }
     text:
