@@ -4,8 +4,8 @@ intro:
   bg: "Помогни ми да подредя киберсигурността на малката си фирма в Probo. Записвай всичко чрез връзката с Probo. Не съм специалист, затова пиши просто и кратко, на български. И записите в Probo да са на български."
   en: "Help me organise the cybersecurity of my small company in Probo. Use the Probo connector for everything you save. I am not a specialist, so write simply and briefly, in English. Write the records in Probo in English too."
 checkSaid:
-  bg: "Нашата проверка по Закона за киберсигурност показа следното. {result}."
-  en: "Our check against the Bulgarian Cybersecurity Act said the following. {result}."
+  bg: "Нашата проверка по Закона за киберсигурност показа „{result}“."
+  en: "Our check against the Bulgarian Cybersecurity Act said “{result}”."
 orderTitle: { bg: "Работи в този ред.", en: "Work in this order." }
 steps:
   read:
