@@ -145,3 +145,22 @@ test('the missing answer message is visible on a phone', async ({ page }) => {
   await page.locator('[type=submit]').click();
   await expect(page.getByRole('alert')).toBeInViewport();
 });
+test('every step and the result have one main heading', async ({ page }) => {
+  await page.goto('/en/check/');
+  await expect(page.locator('h1:visible')).toHaveCount(1);
+  await page.locator('input[value=company]').check();
+  await page.locator('[type=submit]').click();
+  await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+  await run(page, '/en/check/', small);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+});
+test('the activities are grouped under the name of their sector', async ({ page }) => {
+  await page.goto('/en/check/');
+  await page.locator('input[value=company]').check();
+  await page.locator('[type=submit]').click();
+  const healthcare = page.getByRole('group').filter({ has: page.locator('input[value=healthcare]') }).last();
+  await expect(healthcare).toHaveAccessibleName(await healthcare.locator('h3').innerText());
+  await expect(healthcare.locator('input[value=food]')).toHaveCount(0);
+  await expect(page.locator('[data-q=activities] .options > label')).toHaveCount(0);
+});

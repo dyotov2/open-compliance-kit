@@ -50,6 +50,15 @@ test.each([
   ['insurer', { activities: ['other-financial'], staff: 'ge250' }, 'not-covered', ['dora']],
   ['foreign group cloud firm', { activities: ['cloud'], staff: 'ge250', jurisdiction: 'no' }, 'possible', ['other-country', 'eu-2024-2690']],
   ['small food firm, established elsewhere', { jurisdiction: 'no' }, 'possible', ['other-country']],
+  // A letter from a Bulgarian authority counts for more than a doubt about the country.
+  ['named essential, country unknown', { designated: 'essential', jurisdiction: 'unknown' }, 'essential', ['other-country']],
+  ['named important, country unknown', { designated: 'important', jurisdiction: 'unknown' }, 'important', ['other-country']],
+  ['critical entity, country unknown', { designated: 'critical', jurisdiction: 'unknown' }, 'essential', ['other-country']],
+  ['former operator, country unknown', { designated: 'former-operator', jurisdiction: 'unknown' }, 'essential', ['other-country']],
+  ['letter with unclear category, country unknown', { designated: 'unclear', jurisdiction: 'unknown' }, 'important', ['maybe-essential', 'other-country']],
+  ['named essential, established elsewhere', { designated: 'essential', jurisdiction: 'no' }, 'possible', ['other-country']],
+  ['no letter, country unknown', { staff: '50to249', jurisdiction: 'unknown' }, 'possible', ['other-country']],
+  ['not sure about a letter, country unknown', { staff: '50to249', designated: 'unknown', jurisdiction: 'unknown' }, 'possible', ['other-country']],
   ['municipality', { kind: 'public-body', jurisdiction: 'yes' }, 'outside-kit', []],
 ])('%s', (_n, change, main, flags) => {
   const r = assess({ ...base, ...change } as Answers);
@@ -97,6 +106,10 @@ test('an unknown answer never hides a covered outcome', () => {
         expect(r.findOut, key).toContain(key);
       }
     }
+});
+
+test('a named company that does not know its country is told to find out', () => {
+  expect(assess({ ...base, designated: 'essential', jurisdiction: 'unknown' }).findOut).toEqual(['jurisdiction']);
 });
 
 test('a possible result always says what to find out', () => {

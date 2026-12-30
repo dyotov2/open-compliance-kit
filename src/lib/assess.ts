@@ -150,7 +150,9 @@ export function assess(a: Answers): Result {
   const articles = unique(hits.flatMap(([, art]) => art));
   const flags: Flag[] = [];
   if (main !== 'outside-kit' && a.jurisdiction !== 'yes') {
-    main = 'possible';
+    // A Bulgarian authority names only entities under Bulgarian law, so its letter outweighs a doubt.
+    const named = a.designated !== 'no' && a.designated !== 'unknown';
+    if (!named || a.jurisdiction === 'no') main = 'possible';
     flags.push('other-country');
     articles.push('27a');
     if (a.jurisdiction === 'unknown') findOut.push('jurisdiction');

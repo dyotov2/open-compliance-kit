@@ -45,15 +45,17 @@ const next: Record<string, [string, string][]> = {
             <div class="options">
               {key === 'activities' ? (
                 <>
-                  {sectors.map((s) => (
-                    <>
-                      <h3>{s.name}</h3>
+                  {sectors.map((s, i) => (
+                    <div class="group" role="group" aria-labelledby={`sector-${i}`}>
+                      <h3 id={`sector-${i}`}>{s.name}</h3>
                       {s.items.map((a) => <label><input type="checkbox" name={key} value={a.id} /><span>{a.label[lang]}</span></label>)}
-                    </>
+                    </div>
                   ))}
-                  <h3>{lang === 'bg' ? 'Друго' : 'Other'}</h3>
+                  <div class="group" role="group" aria-labelledby="sector-other">
+                  <h3 id="sector-other">{lang === 'bg' ? 'Друго' : 'Other'}</h3>
                   <label><input type="checkbox" name={key} value="none" data-alone /><span>{q.none[lang]}</span></label>
                   <label><input type="checkbox" name={key} value="unknown" data-alone /><span>{c.unknown[lang]}</span></label>
+                  </div>
                 </>
               ) : (
                 <>
@@ -117,6 +119,12 @@ const next: Record<string, [string, string][]> = {
   };
   const field = (key: string) => $(`[data-q="${key}"]`);
 
+  /** After the first step the main heading stays only for screen readers. */
+  function intro(on: boolean) {
+    $('[data-intro] h1').classList.toggle('unseen', !on);
+    $('[data-intro] p').hidden = !on;
+  }
+
   /** Shows a step without touching the browser history. */
   function show(focus = true) {
     const a = read();
@@ -132,7 +140,7 @@ const next: Record<string, [string, string][]> = {
     const submit = $<HTMLButtonElement>('[type=submit]', form);
     submit.textContent = (step > 0 && step === list.length - 1 ? submit.dataset.finish : submit.dataset.next)!;
     $('[data-back]').hidden = step === 0;
-    $('[data-intro]').hidden = step > 0;
+    intro(step === 0);
     error.textContent = '';
     form.hidden = false;
     result.hidden = true;
@@ -162,7 +170,7 @@ const next: Record<string, [string, string][]> = {
       }),
     );
     form.hidden = true;
-    $('[data-intro]').hidden = true;
+    intro(false);
     result.hidden = false;
     $(`[data-main="${r.main}"] h2`, result).focus();
     window.scrollTo({ top: 0 });
