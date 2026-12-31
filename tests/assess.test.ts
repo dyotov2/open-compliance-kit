@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import YAML from 'yaml';
-import { type Answers, activities, assess, possibleSizes, values } from '../src/lib/assess';
+import { type Answers, activities, assess, values } from '../src/lib/assess';
 
 const base: Answers = { kind: 'company', activities: ['food'], staff: 'lt50', turnover: 'le10', assets: 'le10',
   sameSizeLastYear: 'yes', groupLinks: 'no', designated: 'no', electronicPublicServices: 'no',
@@ -31,6 +31,7 @@ test.each([
   ['unlisted, sole provider', { activities: ['none'], soleProvider: 'yes' }, 'not-covered', []],
   ['private company with public e-services', { activities: ['none'], electronicPublicServices: 'yes' }, 'possible', []],
   ['private school with critical research', { activities: ['none'], criticalResearch: 'yes' }, 'outside-kit', []],
+  ['private school with critical research, established elsewhere', { activities: ['none'], criticalResearch: 'yes', jurisdiction: 'no' }, 'possible', ['other-country']],
   ['medium restaurant chain', { activities: ['food-retail'], staff: '50to249' }, 'possible', ['scope-unclear']],
   ['small restaurant', { activities: ['food-retail'] }, 'not-covered', ['authority-can-designate']],
   ['medium food haulier', { activities: ['food-chain'], staff: '50to249' }, 'possible', ['scope-unclear']],
@@ -50,7 +51,17 @@ test.each([
   ['insurer', { activities: ['other-financial'], staff: 'ge250' }, 'not-covered', ['dora']],
   ['foreign group cloud firm', { activities: ['cloud'], staff: 'ge250', jurisdiction: 'no' }, 'possible', ['other-country', 'eu-2024-2690']],
   ['small food firm, established elsewhere', { jurisdiction: 'no' }, 'possible', ['other-country']],
+  // A letter from a Bulgarian authority counts for more than a doubt about the country.
+  ['named essential, country unknown', { designated: 'essential', jurisdiction: 'unknown' }, 'essential', ['other-country']],
+  ['named important, country unknown', { designated: 'important', jurisdiction: 'unknown' }, 'important', ['other-country']],
+  ['critical entity, country unknown', { designated: 'critical', jurisdiction: 'unknown' }, 'essential', ['other-country']],
+  ['former operator, country unknown', { designated: 'former-operator', jurisdiction: 'unknown' }, 'essential', ['other-country']],
+  ['letter with unclear category, country unknown', { designated: 'unclear', jurisdiction: 'unknown' }, 'important', ['maybe-essential', 'other-country']],
+  ['named essential, established elsewhere', { designated: 'essential', jurisdiction: 'no' }, 'possible', ['other-country']],
+  ['no letter, country unknown', { staff: '50to249', jurisdiction: 'unknown' }, 'possible', ['other-country']],
+  ['not sure about a letter, country unknown', { staff: '50to249', designated: 'unknown', jurisdiction: 'unknown' }, 'possible', ['other-country']],
   ['municipality', { kind: 'public-body', jurisdiction: 'yes' }, 'outside-kit', []],
+  ['municipality without an answer about the country', { kind: 'public-body', jurisdiction: 'unknown' }, 'outside-kit', []],
 ])('%s', (_n, change, main, flags) => {
   const r = assess({ ...base, ...change } as Answers);
   expect(r.main).toBe(main);
@@ -99,6 +110,10 @@ test('an unknown answer never hides a covered outcome', () => {
     }
 });
 
+test('a named company that does not know its country is told to find out', () => {
+  expect(assess({ ...base, designated: 'essential', jurisdiction: 'unknown' }).findOut).toEqual(['jurisdiction']);
+});
+
 test('a possible result always says what to find out', () => {
   for (const change of [{ soleProvider: 'yes' }, { safetyImpact: 'yes' }, { electronicPublicServices: 'yes' }] as Partial<Answers>[])
     expect(assess({ ...base, ...change }).findOut).toEqual(Object.keys(change));
@@ -110,10 +125,12 @@ test('only answers that matter are listed to find out', () => {
   expect(assess({ ...base, staff: 'unknown' }).findOut).toEqual(['staff']);
 });
 
-test('unknown figures return every size they could mean', () => {
-  expect(possibleSizes(base)).toEqual(['below']);
-  expect(possibleSizes({ ...base, staff: 'unknown' })).toEqual(['below', 'medium', 'above']);
-  expect(possibleSizes({ ...base, staff: '50to249', groupLinks: 'yes' })).toEqual(['medium', 'above']);
+test('unknown figures count as every size they could mean', () => {
+  const hospital = { ...base, activities: ['healthcare'] };
+  expect(assess(hospital).articles).toEqual(['4-2']);
+  expect(assess({ ...hospital, staff: 'unknown' }).articles.sort()).toEqual(['4-2', '4a-1-1', '4a-2']);
+  expect(assess({ ...hospital, staff: 'unknown' }).main).toBe('possible');
+  expect(assess({ ...hospital, staff: '50to249', groupLinks: 'yes' }).main).toBe('important');
 });
 
 test('several activities are judged by the strictest one', () => {

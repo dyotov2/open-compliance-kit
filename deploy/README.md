@@ -22,20 +22,21 @@ You pay Railway directly. This project takes nothing.
 | Hobby | $5 | $5 | no |
 | Pro | $20 | $20 | yes |
 
-If you use more than the included amount, you pay the difference. We expect $5 to $10 a month on Hobby for a small company. That is our estimate, from the memory the parts used in our own test and Railway's price of $10 a month for each GB. Railway describes Hobby as a plan for personal projects and Pro as the plan for teams. Check the [current prices](https://docs.railway.com/reference/pricing), and set a spending limit in your Railway account.
+If you use more than the included amount, you pay the difference. We expect $5 to $10 a month on Hobby for a small company. That is our estimate, from the memory the parts used in our own test and Railway's price of $10 a month for each GB. Railway describes Hobby as a plan for personal projects and Pro as the plan for teams. Check the [current prices](https://docs.railway.com/pricing/plans). In Railway open **Usage**, then **Set Usage Limits**, and set a **Custom email alert**. A **Hard limit** is different. When it is reached, Railway stops Probo. The lowest one is $10, so set it well above what you expect to pay.
 
 ## Install it
 
-1. Press **Deploy on Railway** on the guide website and sign in.
-2. In `OWNER_EMAIL` type your own work email address, and in `COMPANY_NAME` the name of your company. Leave everything else as it is.
-3. Press **Deploy** and wait until every box is green. The first time can take 10 minutes.
-4. Click the box **Probo**, then **Settings**, then **Networking**. Your address is there and ends in `.up.railway.app`.
+1. Sign in to Railway, open **Plans** and choose **Hobby** or **Pro**. A new account starts with a free trial. It stops after 30 days or when its $5 is used, and Probo stops with it.
+2. On the guide website open **Duties**, go to the end of the page and press **Install Probo on Railway**.
+3. In `OWNER_EMAIL` type your own work email address, and in `COMPANY_NAME` the name of your company. Leave everything else as it is.
+4. Press **Deploy** and wait until every box is green. The first time can take 10 minutes.
+5. Click the box **Probo**, then **Settings**, then **Networking**. Your address is there and ends in `.up.railway.app`.
 
 ## Do this straight away
 
 **Sign in.** In Railway open **Probo**, then **Variables**, and copy `OWNER_PASSWORD`. Open your address and sign in with your email and this password. Your account is already there, and nobody else can register. Your address always opens the start page. It shows what is done and the one thing to do next.
 
-**Save the secrets.** On the same page copy `OWNER_PASSWORD`, `PROBOD_ENCRYPTION_KEY`, `PROBOD_AUTH_PASSWORD_PEPPER` and `PROBOD_AUTH_COOKIE_SECRET` into your password manager. Without the encryption key some stored data cannot be read again. Without the pepper nobody can sign in with their password.
+**Save the secrets.** On the same page copy `OWNER_PASSWORD`, `PROBOD_ENCRYPTION_KEY`, `PROBOD_AUTH_PASSWORD_PEPPER` and `PROBOD_AUTH_COOKIE_SECRET` into your password manager. Do not change or delete the last three in Railway. Without the encryption key some stored data cannot be read again. Without the pepper nobody can sign in with their password.
 
 **Turn on backups.** In Railway open **Postgres**, then **Backups**, and turn on the daily and weekly schedules. Do the same for **Probo**. On Hobby they are off until you do this. Do it before you connect Claude, so that you can go back if something goes wrong.
 
@@ -54,7 +55,9 @@ Claude can ask you about your company and then write the risks, controls, tasks 
 3. Answer the questions. Claude shows you a plan and waits for your yes.
 4. Come back to the start page to see what is done and what comes next.
 
-**What Claude can do.** It sees and changes everything your own account can see and change in Probo. Our message tells it not to publish or delete anything, but that is an instruction and not a lock. When Claude asks for permission to use a tool that deletes or publishes, do not choose to always allow it.
+**What Claude can do.** It sees and changes everything your own account can see and change in Probo. Our message tells it not to publish or delete anything, but that is an instruction and not a lock. Claude asks you before it uses a tool. Refuse if the name of the tool begins with `delete`, `remove`, `revoke`, `archive` or `publish`, and never choose **Always allow** for it. Do the same for tools that begin with `create` or `invite`, because they add people or change settings. For tools that begin with `add` or `link` you can choose **Always allow**, to save time.
+
+If you want a lock on these tools, open your connectors in Claude, choose Probo and then **Tool permissions**, and set those tools to **Blocked**. There are more than 80 in a long list, so do this on a computer.
 
 **What leaves Probo.** Your answers and the records Claude reads are sent to Anthropic, the company behind Claude. Do not give it passwords.
 
@@ -81,13 +84,25 @@ On the Pro plan you can connect an email server. Set `PROBOD_SMTP_ADDR`, `PROBOD
 
 Railway keeps daily copies for 6 days and weekly copies for 27 days. They can only be restored inside the same project, so deleting the project deletes them too. Uploaded files are in the **Bucket**, which has no backups. Keep the originals of your evidence somewhere else as well.
 
+## Go back to an earlier state
+
+1. If the trouble began with an update, open **Probo**, then **Deployments**. Press the three dots next to the deployment from before the update and choose **Rollback**. A few days after the update this option disappears. Then choose **Redeploy** in the same place. If you skip this step, the new version changes the restored data again.
+2. Open **Postgres**, then **Backups**, find the copy by its date and press **Restore**.
+3. Press **Deploy** at the top of the project.
+
+Everything entered in Probo after that date is lost. Files in the **Bucket** stay as they are today.
+
 ## Updates
 
-Railway tells you when we publish a new version. Make a backup of **Postgres** first, then accept the update. Probo is not available for a few minutes. Do not leave updates waiting for months, because they also fix security problems.
+Railway shows a notice in your project when we publish a new version. Probo itself does not show it, so open the project once a month. Make a backup of **Postgres** first, then accept the update. Probo is not available for a few minutes. Do not leave updates waiting for months, because they also fix security problems.
+
+This updates only **Probo**. When **Postgres** or **Chrome** needs a newer version, we will write what to change in the notes for the new version.
 
 ## If it does not start
 
 Click **Probo**, then **Deployments**, then the logs. Look for a line that starts with `SETUP PROBLEM`. It says what is wrong and what to do.
+
+**If you mistyped your email address** in `OWNER_EMAIL`, your account is under the mistyped address. Do not change `OWNER_EMAIL`. If you already have, put the mistyped address back. Sign in with the mistyped address and `OWNER_PASSWORD`. Then add your right address as described in **Add a colleague** and give it the role **Owner**.
 
 ## What this does not cover
 

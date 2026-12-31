@@ -6,9 +6,16 @@ async function run(page: Page, url: string, answers: Record<string, string | str
   for (let i = 0; i < 14; i++) {
     if (await page.locator('[data-result]').isVisible()) return;
     const key = (await page.locator('[data-q]:visible').getAttribute('data-q'))!;
-    for (const v of [answers[key] ?? 'no'].flat()) await page.locator(`[data-q="${key}"] input[value="${v}"]`).check();
+    for (const v of [answers[key] ?? 'no'].flat()) await tick(page, key, v);
     await page.locator('[type=submit]').click();
   }
+}
+/** An activity may be inside a closed sector. */
+async function tick(page: Page, key: string, value: string) {
+  const input = page.locator(`[data-q="${key}"] input[value="${value}"]`);
+  const sector = page.locator('details:not([open])').filter({ has: page.locator(`input[value="${value}"]`) });
+  if (key === 'activities' && (await sector.count())) await sector.locator('summary').click();
+  await input.check();
 }
 const small = {
   kind: 'company', activities: 'food', jurisdiction: 'yes', staff: 'lt50', turnover: 'le10', assets: 'le10', sameSizeLastYear: 'yes',
@@ -25,7 +32,7 @@ test('small food producer reaches probably not covered and the basics page', asy
 });
 test('medium hospital reaches likely important and the duties', async ({ page }) => {
   await run(page, '/en/check/', { ...small, activities: 'healthcare', staff: '50to249' });
-  await expect(heading(page)).toHaveText('You are likely an important entity');
+  await expect(heading(page)).toHaveText('The Act likely applies to you as an important entity');
   await page.getByRole('link', { name: 'See the duties' }).click();
   await expect(page).toHaveURL('/en/duties/');
 });
@@ -63,7 +70,7 @@ test('the establishment question follows the activity', async ({ page }) => {
   await page.goto('/en/check/');
   await page.locator('input[value=company]').check();
   await page.locator('[type=submit]').click();
-  await page.locator('input[value=cloud]').check();
+  await tick(page, 'activities', 'cloud');
   await page.locator('[type=submit]').click();
   await expect(page.locator('[data-q=jurisdiction] h2:visible')).toContainText('main establishment');
   await expect(page.locator('[data-q=jurisdiction] h2:visible')).toBeFocused();
@@ -123,6 +130,28 @@ test('the browser back button goes back one question and keeps the answers', asy
   expect(new URL(page.url()).search + new URL(page.url()).hash).toBe('');
   expect(JSON.stringify(await page.evaluate(() => history.state))).not.toMatch(/food|lt50|le10/);
 });
+test('the skip link keeps the question and the result', async ({ page }) => {
+  await page.goto('/en/check/');
+  await tick(page, 'kind', 'company');
+  await page.locator('[type=submit]').click();
+  await expect(page.locator('[data-q=activities]')).toBeVisible();
+  await page.locator('.skip').focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#main$/);
+  await expect(page.locator('[data-q=activities]')).toBeVisible();
+  await tick(page, 'activities', 'food');
+  await page.locator('[type=submit]').click();
+  await expect(page.locator('[data-q=activities]')).toBeHidden();
+  await page.goBack();
+  await expect(page.locator('[data-q=activities]')).toBeVisible();
+
+  await run(page, '/en/check/', small);
+  await page.locator('.skip').focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#main$/);
+  await expect(page.locator('[data-result]')).toBeVisible();
+});
+
 test('forward after starting again cannot skip questions', async ({ page }) => {
   await run(page, '/en/check/', small);
   await page.getByRole('button', { name: 'Start again' }).click();
@@ -133,7 +162,7 @@ test('the establishment answer is asked again when the question changes', async 
   await run(page, '/en/check/', small);
   await page.getByRole('button', { name: 'Change your answers' }).click();
   await page.locator('[type=submit]').click();
-  await page.locator('input[value=cloud]').check();
+  await tick(page, 'activities', 'cloud');
   await page.locator('[type=submit]').click();
   await expect(page.locator('[data-q=jurisdiction] input:checked')).toHaveCount(0);
 });
@@ -144,4 +173,75 @@ test('the missing answer message is visible on a phone', async ({ page }) => {
   await page.locator('[type=submit]').click();
   await page.locator('[type=submit]').click();
   await expect(page.getByRole('alert')).toBeInViewport();
+});
+test('every step and the result have one main heading', async ({ page }) => {
+  await page.goto('/en/check/');
+  await expect(page.locator('h1:visible')).toHaveCount(1);
+  await page.locator('input[value=company]').check();
+  await page.locator('[type=submit]').click();
+  await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+  await run(page, '/en/check/', small);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+});
+test('the activities are grouped under the name of their sector', async ({ page }) => {
+  await page.goto('/en/check/');
+  await page.locator('input[value=company]').check();
+  await page.locator('[type=submit]').click();
+  await page.locator('summary').filter({ hasText: 'Health' }).click();
+  const healthcare = page.getByRole('group', { name: 'Health', exact: true });
+  await expect(healthcare.locator('input[value=healthcare]')).toBeVisible();
+  await expect(healthcare.locator('input[value=food]')).toHaveCount(0);
+});
+test('the sectors are closed, and the two other answers are always in sight', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/en/check/');
+  await page.locator('input[value=company]').check();
+  await page.locator('[type=submit]').click();
+  await expect(page.locator('input[value=food]')).toBeHidden();
+  await expect(page.getByLabel('None of these')).toBeVisible();
+  await expect(page.locator('[data-q=activities]').getByLabel('I do not know')).toBeVisible();
+  await tick(page, 'activities', 'food');
+  const sector = page.locator('details').filter({ has: page.locator('input[value=food]') });
+  await expect(sector.locator('[data-count]')).toHaveText('1 ticked');
+  await page.getByLabel('None of these').check();
+  await expect(sector.locator('[data-count]')).toHaveText('');
+});
+test('a missing activity moves the focus to the first sector', async ({ page }) => {
+  await page.goto('/en/check/');
+  await page.locator('input[value=company]').check();
+  await page.locator('[type=submit]').click();
+  await page.locator('[type=submit]').click();
+  await expect(page.locator('[data-q=activities] summary').first()).toBeFocused();
+});
+test('on a phone each question starts at the top of the window', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/proverka/');
+  await page.locator('input[value=company]').check();
+  await page.locator('[type=submit]').click();
+  await expect(page.locator('[data-q=activities] h2:visible')).toBeFocused();
+  expect((await page.locator('[data-q=activities] h2:visible').boundingBox())!.y).toBeLessThan(160);
+});
+test('one answer can be changed without walking through the rest', async ({ page }) => {
+  await run(page, '/en/check/', small);
+  await page.locator('[data-answers] summary').click();
+  await page.getByRole('button', { name: /^Change, .*staff|^Change, .*people/i }).first().click();
+  await expect(page.locator('[data-q=staff]')).toBeVisible();
+  await page.locator('input[name=staff][value="50to249"]').check();
+  await page.getByRole('button', { name: 'Show the result' }).click();
+  await expect(heading(page)).toHaveText('The Act likely applies to you as an important entity');
+});
+test('a changed answer that opens a new question leads to that question', async ({ page }) => {
+  await run(page, '/en/check/', { ...small, activities: 'none' });
+  await page.locator('[data-answers] summary').click();
+  await page.getByRole('button', { name: /^Change, .*what .*do/i }).first().click();
+  await tick(page, 'activities', 'cloud');
+  await page.locator('[type=submit]').click();
+  await expect(page.locator('[data-result]')).toBeHidden();
+  await expect(page.locator('[data-q]:visible input:checked')).toHaveCount(0);
+});
+test('a public body is offered the general duties', async ({ page }) => {
+  await run(page, '/en/check/', { kind: 'public-body' });
+  await expect(page.locator('[data-result]')).toContainText('yours may differ');
+  await expect(page.getByRole('link', { name: 'See the duties' })).toBeVisible();
 });

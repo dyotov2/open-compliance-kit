@@ -42,7 +42,7 @@ home:
   pathsTitle: { bg: "Какво ще намерите тук", en: "What you will find here" }
   dutiesTitle: { bg: "Ако законът важи за вас", en: "If the Act applies to you" }
   duties:
-    bg: "Всяко задължение на обикновен език, с посочен член, евтин начин да започнете и примери какво да покажете при проверка."
+    bg: "Всяко задължение на обикновен език, с посочен член, евтин начин да започнете и примери какво да покажете, ако ви проверява държавен орган."
     en: "Every duty in plain language, with its article, a low-cost way to start and examples of what to show an inspector."
   dutiesLink: { bg: "Вижте задълженията", en: "See the duties" }
   basicsTitle: { bg: "Ако не важи, но клиент ви пита за сигурността", en: "If it does not, but a customer asks about your security" }
@@ -65,6 +65,11 @@ check:
   progress: { bg: "Въпрос {n} от {total}", en: "Question {n} of {total}" }
   error: { bg: "Изберете отговор, за да продължите.", en: "Choose an answer to continue." }
   change: { bg: "Променете отговорите", en: "Change your answers" }
+  changeOne: { bg: "Променете", en: "Change" }
+  ticked: { bg: "отбелязахте {n}", en: "{n} ticked" }
+  remember:
+    bg: "Запомнете този резултат. Ако инсталирате Probo, началната страница ще ви попита за него."
+    en: "Remember this result. If you install Probo, its start page will ask you for it."
   restart: { bg: "Започнете отначало", en: "Start again" }
   sources: { bg: "На какво се основава резултатът", en: "What this result is based on" }
   findOut: { bg: "Какво да проверите, за да получите по-точен отговор", en: "What to look up for a clearer answer" }
@@ -77,22 +82,22 @@ results:
   outside-kit:
     title: { bg: "Законът вероятно важи за вас, но още не описваме вашия случай", en: "The Act likely applies to you, but we do not describe your case yet" }
     text:
-      bg: "За публичните организации, съдебната власт и учебните заведения с критични научни изследвания има особености, които още не описваме. Обърнете се към юрист или към компетентния орган за вашия сектор."
-      en: "There are special points for public bodies, the judiciary and educational institutions with critical research, which we do not describe yet. Ask a lawyer or the competent authority for your sector."
+      bg: "За публичните организации, съдебната власт и учебните заведения с критични научни изследвания има особености, които още не описваме. Обърнете се към юрист или към компетентния орган за вашия сектор. Може да прочетете общите задължения, но вашите може да са различни."
+      en: "There are special points for public bodies, the judiciary and educational institutions with critical research, which we do not describe yet. Ask a lawyer or the competent authority for your sector. You can read the general duties, but yours may differ."
   essential:
-    title: { bg: "Вероятно сте съществен субект", en: "You are likely an essential entity" }
+    title: { bg: "Законът вероятно важи за вас като съществен субект", en: "The Act likely applies to you as an essential entity" }
     text:
-      bg: "Законът най-вероятно важи за вас в по-строгата категория. Трябва да управлявате риска, да съобщавате за значителни инциденти в кратки срокове и ръководството ви да преминава обучение."
-      en: "The Act most likely applies to you in the stricter category. You need to manage risk, report significant incidents within short deadlines, and your management needs training."
+      bg: "Това е по-строгата категория. Трябва да управлявате риска, да съобщавате за значителни инциденти в кратки срокове и ръководството ви да преминава обучение."
+      en: "This is the stricter category. You need to manage risk, report significant incidents within short deadlines, and your management needs training."
   important:
-    title: { bg: "Вероятно сте важен субект", en: "You are likely an important entity" }
+    title: { bg: "Законът вероятно важи за вас като важен субект", en: "The Act likely applies to you as an important entity" }
     text:
-      bg: "Законът най-вероятно важи за вас. Мерките за сигурност и сроковете за съобщаване на инциденти са същите като при съществените субекти. Санкциите са по-ниски."
-      en: "The Act most likely applies to you. The security measures and the incident reporting deadlines are the same as for essential entities. The penalties are lower."
+      bg: "Мерките за сигурност и сроковете за съобщаване на инциденти са същите като при съществените субекти. Санкциите са по-ниски."
+      en: "The security measures and the incident reporting deadlines are the same as for essential entities. The penalties are lower."
   limited:
     title: { bg: "Вероятно имате само някои задължения", en: "You likely have only some duties" }
     text:
-      bg: "Регистрирате домейни, затова законът вероятно иска от вас да поддържате точни данни за тях и да съобщите за себе си на компетентния орган. Общите мерки за сигурност се отнасят за съществените и важните субекти."
+      bg: "Регистрирате домейни, затова законът вероятно иска от вас да поддържате точни данни за тях и да подадете данните на фирмата си до компетентния орган. Общите мерки за сигурност се отнасят за съществените и важните субекти."
       en: "You register domain names, so the Act likely asks you to keep accurate data about them and to report your own details to the competent authority. The general security measures are for essential and important entities."
   possible:
     title: { bg: "Възможно е законът да важи за вас", en: "The Act may apply to you" }
@@ -118,8 +123,8 @@ flags:
     bg: "За някои цифрови услуги има и подробни технически правила на ЕС (Регламент за изпълнение (ЕС) 2024/2690). Проверете дали вашата е сред тях. Още не ги описваме."
     en: "Some digital services also have detailed EU technical rules (Implementing Regulation (EU) 2024/2690). Check whether yours is one of them. We do not describe them yet."
   second-ordinance:
-    bg: "За съобщителните, удостоверителните и пощенските услуги законът предвижда отделна наредба с минимални мерки. Проверете дали вече е издадена."
-    en: "For communications, trust and postal services the Act provides for a separate ordinance with minimum measures. Check whether it has been issued."
+    bg: "За съобщителните, удостоверителните и пощенските услуги законът предвижда отделна наредба с минимални мерки. Проверете дали вече е издадена. Дотогава за обществените съобщителни мрежи и услуги се прилагат досегашните правила за сигурност по Закона за електронните съобщения (§ 50)."
+    en: "For communications, trust and postal services the Act provides for a separate ordinance with minimum measures. Check whether it has been issued. Until then, the existing security rules under the Electronic Communications Act apply to public communications networks and services (§ 50)."
   authority-can-designate:
     bg: "Работите в сектор от закона. Държавата може да определи и по-малка фирма за съществен или важен субект, ако услугата ѝ е особено важна. Ако получите такова писмо, направете проверката отново."
     en: "You work in a sector the Act lists. The state can also name a smaller company as an essential or important entity if its service is especially important. If you receive such a letter, take the check again."
@@ -127,7 +132,7 @@ flags:
     bg: "Текстът на закона може да се разбере по различен начин за вашата дейност. При по-широко тълкуване сте в обхвата, а при по-тясно не сте. Попитайте юрист или компетентния орган."
     en: "The wording of the Act can be read in different ways for your activity. A broad reading covers you and a narrow one does not. Ask a lawyer or the competent authority."
   domain-duties:
-    bg: "Регистрирате домейни, затова вероятно във всички случаи трябва да поддържате точни данни за тях и да съобщите за себе си на компетентния орган."
+    bg: "Регистрирате домейни, затова вероятно във всички случаи трябва да поддържате точни данни за тях и да подадете данните на фирмата си до компетентния орган."
     en: "You register domain names, so in any case you likely have to keep accurate data about them and report your own details to the competent authority."
 findOut:
   activities: { bg: "Дали дейността ви е сред изброените в приложения I и II на закона", en: "Whether your activity is listed in Annexes I and II of the Act" }
@@ -138,7 +143,7 @@ findOut:
   groupLinks:
     bg: "Колко хора, какъв оборот и какви активи имат фирмите, с които сте свързани. Част от техните стойности или всички може да се добавят към вашите."
     en: "How many people, what turnover and what assets the companies linked to yours have. Some or all of their figures may be added to yours."
-  designated: { bg: "Дали държавен орган ви е определил за съществен, важен или критичен субект", en: "Whether a state authority has named you an essential, important or critical entity" }
+  designated: { bg: "Дали български държавен орган ви е определил за съществен, важен или критичен субект", en: "Whether a Bulgarian state authority has named you an essential, important or critical entity" }
   electronicPublicServices: { bg: "Дали предоставяте обществена услуга с онлайн заявления или документи по смисъла на Закона за електронното управление", en: "Whether you provide a public service with online applications or documents under the E-Government Act" }
   criticalResearch: { bg: "Дали научните ви изследвания са критични за някой от секторите в закона", en: "Whether your research is critical for one of the sectors in the Act" }
   soleProvider: { bg: "Дали има друг доставчик на същата услуга в страната или в района ви", en: "Whether anyone else in the country or in your area provides the same service" }
@@ -167,8 +172,8 @@ articles:
 duties:
   title: { bg: "Какво иска законът от вас", en: "What the Act asks of you" }
   lead:
-    bg: "Задълженията на съществените и важните субекти, на обикновен език. Жълтото показва къде е записано в закона."
-    en: "The duties of essential and important entities in plain language. Yellow shows where each one is in the Act."
+    bg: "Законът нарича фирмите, за които важи, съществени и важни субекти. Тук са задълженията им на обикновен език. Жълтото показва къде е записано в закона."
+    en: "The Act calls the companies it covers essential and important entities. These are their duties in plain language. Yellow shows where each one is in the Act."
   meaning: { bg: "Какво иска законът", en: "What the law asks" }
   lowCost: { bg: "Как да започнете с малък бюджет", en: "How to start on a small budget" }
   evidence: { bg: "Какво може да покажете", en: "What you could show" }
@@ -207,12 +212,13 @@ tools:
   csvLink: { bg: "Същото като CSV за други програми", en: "The same as CSV for other programs" }
   proboTitle: { bg: "Probo", en: "Probo" }
   probo:
-    bg: "Probo е безплатна платформа с отворен код за управление на съответствието. Изтеглете файла, отворете Frameworks в Probo и го импортирайте."
-    en: "Probo is a free, open source platform for managing compliance. Download the file, open Frameworks in Probo and import it."
+    bg: "Probo е безплатна програма с отворен код, в която държите задълженията, задачите и доказателствата на едно място. Самата програма не е на български. Ако вече я ползвате, изтеглете файла, отворете Frameworks в Probo и го импортирайте."
+    en: "Probo is a free, open source program that keeps your duties, tasks and proof in one place. The program itself is not in Bulgarian. If you already use it, download the file, open Frameworks in Probo and import it."
   proboLink: { bg: "Изтеглете файла за Probo (JSON)", en: "Download the file for Probo (JSON)" }
   deploy:
-    bg: "Нямате Probo? Инсталирайте го в собствения си профил в Railway. Данните остават в него. Плащате направо на Railway, а ние не вземаме нищо."
-    en: "No Probo yet? Install it in your own Railway account. The data stays there. You pay Railway directly and this project takes nothing."
+    bg: "Нямате Probo? Инсталирайте го в собствения си профил в Railway. Данните остават в него. Плащате направо на Railway, а ние не вземаме нищо. После може да свържете Claude. Той ви задава въпроси за фирмата и подготвя рисковете, задачите и черновите на политики, а вие ги одобрявате."
+    en: "No Probo yet? Install it in your own Railway account. The data stays there. You pay Railway directly and this project takes nothing. You can then connect Claude. It asks you about the company and prepares the risks, tasks and draft policies, and you approve them."
+  guideLink: { bg: "Стъпките и цената", en: "The steps and the price" }
   deployLink: { bg: "Инсталирайте Probo в Railway", en: "Install Probo on Railway" }
 basics:
   title: { bg: "Десет мерки, за които клиентите питат", en: "Ten measures customers ask about" }
@@ -229,7 +235,7 @@ penalties:
     bg: "Това са най-важните санкции за съществени и важни субекти. Списъкът не е пълен. Органът преценява размера според случая."
     en: "These are the main penalties for essential and important entities. The list is not complete. The authority sets the amount case by case."
   range: { bg: "от {min} до {max} евро", en: "{min} to {max} euro" }
-  rangeTurnover: { bg: "от {min} евро до по-високото от {max} евро и {pct} % от световния годишен оборот", en: "{min} euro up to the higher of {max} euro and {pct}% of worldwide annual turnover" }
+  rangeTurnover: { bg: "от {min} до {max} евро, или до {pct} % от световния годишен оборот, ако тази сума е по-висока", en: "{min} to {max} euro, or up to {pct}% of worldwide annual turnover if that is higher" }
   who: { bg: "Кой", en: "Who" }
   breach: { bg: "За какво", en: "For what" }
   amount: { bg: "Размер", en: "Amount" }

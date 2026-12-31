@@ -73,13 +73,6 @@ function expand(a: Answers, keys: (keyof typeof values)[]): Answers[] {
   );
 }
 
-export function possibleSizes(a: Answers): Size[] {
-  const found = new Set(
-    expand(a, ['staff', 'turnover', 'assets', 'sameSizeLastYear', 'groupLinks']).flatMap(sizesOf),
-  );
-  return SIZES.filter((s) => found.has(s));
-}
-
 /** One fully known case. The first matching rule wins. Returns the result and the articles behind it. */
 function classify(a: Answers, rows: Row[], size: Size): [Main, string[]] {
   const has = (...g: Group[]) => rows.some((r) => g.includes(r.group));
@@ -149,8 +142,11 @@ export function assess(a: Answers): Result {
 
   const articles = unique(hits.flatMap(([, art]) => art));
   const flags: Flag[] = [];
-  if (main !== 'outside-kit' && a.jurisdiction !== 'yes') {
-    main = 'possible';
+  // Public bodies and courts are Bulgarian by definition, so they are not asked.
+  if (a.kind === 'company' && a.jurisdiction !== 'yes') {
+    // A Bulgarian authority names only entities under Bulgarian law, so its letter outweighs a doubt.
+    const named = a.designated !== 'no' && a.designated !== 'unknown';
+    if (!named || a.jurisdiction === 'no') main = 'possible';
     flags.push('other-country');
     articles.push('27a');
     if (a.jurisdiction === 'unknown') findOut.push('jurisdiction');

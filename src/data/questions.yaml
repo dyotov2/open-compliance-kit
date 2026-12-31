@@ -11,8 +11,8 @@ kind:
 activities:
   title: { bg: "С какво се занимавате?", en: "What do you do?" }
   help:
-    bg: "Отбележете всичко, което правите за клиенти, дори да е малка част от работата ви."
-    en: "Tick everything you do for customers, even if it is a small part of your business."
+    bg: "Отбележете всичко, което правите за клиенти, дори да е малка част от работата ви. Дейностите са подредени по сектори. Отворете всеки, който може да е ваш. Софтуер, хостинг и ИТ поддръжка са в „Цифрова инфраструктура“ и „Управление на ИКТ услуги за бизнеса“. Бои, препарати и изделия от пластмаса са в „Химикали“, а лекарства в „Здравеопазване“. Ако дейността ви я няма, изберете „Нищо от изброеното“."
+    en: "Tick everything you do for customers, even if it is a small part of your business. The activities are grouped by sector. Open every one that could be yours. Software, hosting and IT support are under “Digital infrastructure” and “ICT service management for businesses”. Paints, cleaning products and plastic goods are under “Chemicals”, and medicines under “Health”. If your activity is not there, choose “None of these”."
   none: { bg: "Нищо от изброеното", en: "None of these" }
 jurisdiction:
   title: { bg: "Установена ли е фирмата ви в България?", en: "Is your company established in Bulgaria?" }
@@ -33,7 +33,7 @@ jurisdiction:
     yes: { bg: "Да", en: "Yes" }
     no: { bg: "Не", en: "No" }
 designated:
-  title: { bg: "Определял ли ви е държавен орган за съществен, важен или критичен субект, по този или по друг закон?", en: "Has a state authority named you an essential, important or critical entity, under this Act or another law?" }
+  title: { bg: "Определял ли ви е български държавен орган за съществен, важен или критичен субект, по този или по друг закон?", en: "Has a Bulgarian state authority named you an essential, important or critical entity, under this Act or another law?" }
   help:
     bg: "Проверете и по-старите писма. Определените преди години оператори на съществени услуги остават в обхвата. Критичните субекти се определят по други правила, но този закон важи и за тях."
     en: "Check older letters too. Operators of essential services named years ago stay covered. Critical entities are named under other rules, but this Act covers them too."

@@ -18,12 +18,12 @@ export function buildMessage({ lang, result, basics }: { lang: Lang; result: Mai
     duties ? s.create[lang] : data.createBasics[lang],
     s.finish[lang],
   ];
-  const rules = Object.entries<Record<Lang, string>>(data.rules).filter(([key]) => duties || key !== 'duties');
+  const rules = Object.values<Record<Lang, string>>(data.rules);
   const text = [
     data.intro[lang],
     data.checkSaid[lang],
     [data.orderTitle[lang], ...steps.map((step, i) => `${i + 1}. ${step}`)].join('\n'),
-    [data.rulesTitle[lang], ...rules.map(([, rule]) => `- ${rule[lang]}`)].join('\n'),
+    [data.rulesTitle[lang], ...rules.map((rule) => `- ${rule[lang]}`)].join('\n'),
     ...(duties ? [] : [[data.basicsTitle[lang], ...basics.map((b) => `- ${b}`)].join('\n')]),
   ].join('\n\n');
   return fill(text, { result: copy.results[result].title[lang], framework: frameworkName(lang) });
