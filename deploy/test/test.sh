@@ -37,6 +37,13 @@ check() { # check "what is proven" command...
 }
 has() { [[ $1 == *"$2"* ]]; }
 is() { [ "$1" = "$2" ]; }
+# Logs are compared inside this shell. Linux refuses to hand another program more than 128 KB in one argument.
+both() { has "$1" "$2" && has "$1" "$3"; }
+no_secret() { # no_secret "log"
+  local key; key=$(sed -n 's/^PROBOD_ENCRYPTION_KEY=//p' "$tmp/env")
+  [ -n "$1" ] && [ -n "$pw" ] && [ -n "$key" ] && ! has "$1" "$pw" && ! has "$1" "$key" && ! has "$1" "PRIVATE KEY"
+}
+no_letsencrypt() { [ -n "$1" ] && ! has "$1" letsencrypt.org/; }
 q() { docker exec $DB psql -U postgres -d railway -XqAtc "$1" 2>&1; }
 sq() { docker exec $SUPA psql -h 127.0.0.1 -U supabase_admin -d "${2:-postgres}" -XqAtc "$1" 2>&1; }
 
@@ -307,7 +314,7 @@ docker exec -u 0 $APP sh -c 'echo broken > /data/oauth2-signing-key.pem'
 check "a damaged signing key is replaced" again "Claude has to be connected again"
 check "and Probo starts with the new one" bash -c 'for i in $(seq 60); do curl -fs "$1/api/connect/v1/oauth2/jwks" | grep -q kid && exit; sleep 1; done; exit 1' _ "$BASE"
 logs+=$(docker logs $APP 2>&1)
-check "no password or key in the logs" bash -c '! grep -qF -e "$1" -e "PRIVATE KEY" -e "$(sed -n "s/PROBOD_ENCRYPTION_KEY=//p" "$2")" <<<"$3"' _ "$pw" "$tmp/env" "$logs"
+check "no password or key in the logs" no_secret "$logs"
 
 # With the kind of address Railway gives, so with secure cookies, on an empty database
 docker exec $DB psql -U postgres -XqAt -c "CREATE DATABASE fresh" >/dev/null
@@ -318,14 +325,14 @@ railway() {
   for i in $(seq 60); do docker logs ock-test-bad-railway 2>&1 | grep -q -e "Settings are complete" -e "SETUP PROBLEM" && break; sleep 1; done
 }
 railway
-check "accounts and company are created behind a Railway address" bash -c 'grep -q "Created the company" <<<"$1" && grep -q "Settings are complete" <<<"$1"' _ "$(docker logs ock-test-bad-railway 2>&1)"
+check "accounts and company are created behind a Railway address" both "$(docker logs ock-test-bad-railway 2>&1)" "Created the company" "Settings are complete"
 docker rm -fv ock-test-bad-railway >/dev/null
 docker exec $DB psql -U postgres -d fresh -XqAt -c "SET session_replication_role = replica" -c "DELETE FROM organizations" >/dev/null
 railway -e OWNER_PASSWORD=another-password-1234
-check "Probo still starts when the only company is gone and the password has changed" bash -c 'grep -q "There is no company" <<<"$1" && grep -q "Settings are complete" <<<"$1"' _ "$(docker logs ock-test-bad-railway 2>&1)"
+check "Probo still starts when the only company is gone and the password has changed" both "$(docker logs ock-test-bad-railway 2>&1)" "There is no company" "Settings are complete"
 docker rm -fv ock-test-bad-railway >/dev/null
 
-check "Probo does not contact Let's Encrypt" bash -c '! grep -q letsencrypt.org/ <<<"$1"' _ "$logs"
+check "Probo does not contact Let's Encrypt" no_letsencrypt "$logs"
 
 echo "$passed passed, $failed failed"
 [ $failed = 0 ]
