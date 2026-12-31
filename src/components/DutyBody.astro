@@ -1,0 +1,19 @@
+---
+import copy from '../data/copy.yaml';
+import { appliesTo } from '../lib/exports';
+import type { Duty, Lang } from '../lib/schema';
+
+interface Props { duty: Duty; lang: Lang; heading?: 'h2' | 'h3' | 'h4' }
+const { duty, lang, heading: H = 'h4' } = Astro.props;
+const c = copy.duties;
+---
+
+<div class="duty-body">
+  {!duty.approved && <p class="small">{c.draftEntry[lang]}</p>}
+  {!duty.appliesTo.includes('all') && <p><strong>{c.onlyFor[lang]}</strong> {appliesTo(duty, lang).toLowerCase()}</p>}
+  <div><H>{c.meaning[lang]}</H><p>{duty.meaning[lang]}</p></div>
+  <div><H>{c.lowCost[lang]}</H><p>{duty.lowCost[lang]}</p></div>
+  <div><H>{c.evidence[lang]}</H><ul>{duty.evidence[lang].map((e) => <li>{e}</li>)}</ul></div>
+  {duty.iso27001.length > 0 && <p class="small">{c.isoNote[lang]} {duty.iso27001.join(', ')}</p>}
+  <slot />
+</div>

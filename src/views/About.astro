@@ -1,0 +1,26 @@
+---
+import { site } from '../config/site';
+import copy from '../data/copy.yaml';
+import Base from '../layouts/Base.astro';
+import { routes } from '../lib/i18n';
+import type { Lang } from '../lib/schema';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = copy.about;
+---
+
+<Base lang={lang} title={c.title[lang]} description={c.lead[lang]} path={routes.about}>
+  <div class="stack"><h1>{c.title[lang]}</h1><p class="lead">{c.lead[lang]}</p></div>
+  <section class="stack"><h2>{c.whoTitle[lang]}</h2><p>{c.who[lang]}</p><p>{c.impartial[lang]}</p><p>{c.aiNote[lang]}</p></section>
+  <section class="stack">
+    <h2>{c.sourcesTitle[lang]}</h2><p>{c.sources[lang]}</p>
+    <ul>
+      <li><a href="https://lex.bg/bg/laws/ldoc/2137188253">{c.sourceLaw[lang]}</a></li>
+      <li><a href="https://lex.bg/bg/laws/ldoc/2134682112">{c.sourceSme[lang]}</a></li>
+    </ul>
+  </section>
+  <section class="stack"><h2>{c.missingTitle[lang]}</h2><ul>{c.missing[lang].map((m: string) => <li>{m}</li>)}</ul></section>
+  <section class="stack"><h2>{c.privacyTitle[lang]}</h2><p>{c.privacy[lang]}</p></section>
+  <section class="stack"><h2>{c.licenceTitle[lang]}</h2><p>{c.licence[lang]}</p>{site.repoUrl && <p><a href={site.repoUrl}>{c.repo[lang]}</a></p>}</section>
+</Base>

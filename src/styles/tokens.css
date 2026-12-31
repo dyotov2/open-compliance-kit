@@ -1,0 +1,23 @@
+/* Every colour, font and size of the site. Change the look here. */
+:root {
+  --paper: #ffffff;
+  --tint: #edf4ef;
+  --ink: #12261e;
+  --soft: #4a5f55;
+  --line: #bfd0c5;
+  --green: #0a5a41;
+  --green-dark: #06402e;
+  --mark: #ffe352; /* Highlighter. Only for what comes from the law itself. */
+  --warn: #8c1d18;
+  --warn-tint: #fdf0ee;
+  --body: 'Sofia Sans Variable', system-ui, sans-serif;
+  --head: 'Sofia Sans Condensed Variable', 'Sofia Sans Variable', system-ui, sans-serif;
+  --text: 1.125rem;
+  --small: 1rem;
+  --h1: clamp(2.4rem, 1.6rem + 3.6vw, 4.25rem);
+  --h2: clamp(1.7rem, 1.4rem + 1.2vw, 2.25rem);
+  --h3: 1.35rem;
+  --measure: 66ch;
+  --page: 70rem;
+  --gap: clamp(1.25rem, 4vw, 2.5rem);
+}

@@ -1,0 +1,18 @@
+---
+import { site } from '../config/site';
+import copy from '../data/copy.yaml';
+import type { Lang } from '../lib/schema';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = copy.tools;
+const guide = site.repoUrl && `${site.repoUrl}/blob/main/deploy/${lang === 'bg' ? 'README.bg.md' : 'README.md'}`;
+---
+
+{site.deployUrl && (
+  <>
+    <p>{t.deploy[lang]}</p>
+    <p><a class="button quiet" href={site.deployUrl}>{t.deployLink[lang]}</a></p>
+    {guide && <p><a class="alone" href={guide}>{t.guideLink[lang]}</a></p>}
+  </>
+)}

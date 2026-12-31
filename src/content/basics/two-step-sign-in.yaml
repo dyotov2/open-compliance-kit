@@ -1,0 +1,9 @@
+id: "two-step-sign-in"
+order: 3
+article: { bg: "чл. 22, ал. 2, т. 10", en: "Art. 22(2)(10)" }
+title:
+  bg: "Двойна проверка при вход"
+  en: "Two-step sign-in"
+action:
+  bg: "Включете двойна проверка при вход, при която освен парола се иска и код или потвърждение на телефона. Започнете от служебната поща, онлайн банкирането, счетоводството и администраторските профили. Много услуги го предлагат без допълнително плащане. Пазете резервните кодове на сигурно място. Предупредете колегите никога да не потвърждават вход, който не са започнали сами."
+  en: "Turn on two-step sign-in, where a code or a confirmation on the phone is needed as well as the password. Start with work email, online banking, accounting and administrator accounts. Many services offer it at no extra cost. Keep the backup codes somewhere safe. Tell colleagues never to confirm a sign-in they did not start themselves."

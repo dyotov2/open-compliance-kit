@@ -1,0 +1,26 @@
+id: "27v"
+order: 26
+article: { bg: "чл. 27в", en: "Art. 27в" }
+appliesTo: [domain]
+edition: "ДВ 55/2026"
+reviewed: "2026-12-23"
+approved: false
+iso27001: ["A.5.31", "A.5.33", "A.5.34"]
+title:
+  bg: "Данни за регистрираните домейни"
+  en: "Data on registered domain names"
+meaning:
+  bg: "Ако регистрирате домейни или управлявате домейн от първо ниво, поддържате точни и пълни данни. Те са името на домейна, датата на регистрация, името, имейлът и телефонът на притежателя и данните за контакт на администратора на домейна, ако е друго лице. Публикувате данните незабавно след регистрация, доколкото защитата на личните данни позволява. При обосновано и законосъобразно искане от компетентните органи, екипите за реагиране при инциденти или органите на досъдебното производство давате достъп до 72 часа. Правилата ви за това са публични."
+  en: "If you register domain names or run a top-level domain, you keep accurate and complete data. This means the domain name, registration date, the holder's name, email and phone, and the administrator's contact if different. You publish the data immediately after registration, as far as data protection law allows. On a justified and lawful request from the competent authorities, incident response teams or criminal investigators, you give access within 72 hours. Your rules for this are public."
+lowCost:
+  bg: "Добро начало е да направите полетата за име, имейл и телефон задължителни и да проверявате имейла с автоматично писмо. Напишете една страница с това как проверявате данните и как отговаряте на искания, и я качете на сайта си. Определете един човек за исканията и записвайте часа на получаване. Обсъдете с юрист или с отговорника си за лични данни кои данни може да публикувате."
+  en: "A good start is to make the name, email and phone fields mandatory and to check the email with an automatic message. Write one page on how you check data and how you answer requests, and put it on your website. Name one person for requests and record the time each one arrives. Discuss with a lawyer or your data protection contact which data you may publish."
+evidence:
+  bg:
+    - "Примерен запис с всички изисквани данни"
+    - "Публичната страница с правилата ви"
+    - "Списък на исканията с час на получаване и час на отговор"
+  en:
+    - "A sample record with all the required data"
+    - "The public page with your rules"
+    - "A list of requests with the time received and the time answered"

@@ -1,0 +1,51 @@
+# The first message a customer gives to Claude. Dimitar approves every change here.
+# {result} is the result of the check, {framework} is the name of our framework in Probo.
+intro:
+  bg: "Помогни ми да подредя киберсигурността на малката си фирма в Probo. Записвай всичко чрез връзката с Probo. Не съм специалист, затова пиши просто и кратко, на български. И записите в Probo да са на български."
+  en: "Help me organise the cybersecurity of my small company in Probo. Use the Probo connector for everything you save. I am not a specialist, so write simply and briefly, in English. Write the records in Probo in English too."
+checkSaid:
+  bg: "Нашата проверка по Закона за киберсигурност показа „{result}“."
+  en: "Our check against the Bulgarian Cybersecurity Act said “{result}”."
+orderTitle: { bg: "Работи в този ред.", en: "Work in this order." }
+steps:
+  read:
+    bg: "Намери фирмата ми в Probo и прочети какво вече има там, за да не създадеш нещо два пъти. Ако нямаш връзка с Probo, спри и ми кажи."
+    en: "Find my company in Probo and read what is already there, so nothing is created twice. If Probo is not connected, stop and tell me."
+  ask:
+    bg: "Задай ми около десет въпроса, по два или три наведнъж. Питай какво продаваме и на кого, колко души сме, кои са основните ни системи и доставчици, кой се грижи за ИТ, как правим резервни копия, как хората влизат в системите, имало ли е инциденти, какви правила имаме писмено и какво искат от нас клиентите."
+    en: "Ask me about ten questions, two or three at a time. Ask what we sell and to whom, how many people we are, what our main systems and suppliers are, who looks after IT, how we make backups, how people sign in, what incidents we have had, which rules we have in writing and what our customers ask of us."
+  save:
+    bg: "Запиши отговорите ми в описанието на фирмата в Probo (organization context), в частите product, architecture, team, processes и customers."
+    en: "Save my answers in the company description in Probo (organization context), under product, architecture, team, processes and customers."
+  plan:
+    bg: "Покажи ми кратък план, който е по силите на фирма като нашата. Опиши рисковете, мерките (internal controls), задачите със срокове, доставчиците и черновите на политики, които ще създадеш."
+    en: "Show me a short plan that a company of our size can manage. List the risks, controls (internal controls), tasks with dates, suppliers and draft policies you would create."
+  create:
+    bg: "Създай ги. Свържи всяка мярка със задълженията и рисковете, за които се отнася, и с нейната задача и политика."
+    en: "Create them. Link each control to the duties and risks it covers, and to its task and policy."
+  finish:
+    bg: "Накрая ми дай кратко обобщение и първите три неща, които аз трябва да свърша."
+    en: "Finish with a short summary and the first three things for me to do."
+# Added to the plan step when the duties are in Probo.
+dutiesScope:
+  bg: "Във всяко задължение пише за кого се отнася. Остави настрана само тези, които явно са за друг вид фирма, и ми кажи кои са. Ако не е сигурно дали законът важи за нас, запази задълженията за съществени и важни субекти и кажи, че това не е сигурно."
+  en: "Each duty says who it applies to. Leave out only those that are clearly for another kind of company and tell me which they are. If it is not certain whether the Act applies to us, keep the duties for essential and important entities and say that this is not certain."
+wait: { bg: "После изчакай да кажа „да“.", en: "Then wait for my yes." }
+# Used in place of the create step when the kit has no duties for this result.
+createBasics:
+  bg: "Създай ги. Използвай десетте основни мерки в края на това съобщение. Свържи всяка мярка с рисковете, за които се отнася, и с нейната задача и политика."
+  en: "Create them. Use the ten basic measures at the end of this message. Link each control to the risks it covers, and to its task and policy."
+rulesTitle: { bg: "Правила.", en: "Rules." }
+rules:
+  plan: { bg: "Първо покажи плана и чак тогава създавай рискове, мерки, задачи, доставчици и политики.", en: "Show the plan before you create any risks, controls, tasks, suppliers or policies." }
+  drafts: { bg: "Остави всяка политика като чернова. Аз ги одобрявам и публикувам.", en: "Leave every policy as a draft. I approve and publish them myself." }
+  proof: { bg: "Отбелязвай нещо като свършено само когато ти покажа доказателство. Ако то има интернет адрес, свържи го с мярката. Ако е файл или снимка, кажи ми към коя мярка в Probo да го добавя и изчакай да потвърдя, че е там. Ако нямам доказателство, поискай го.", en: "Mark something as done only when I show you proof. If the proof has a web address, link it to the control. If it is a file or a picture, tell me which control in Probo to add it to and wait until I say it is there. If I have no proof, ask me for it." }
+  delete: { bg: "Никога не изтривай, не архивирай и не публикувай нищо. Не променяй и не разкачай записи, които са били там отпреди, без първо да ме попиташ.", en: "Never delete, archive or publish anything. Do not change or unlink records that were there before without asking me first." }
+  outside: { bg: "Не кани хора, не изпращай съобщения и не променяй настройки или публичната страница. Ако е нужно, кажи ми и аз ще го направя.", en: "Do not invite people, send messages or change settings or the public page. If this is needed, tell me and I will do it." }
+  duties: { bg: "Никога не променяй текста на задълженията. Ако са в Probo, те са във framework с име „{framework}“.", en: "Never change the text of a duty. If the duties are in Probo, they are in the framework named “{framework}”." }
+  secrets: { bg: "Не ми искай пароли или ключове и не ги записвай.", en: "Never ask me for passwords or keys, and do not save any." }
+  unknown: { bg: "Когато не знаеш нещо, кажи го. Никога не казвай, че спазваме закона.", en: "Say when you do not know something. Never say that we comply with the law." }
+basicsTitle: { bg: "Десетте основни мерки.", en: "The ten basic measures." }
+followUp:
+  bg: "Какво е свършено в Probo, какво закъснява и какво да направя сега? Обясни ми с прости думи и не променяй нищо."
+  en: "What is done in Probo, what is late and what should I do next? Explain it in plain words and do not change anything."

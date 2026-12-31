@@ -1,0 +1,14 @@
+---
+import copy from '../data/copy.yaml';
+import Base from '../layouts/Base.astro';
+import { routes } from '../lib/i18n';
+import { langs } from '../lib/schema';
+
+const c = copy.notFound;
+---
+
+<Base lang="bg" title={c.title.bg} description={c.text.bg} path={routes.home} missing>
+  {langs.map((l, i) => (
+    <section lang={l} class="stack">{i === 0 ? <h1>{c.title[l]}</h1> : <h2>{c.title[l]}</h2>}<p>{c.text[l]}</p><p><a href={routes.home[l]}>{c.home[l]}</a></p></section>
+  ))}
+</Base>

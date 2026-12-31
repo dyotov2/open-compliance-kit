@@ -1,0 +1,30 @@
+id: "22-2-2"
+order: 5
+article: { bg: "чл. 22, ал. 2, т. 2", en: "Art. 22(2)(2)" }
+appliesTo: [all]
+edition: "ДВ 55/2026"
+reviewed: "2026-12-23"
+approved: false
+iso27001: ["A.5.24", "A.5.25", "A.5.26", "A.5.27", "A.6.8"]
+title:
+  bg: "Какво правите при инцидент"
+  en: "What you do when an incident happens"
+meaning:
+  bg: >-
+    Законът изисква мерките ви да включват действия при инцидент. Инцидент е събитие, което пречи на достъпа до данни или услуги, променя ги или ги разкрива на чужди хора. Примери са заключени от вирус файлове, открадната поща или спрял сайт. Уведомяването за значителни инциденти е отделно задължение по чл. 23.
+  en: >-
+    The law asks that your measures include handling incidents. An incident is an event that blocks access to data or services, alters them or exposes them to outsiders. Examples are files locked by a virus, a stolen mailbox or a website that is down. Notifying the authorities of significant incidents is a separate duty under Art. 23.
+lowCost:
+  bg: >-
+    Добро начало е една страница с имената и телефоните на хората, на които се звъни, и с първите стъпки. Например изключете заразения компютър от мрежата, сменете паролите от друго устройство и потърсете ИТ специалиста си. Дръжте и разпечатано копие. Определете един адрес или телефон, на който служителите съобщават за проблем. Водете кратък списък на случилото се. Това са предложения, чл. 22 не посочва конкретните стъпки.
+  en: >-
+    A good start is one page with the names and phone numbers of the people to call, and the first steps. For example, disconnect the infected computer from the network, change passwords from another device and contact your IT specialist. Keep a printed copy as well. Choose one address or phone number where staff report problems. Keep a short list of what has happened. These are suggestions, Art. 22 does not name the exact steps.
+evidence:
+  bg:
+    - "План за действие при инцидент с актуални телефони"
+    - "Списък на инцидентите с дата, предприети действия и изводи"
+    - "Бележка от проведена кратка тренировка"
+  en:
+    - "An incident plan with current phone numbers"
+    - "A list of incidents with dates, actions taken and lessons"
+    - "A note from a short practice exercise"

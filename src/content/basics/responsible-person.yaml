@@ -1,0 +1,9 @@
+id: "responsible-person"
+order: 1
+article: { bg: "чл. 22, ал. 2, т. 1", en: "Art. 22(2)(1)" }
+title:
+  bg: "Един отговорник за сигурността"
+  en: "One person responsible for security"
+action:
+  bg: "Изберете един човек, който следи сигурността, и негов заместник. Не е нужно да е ИТ специалист. Важното е да има време и подкрепата на управителя. Запишете на една страница за какво отговаря и кои са най-големите ви рискове, например спрени компютри или изтекли данни на клиенти. Преглеждайте страницата заедно веднъж годишно."
+  en: "Choose one person to look after security, and a stand-in. They do not have to be an IT specialist. What matters is that they have time and the manager's support. Write on one page what they are responsible for and what your biggest risks are, such as computer failure or leaked customer data. Review the page together once a year."

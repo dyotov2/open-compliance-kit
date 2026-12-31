@@ -1,0 +1,30 @@
+id: "21-1"
+order: 1
+article: { bg: "чл. 21, ал. 1", en: "Art. 21(1)" }
+appliesTo: [all]
+edition: "ДВ 55/2026"
+reviewed: "2026-12-23"
+approved: false
+iso27001: ["5.1", "5.2", "9.3", "A.5.1", "A.5.4"]
+title:
+  bg: "Ръководството одобрява мерките и следи за тях"
+  en: "Management approves the measures and follows them up"
+meaning:
+  bg: >-
+    Законът изисква ръководството, например управителят или съветът на директорите, да одобри мерките за киберсигурност по чл. 22 и да следи дали се прилагат. Техническата работа може да върши друг, но одобрението и следенето са задължение на ръководството. При нарушение законът предвижда глоба за самите ръководители.
+  en: >-
+    The law asks management, for example the managing director or the board, to approve the cybersecurity measures under Art. 22 and to check that they are carried out. Someone else can do the technical work, but approving and following up are management's duty. For a breach, the law provides for a fine on the managers themselves.
+lowCost:
+  bg: >-
+    Добро начало е да опишете мерките в документ от една или две страници, който управителят подписва с дата. Веднъж на тримесечие отделете половин час, за да видите какво е направено и какво изостава. Записвайте решенията в кратък протокол. Това са предложения. Чл. 21 не определя как да изглежда одобрението, нито колко често да правите прегледа.
+  en: >-
+    A good start is to describe the measures in a document of one or two pages that the managing director signs and dates. Once a quarter, take half an hour to see what is done and what is late. Write the decisions down in short minutes. These are suggestions. Art. 21 does not say what the approval should look like or how often to review.
+evidence:
+  bg:
+    - "Документ с мерките, подписан и датиран от ръководството"
+    - "Кратки протоколи от прегледите"
+    - "Таблица с отговорник и срок за всяка мярка"
+  en:
+    - "A document with the measures, signed and dated by management"
+    - "Short minutes of the reviews"
+    - "A table with a responsible person and a deadline for each measure"

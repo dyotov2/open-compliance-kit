@@ -1,0 +1,28 @@
+id: "23-5-1"
+order: 17
+article: { bg: "чл. 23, ал. 5, т. 1", en: "Art. 23(5)(1)" }
+appliesTo: [all]
+edition: "ДВ 55/2026"
+reviewed: "2026-12-23"
+approved: false
+iso27001: ["A.5.5", "A.5.24", "A.6.8"]
+title:
+  bg: "Ранно предупреждение до 24 часа"
+  en: "Early warning within 24 hours"
+meaning:
+  bg: "При значителен инцидент изпращате ранно предупреждение на СЕРИКС (секторния екип за реагиране при инциденти) до 24 часа след установяването му. Значителен е инцидент, който причинява или може да причини сериозно смущение в услугите ви, финансова загуба за вас или значителни вреди на други хора и фирми. Когато е приложимо, посочвате дали подозирате незаконни или злонамерени действия и дали може да бъде засегната друга държава. Уведомяването не увеличава отговорността ви."
+  en: "If you have a significant incident, you send an early warning to the incident response team for your sector (СЕРИКС in Bulgarian) within 24 hours of detecting it. An incident is significant if it causes or could cause serious disruption to your services, financial loss for you, or considerable harm to other people or companies. Where applicable, you say whether you suspect unlawful or malicious acts and whether another country could be affected. Notifying does not increase your liability."
+lowCost:
+  bg: "Добро начало е да определите един човек, който преценява дали инцидентът е значителен, и негов заместник. Намерете отсега контакта на СЕРИКС (екипа за вашия сектор) и го запишете и на хартия, в случай че компютрите не работят. Уведомява се по образец от наредбите по чл. 3, затова проверете дали вече има такъв. Дотогава пригответе кратка чернова с празни места за това какво се е случило, кога сте го установили и кого засяга. Уговорете кой ще я изпрати, ако е събота вечер."
+  en: "A good start is to name one person who judges whether an incident is significant, and a stand-in. Find the contact for the incident response team for your sector (СЕРИКС in Bulgarian) now and keep it on paper too, in case the computers are down. The notification follows a template from the ordinances under Art. 3, so check whether one exists. Until then, prepare a short draft with blanks for what happened, when you detected it and who is affected. Agree who will send it if it is Saturday evening."
+evidence:
+  bg:
+    - "Лист с отговорника, заместника и контакта за уведомяване"
+    - "Готова чернова на ранно предупреждение"
+    - "Дневник на инцидентите с дата и час на установяване"
+    - "Копие от изпратено предупреждение, ако сте имали такъв случай"
+  en:
+    - "A sheet with the responsible person, the stand-in and the notification contact"
+    - "A ready draft of an early warning"
+    - "An incident log with the date and time each incident was detected"
+    - "A copy of any early warning you have sent"

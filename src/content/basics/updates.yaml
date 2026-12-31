@@ -1,0 +1,9 @@
+id: "updates"
+order: 4
+article: { bg: "чл. 22, ал. 2, т. 5", en: "Art. 22(2)(5)" }
+title:
+  bg: "Навременни обновявания"
+  en: "Timely updates"
+action:
+  bg: "Включете автоматичните обновявания на компютрите, телефоните, браузърите и офис програмите. Веднъж месечно проверявайте дали някое устройство не е изостанало. Попитайте ИТ фирмата кой обновява рутера, сървъра и сайта ви. Планирайте смяна на устройства и програми, за които производителят вече не пуска обновявания."
+  en: "Turn on automatic updates for computers, phones, browsers and office programs. Once a month, check whether any device has fallen behind. Ask your IT company who updates your router, server and website. Plan to replace devices and programs that the maker no longer updates."

@@ -1,0 +1,30 @@
+id: "22-2-3"
+order: 6
+article: { bg: "чл. 22, ал. 2, т. 3", en: "Art. 22(2)(3)" }
+appliesTo: [all]
+edition: "ДВ 55/2026"
+reviewed: "2026-12-23"
+approved: false
+iso27001: ["A.5.29", "A.5.30", "A.8.13"]
+title:
+  bg: "Резервни копия и продължаване на работата"
+  en: "Backups and keeping the business running"
+meaning:
+  bg: >-
+    Законът изисква мерките ви да осигуряват непрекъснатост на дейността. Като примери посочва управление на резервните копия, възстановяване след бедствия и управление на кризи. С други думи, помислете предварително как ще работите, ако системите спрат, и как ще си върнете данните.
+  en: >-
+    The law asks that your measures cover business continuity. It gives as examples managing backups, recovery after disasters and crisis management. In other words, think ahead about how you will work if your systems stop and how you will get your data back.
+lowCost:
+  bg: >-
+    Добро начало е автоматично резервно копие на важните файлове и на счетоводната програма. Дръжте едно копие отделно от мрежата, например на външен диск, който включвате само за копирането. Файловете в Microsoft 365 или Google Workspace не се архивират отделно от само себе си, затова помислете и за тях. Веднъж на тримесечие възстановете няколко файла за проба. Опишете на една страница как работите без компютри един ден. Това са предложения, а не изисквания на чл. 22.
+  en: >-
+    A good start is an automatic backup of important files and of your accounting software. Keep one copy off the network, for example on an external drive you connect only for the backup. Files in Microsoft 365 or Google Workspace do not get a separate backup by themselves, so think about them too. Once a quarter, restore a few files as a test. Describe on one page how you would work for a day without computers. These are suggestions and not requirements of Art. 22.
+evidence:
+  bg:
+    - "Списък какво се копира, колко често и къде се пази"
+    - "Записи от пробните възстановявания с дата и резултат"
+    - "План от една страница за работа при спрели системи"
+  en:
+    - "A list of what is backed up, how often and where it is kept"
+    - "Records of test restores with date and result"
+    - "A one-page plan for working while systems are down"

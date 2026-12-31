@@ -1,0 +1,30 @@
+id: "22-2-11"
+order: 14
+article: { bg: "чл. 22, ал. 2, т. 11", en: "Art. 22(2)(11)" }
+appliesTo: [all]
+edition: "ДВ 55/2026"
+reviewed: "2026-12-23"
+approved: false
+iso27001: ["A.8.9", "A.8.32"]
+title:
+  bg: "Контрол върху промените"
+  en: "Keeping changes under control"
+meaning:
+  bg: >-
+    Законът изисква мерките ви да включват управление на измененията на информационните активи. Казано просто, промените в системите, програмите и данните не бива да стават случайно. Примери са преминаване към нова счетоводна програма, смяна на рутер или промяна в правата за достъп. Тази точка не описва конкретна процедура.
+  en: >-
+    The law asks that your measures include managing changes to information assets. Put simply, changes to systems, software and data should not happen by accident. Examples are moving to new accounting software, replacing a router or changing access rights. This item does not describe a specific procedure.
+lowCost:
+  bg: >-
+    Добро начало е обща таблица, в която записвате по-важните промени. Отбележете какво се променя, кога, кой го е одобрил и как ще върнете старото положение, ако нещо се обърка. Направете резервно копие преди всяка голяма промяна. Помолете и външната ИТ фирма да попълва таблицата. За дребните обновявания не е нужен отделен запис. Това са предложения, а не изисквания на чл. 22.
+  en: >-
+    A good start is a shared table where you record the more important changes. Note what is changing, when, who approved it and how you will go back if something goes wrong. Make a backup before every big change. Ask your outside IT company to fill in the table too. Small routine updates can go without a separate entry. These are suggestions and not requirements of Art. 22.
+evidence:
+  bg:
+    - "Таблица с промените и кой ги е одобрил"
+    - "Имейл с одобрение на по-голяма промяна"
+    - "Запис за резервно копие, направено преди промяната"
+  en:
+    - "A table of changes and who approved them"
+    - "An email approving a larger change"
+    - "A record of the backup made before the change"

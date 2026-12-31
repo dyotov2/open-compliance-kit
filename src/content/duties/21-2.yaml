@@ -1,0 +1,32 @@
+id: "21-2"
+order: 2
+article: { bg: "чл. 21, ал. 2 и 3", en: "Art. 21(2) and (3)" }
+appliesTo: [all]
+edition: "ДВ 55/2026"
+reviewed: "2026-12-23"
+approved: false
+iso27001: ["7.2", "7.3", "A.6.3"]
+title:
+  bg: "Обучение за ръководството и служителите"
+  en: "Training for management and staff"
+meaning:
+  bg: >-
+    Законът изисква членовете на управителния орган да преминават обучение по киберсигурност на всеки две години. То трябва да им даде достатъчно знания, за да разпознават рисковете и да преценяват мерките срещу тях, както и влиянието им върху услугите на фирмата. Ръководството е длъжно също да предлага и организира такива обучения за служителите. Чл. 21 не посочва продължителност, програма или определен обучител.
+  en: >-
+    The law asks the members of the management body to complete cybersecurity training every two years. It should give them enough knowledge to recognise risks and to judge the measures against them, as well as their effect on the company's services. Management must also offer and organise such training for staff. Art. 21 does not name a length, a programme or a particular trainer.
+lowCost:
+  bg: >-
+    Добро начало е да запишете в календара датата на следващото обучение на ръководството. Потърсете безплатни материали, например от ENISA, агенцията на Европейския съюз за киберсигурност. Планирайте и обучение за служителите с примери от вашата работа, като фалшива фактура или съобщение, което иска парола. Записвайте кой е присъствал и какви теми са разгледани. Начинът на организиране е наше предложение, но самите обучения са задължителни.
+  en: >-
+    A good start is to put the date of management's next training in the calendar. Look for free materials, for example from ENISA, the European Union's cybersecurity agency. Plan training for staff too, with examples from your own work, such as a fake invoice or a message asking for a password. Record who attended and which topics were covered. How you organise it is our suggestion, but the training itself is mandatory.
+evidence:
+  bg:
+    - "Удостоверение или протокол за обучението на ръководството с дата"
+    - "Списък на присъствалите служители"
+    - "Програма или материали от обучението"
+    - "План с датите на следващите обучения"
+  en:
+    - "A dated certificate or record of management's training"
+    - "A list of the staff who attended"
+    - "The agenda or materials from the training"
+    - "A plan with the dates of the next training"

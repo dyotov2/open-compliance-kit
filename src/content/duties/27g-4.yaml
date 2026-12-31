@@ -1,0 +1,26 @@
+id: "27g-4"
+order: 25
+article: { bg: "чл. 27г, ал. 4", en: "Art. 27г(4)" }
+appliesTo: [all]
+edition: "ДВ 55/2026"
+reviewed: "2026-12-23"
+approved: false
+iso27001: ["A.5.5", "A.5.6", "A.5.7"]
+title:
+  bg: "Участие в споразумения за обмен на информация"
+  en: "Taking part in information sharing arrangements"
+meaning:
+  bg: "Фирмите могат доброволно да си обменят информация за киберзаплахи, слаби места и атаки. Този обмен става чрез споразумения. Не сте длъжни да участвате. Ако участвате, уведомявате националния компетентен орган, когато се присъедините към споразумение и когато участието ви приключи. Законът не посочва брой дни за това. Ако не участвате в споразумение, тази разпоредба не изисква нищо от вас."
+  en: "Companies may choose to share information with each other about cyber threats, weak points and attacks. This is done through arrangements. You do not have to take part. If you do, you notify the national competent authority when you join an arrangement and when it ends for you. The Act gives no number of days for this. If you are not part of an arrangement, this provision asks nothing of you."
+lowCost:
+  bg: "Добро начало е да проверите дали вече участвате в нещо подобно, например чрез браншова организация или голям клиент. Ако да, запишете името на споразумението и датата на присъединяване и уведомете органа още тогава. Ако не, една бележка, че не участвате, е достатъчна за вашите записи. Преди да споделяте информация, решете кой има право да го прави и какво не бива да излиза от фирмата."
+  en: "A good start is to check whether you already take part in something like this, for example through a trade association or a large customer. If you do, write down the name of the arrangement and the date you joined, and notify the authority at that point. If you do not, a note saying so is enough for your own records. Before you share anything, decide who may do so and what must not leave the company."
+evidence:
+  bg:
+    - "Списък на споразуменията с дати на присъединяване и прекратяване"
+    - "Копие от уведомлението до компетентния орган"
+    - "Кратка бележка, че не участвате, ако случаят е такъв"
+  en:
+    - "A list of arrangements with the dates you joined and left"
+    - "A copy of the notification to the competent authority"
+    - "A short note that you do not take part, if that is the case"

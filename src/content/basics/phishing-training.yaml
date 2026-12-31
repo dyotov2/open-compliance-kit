@@ -1,0 +1,9 @@
+id: "phishing-training"
+order: 7
+article: { bg: "чл. 22, ал. 2, т. 7", en: "Art. 22(2)(7)" }
+title:
+  bg: "Обучение срещу измамни писма"
+  en: "Training against scam emails"
+action:
+  bg: "Отделете половин час два пъти годишно, за да покажете на колегите истински примери за измамни писма. Уговорете просто правило, че промяна на банкова сметка се потвърждава по телефона на вече познат номер. Кажете на кого да се обадят, ако са натиснали съмнителна връзка, и че няма да бъдат наказани за това. Записвайте кой е присъствал."
+  en: "Set aside half an hour twice a year to show colleagues real examples of scam emails. Agree a simple rule that a change of bank account is confirmed by phone on a number you already know. Tell people whom to call if they clicked a suspicious link, and that nobody is punished for it. Keep a note of who attended."

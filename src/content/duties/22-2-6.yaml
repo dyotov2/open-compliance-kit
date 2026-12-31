@@ -1,0 +1,30 @@
+id: "22-2-6"
+order: 9
+article: { bg: "чл. 22, ал. 2, т. 6", en: "Art. 22(2)(6)" }
+appliesTo: [all]
+edition: "ДВ 55/2026"
+reviewed: "2026-12-23"
+approved: false
+iso27001: ["9.1", "9.2", "9.3", "A.5.35"]
+title:
+  bg: "Проверка дали мерките работят"
+  en: "Checking whether the measures work"
+meaning:
+  bg: >-
+    Законът изисква да имате политики и процедури, с които оценявате дали мерките ви за киберсигурност са ефективни. Не е достатъчно мерките да са записани. Трябва да имате и определен начин да проверявате дали действат. Тази точка не посочва колко често се прави оценката и кой я извършва.
+  en: >-
+    The law asks you to have policies and procedures for assessing whether your cybersecurity measures are effective. Having the measures on paper is not enough. You also need a set way of checking that they work. This item does not say how often the assessment is done or who carries it out.
+lowCost:
+  bg: >-
+    Добро начало е списък с десет проверки, които правите на всеки три месеца. Например възстановява ли се резервното копие, обновени ли са компютрите, има ли достъп на напуснали служители. Определете кой проверява, по възможност човек, който не отговаря за същата мярка. Запишете резултата и какво ще поправите. Веднъж годишно покажете обобщение на ръководството. Това е предложение, чл. 22 не определя брой или честота.
+  en: >-
+    A good start is a list of ten checks you do every three months. For example, does the backup restore, are the computers up to date, do former employees still have access. Decide who checks, if possible someone who is not responsible for the same measure. Write down the result and what you will fix. Once a year, show management a summary. This is a suggestion, Art. 22 does not set a number or frequency.
+evidence:
+  bg:
+    - "Кратко описание какво проверявате, кой и кога"
+    - "Попълнени списъци от последните проверки"
+    - "Годишно обобщение за ръководството"
+  en:
+    - "A short description of what you check, who does it and when"
+    - "Completed checklists from recent checks"
+    - "A yearly summary for management"

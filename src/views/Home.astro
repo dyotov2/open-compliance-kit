@@ -1,0 +1,35 @@
+---
+import copy from '../data/copy.yaml';
+import Base from '../layouts/Base.astro';
+import { routes } from '../lib/i18n';
+import type { Lang } from '../lib/schema';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = copy.home;
+---
+
+<Base lang={lang} title={c.title[lang]} description={c.lead[lang]} path={routes.home}>
+  <section class="hero">
+    <div class="stack">
+      <h1>{c.title[lang]}</h1>
+      <p class="lead">{c.lead[lang]}</p>
+      <a class="button" href={routes.check[lang]}>{c.start[lang]}</a>
+      <p class="small">{c.privacy[lang]}</p>
+    </div>
+    <div class="excerpt">
+      <h2>{c.lawTitle[lang]}</h2>
+      {lang === 'bg' ? (
+        <blockquote>„2. публични и частни субекти от видовете, посочени в <mark>приложение I или II</mark>, които отговарят на критериите за <mark>средни предприятия</mark> съгласно чл. 3, ал. 1 от Закона за малките и средни предприятия или надхвърлят определената в него горна граница за средни предприятия и които <mark>предоставят своите услуги</mark> или извършват дейности в рамките на Европейския съюз“ <span class="ref">чл. 4, т. 2</span></blockquote>
+      ) : (
+        <blockquote>“public and private entities of the types listed in <mark>Annex I or II</mark> that meet the criteria for <mark>medium-sized enterprises</mark> under Art. 3(1) of the Small and Medium-sized Enterprises Act, or exceed its upper limit for medium-sized enterprises, and that <mark>provide their services</mark> or carry out activities within the European Union” <span class="ref">Art. 4(2)</span></blockquote>
+      )}
+      <h3>{c.plainTitle[lang]}</h3>
+      <p class="plain">{c.plain[lang]}</p>
+    </div>
+  </section>
+  <section aria-label={c.pathsTitle[lang]} class="paths">
+    <div class="stack"><h2>{c.dutiesTitle[lang]}</h2><p>{c.duties[lang]}</p><p><a class="alone" href={routes.duties[lang]}>{c.dutiesLink[lang]}</a></p></div>
+    <div class="stack"><h2>{c.basicsTitle[lang]}</h2><p>{c.basics[lang]}</p><p><a class="alone" href={routes.basics[lang]}>{c.basicsLink[lang]}</a></p></div>
+  </section>
+</Base>

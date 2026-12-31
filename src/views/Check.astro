@@ -1,0 +1,259 @@
+---
+import copy from '../data/copy.yaml';
+import questions from '../data/questions.yaml';
+import { site } from '../config/site';
+import Base from '../layouts/Base.astro';
+import { activities } from '../lib/assess';
+import { routes } from '../lib/i18n';
+import type { Lang, Text } from '../lib/schema';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = copy.check;
+const order = ['kind', 'activities', 'jurisdiction', 'designated', 'staff', 'turnover', 'assets', 'sameSizeLastYear', 'groupLinks', 'electronicPublicServices', 'criticalResearch', 'soleProvider', 'safetyImpact'];
+const sectors = [...new Set(activities.map((a) => a.sector[lang]))].map((name) => ({ name, items: activities.filter((a) => a.sector[lang] === name) }));
+const entries = (o: Record<string, Text>) => Object.entries(o);
+// The jurisdiction question has a different wording for some activities.
+const variants = (q: any) => [['default', q], ['digital', q.digital], ['telecom', q.telecom]].filter(([, v]) => v) as [string, any][];
+const next: Record<string, [string, string][]> = {
+  essential: [[routes.duties[lang], copy.home.dutiesLink[lang]], [routes.penalties[lang], copy.penalties.title[lang]]],
+  important: [[routes.duties[lang], copy.home.dutiesLink[lang]], [routes.penalties[lang], copy.penalties.title[lang]]],
+  limited: [[`${routes.duties[lang]}#state`, copy.home.dutiesLink[lang]]],
+  possible: [[routes.duties[lang], copy.home.dutiesLink[lang]]],
+  'not-covered': [[routes.basics[lang], copy.home.basicsLink[lang]]],
+  'outside-kit': [[routes.duties[lang], copy.home.dutiesLink[lang]]],
+};
+---
+
+<Base lang={lang} title={c.title[lang]} description={copy.home.lead[lang]} path={routes.check}>
+  <div class="check">
+    <div class="stack" data-intro><h1>{c.title[lang]}</h1><p class="lead">{c.intro[lang]}</p></div>
+    <noscript><p class="error">{c.noscript[lang]} <a href={routes.duties[lang]}>{copy.home.dutiesLink[lang]}</a></p></noscript>
+
+    <form hidden novalidate autocomplete="off" data-form>
+      <p class="small" data-progress data-text={c.progress[lang]}></p>
+      <div class="progress" aria-hidden="true"><span></span></div>
+      {order.map((key) => {
+        const q = questions[key];
+        return (
+          <fieldset data-q={key} hidden aria-describedby={`${key}-help`}>
+            <legend>
+              {variants(q).map(([v, t]) => <h2 tabindex="-1" data-variant={v} hidden={v !== 'default'}>{t.title[lang]}</h2>)}
+            </legend>
+            <div id={`${key}-help`}>
+              {variants(q).map(([v, t]) => <p class="small" data-variant={v} hidden={v !== 'default'}>{t.help[lang]}</p>)}
+            </div>
+            <div class="options">
+              {key === 'activities' ? (
+                <>
+                  {sectors.map((s, i) => (
+                    <details class="sector">
+                      <summary><span id={`sector-${i}`}>{s.name}</span> <span class="small" data-count data-text={c.ticked[lang]}></span></summary>
+                      <div class="group" role="group" aria-labelledby={`sector-${i}`}>
+                      {s.items.map((a) => <label><input type="checkbox" name={key} value={a.id} /><span>{a.label[lang]}</span></label>)}
+                      </div>
+                    </details>
+                  ))}
+                  <label><input type="checkbox" name={key} value="none" data-alone /><span>{q.none[lang]}</span></label>
+                  <label><input type="checkbox" name={key} value="unknown" data-alone /><span>{c.unknown[lang]}</span></label>
+                </>
+              ) : (
+                <>
+                  {entries(q.options).map(([v, t]) => <label><input type="radio" name={key} value={v} /><span>{t[lang]}</span></label>)}
+                  {key !== 'kind' && <label><input type="radio" name={key} value="unknown" /><span>{c.unknown[lang]}</span></label>}
+                </>
+              )}
+            </div>
+          </fieldset>
+        );
+      })}
+      <p class="error" role="alert" data-error data-text={c.error[lang]}></p>
+      <div class="actions">
+        <button class="button" type="submit" data-next={c.next[lang]} data-finish={c.finish[lang]}>{c.next[lang]}</button>
+        <button class="button quiet" type="button" data-back>{c.back[lang]}</button>
+      </div>
+    </form>
+
+    <div class="result stack" hidden data-result>
+      {entries(copy.results).map(([k, r]: [string, any]) => (
+        <div data-main={k} class="stack" hidden>
+          <h2 tabindex="-1">{r.title[lang]}</h2>
+          <p class="lead">{r.text[lang]}</p>
+          {['essential', 'important'].includes(k) && <p>{copy.common.ordinance[lang]}</p>}
+        </div>
+      ))}
+      <div data-group="findOut" class="stack"><h3>{c.findOut[lang]}</h3><ul>{entries(copy.findOut).map(([k, t]) => <li data-item={k}>{t[lang]}</li>)}</ul></div>
+      <div data-group="flags" class="stack"><h3>{c.notes[lang]}</h3><ul>{entries(copy.flags).map(([k, t]) => <li data-item={k}>{t[lang]}</li>)}</ul></div>
+      {entries(next as any).map(([k, links]: [string, any]) => links.length > 0 && (
+        <div class="actions" data-main={k} hidden>{links.map(([href, label]: [string, string], i: number) => <a class:list={['button', i > 0 && 'quiet']} href={href}>{label}</a>)}</div>
+      ))}
+      <div data-group="articles" class="stack"><h3>{c.sources[lang]}</h3><ul class="refs">{entries(copy.articles).map(([k, t]) => <li data-item={k}><span class="ref">{t[lang]}</span></li>)}</ul></div>
+      <p class="small">{c.estimate[lang]}</p>
+      {site.deployUrl && <p class="small no-print">{c.remember[lang]}</p>}
+      <details data-answers data-change-one={c.changeOne[lang]}><summary>{c.answers[lang]}</summary><dl class="answers"></dl></details>
+      <div class="actions">
+        <button class="button quiet" type="button" data-change>{c.change[lang]}</button>
+        <button class="button quiet" type="button" data-restart>{c.restart[lang]}</button>
+        <button class="button quiet" type="button" data-print>{copy.common.print[lang]}</button>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { type Answers, assess } from '../lib/assess';
+  import { complete, jurisdictionWording, visibleQuestions } from '../lib/flow';
+
+  const $ = <T extends HTMLElement>(s: string, root: ParentNode = document) => root.querySelector<T>(s)!;
+  const $$ = <T extends HTMLElement>(s: string, root: ParentNode = document) => [...root.querySelectorAll<T>(s)];
+  const form = $<HTMLFormElement>('[data-form]');
+  const result = $('[data-result]');
+  const error = $('[data-error]');
+  let step = 0;
+  /** One answer is being changed from the result, so the next stop is the result again. */
+  let changing = false;
+  const toTop = () => $('.check').scrollIntoView({ block: 'start' });
+
+  const read = (): Partial<Answers> => {
+    const data = new FormData(form);
+    const a: Record<string, unknown> = Object.fromEntries([...data].filter(([k]) => k !== 'activities'));
+    const activities = data.getAll('activities');
+    if (activities.length) a.activities = activities;
+    return a;
+  };
+  const field = (key: string) => $(`[data-q="${key}"]`);
+
+  /** After the first step the main heading stays only for screen readers. */
+  function intro(on: boolean) {
+    $('[data-intro] h1').classList.toggle('unseen', !on);
+    $('[data-intro] p').hidden = !on;
+  }
+
+  /** Shows a step without touching the browser history. */
+  function show(focus = true) {
+    const a = read();
+    const list = visibleQuestions(a);
+    const key = list[step]!;
+    $$('[data-q]').forEach((f) => (f.hidden = f.dataset.q !== key));
+    if (key === 'jurisdiction')
+      $$('[data-variant]', field(key)).forEach((e) => (e.hidden = e.dataset.variant !== jurisdictionWording(a.activities)));
+    const progress = $('[data-progress]');
+    // The number of questions depends on the first two answers, so it is shown once they are known.
+    progress.textContent = step < 2 ? '' : progress.dataset.text!.replace('{n}', String(step + 1)).replace('{total}', String(list.length));
+    $('.progress span').style.width = `${(step / 13) * 100}%`;
+    const submit = $<HTMLButtonElement>('[type=submit]', form);
+    submit.textContent = (changing || (step > 0 && step === list.length - 1) ? submit.dataset.finish : submit.dataset.next)!;
+    $('[data-back]').hidden = step === 0;
+    intro(step === 0);
+    error.textContent = '';
+    form.hidden = false;
+    result.hidden = true;
+    if (focus) {
+      $('h2:not([hidden])', field(key)).focus({ preventScroll: true });
+      toTop();
+    }
+  }
+
+  function finish() {
+    const partial = read();
+    const r = assess(complete(partial));
+    $$('[data-main]', result).forEach((e) => (e.hidden = e.dataset.main !== r.main));
+    for (const group of ['flags', 'findOut', 'articles'] as const) {
+      const box = $(`[data-group="${group}"]`, result);
+      $$('[data-item]', box).forEach((li) => (li.hidden = !(r[group] as string[]).includes(li.dataset.item!)));
+      box.hidden = r[group].length === 0;
+    }
+    const dl = $('.answers', result);
+    dl.replaceChildren(
+      ...visibleQuestions(partial).flatMap((key, i) => {
+        const dt = document.createElement('dt');
+        dt.textContent = (key === 'jurisdiction' ? $(`h2[data-variant="${jurisdictionWording(partial.activities)}"]`, field(key)) : $('h2', field(key))).textContent;
+        const dd = document.createElement('dd');
+        dd.textContent = $$<HTMLInputElement>('input:checked', field(key)).map((i) => i.nextElementSibling!.textContent).join('; ');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'link no-print';
+        button.textContent = $('[data-answers]').dataset.changeOne!;
+        button.setAttribute('aria-label', `${button.textContent}, ${dt.textContent}`);
+        button.addEventListener('click', () => { changing = true; go(i); });
+        dd.append(' ', button);
+        return [dt, dd];
+      }),
+    );
+    form.hidden = true;
+    intro(false);
+    result.hidden = false;
+    $(`[data-main="${r.main}"] h2`, result).focus({ preventScroll: true });
+    toTop();
+  }
+
+  // Each step is one entry in the browser history, so the back button goes back one question.
+  // The entry holds only the step number, never an answer.
+  const go = (to: number) => {
+    step = to;
+    history.pushState({ step }, '');
+    step === visibleQuestions(read()).length ? finish() : show();
+  };
+  window.addEventListener('popstate', (e) => {
+    // The skip link also lands here, with no step. The page then stays where it is.
+    if (!e.state) return history.replaceState({ step }, '');
+    changing = false;
+    const list = visibleQuestions(read());
+    const open = list.findIndex((key) => !$('input:checked', field(key)));
+    // Never past the first question that has no answer, for example after starting again.
+    step = Math.min(e.state.step, open < 0 ? list.length : open);
+    step === list.length ? finish() : show();
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const key = visibleQuestions(read())[step]!;
+    if (!$('input:checked', field(key))) {
+      $('.options', field(key)).before(error);
+      error.textContent = error.dataset.text!;
+      $('summary, input', field(key)).focus({ preventScroll: true });
+      error.scrollIntoView({ block: 'center' });
+      return;
+    }
+    if (!changing) return go(step + 1);
+    // Straight back to the result, unless the new answer opened a question that has no answer yet.
+    const list = visibleQuestions(read());
+    const open = list.findIndex((k) => !$('input:checked', field(k)));
+    go(open < 0 ? list.length : open);
+  });
+  /** Says on each closed sector how many of its activities are ticked. */
+  function count() {
+    $$('.sector').forEach((s) => {
+      const n = $$('input:checked', s).length;
+      const box = $('[data-count]', s);
+      box.textContent = n ? box.dataset.text!.replace('{n}', String(n)) : '';
+    });
+  }
+  let wording = jurisdictionWording();
+  form.addEventListener('change', (e) => {
+    error.textContent = '';
+    const box = e.target as HTMLInputElement;
+    // "None of these" and "I do not know" cannot be combined with an activity.
+    if (box.name === 'activities' && box.checked)
+      $$<HTMLInputElement>('[name=activities]', form).forEach((i) => {
+        if (i !== box && ('alone' in box.dataset || 'alone' in i.dataset)) i.checked = false;
+      });
+    count();
+    // Another activity can change what the establishment question asks, so an old answer no longer fits.
+    const now = jurisdictionWording(read().activities);
+    if (now !== wording) $$<HTMLInputElement>('[name=jurisdiction]', form).forEach((i) => (i.checked = false));
+    wording = now;
+  });
+  $('[data-back]').addEventListener('click', () => history.back());
+  $('[data-change]').addEventListener('click', () => { changing = false; go(0); });
+  $('[data-restart]').addEventListener('click', () => {
+    changing = false;
+    form.reset();
+    $$<HTMLDetailsElement>('.sector').forEach((s) => (s.open = false));
+    count();
+    go(0);
+  });
+  form.reset();
+  history.replaceState({ step: 0 }, '');
+  show(false);
+</script>

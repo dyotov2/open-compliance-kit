@@ -1,0 +1,30 @@
+id: "22-2-5"
+order: 8
+article: { bg: "чл. 22, ал. 2, т. 5", en: "Art. 22(2)(5)" }
+appliesTo: [all]
+edition: "ДВ 55/2026"
+reviewed: "2026-12-23"
+approved: false
+iso27001: ["A.5.8", "A.8.8", "A.8.25", "A.8.26"]
+title:
+  bg: "Сигурност при покупка, разработка и поддръжка"
+  en: "Security when buying, building and maintaining systems"
+meaning:
+  bg: >-
+    Законът изисква да мислите за сигурността, когато купувате, разработвате и поддържате мрежи и информационни системи. Това включва действия при уязвимости и оповестяването им. Уязвимост е слабост в продукт или услуга, от която някой може да се възползва при атака. Тази точка не уточнява на кого и в какъв срок се съобщава за уязвимост.
+  en: >-
+    The law asks you to consider security when you buy, develop and maintain networks and information systems. This includes acting on vulnerabilities and disclosing them. A vulnerability is a weakness in a product or service that someone could use in an attack. This item does not say to whom or by when a vulnerability is to be disclosed.
+lowCost:
+  bg: >-
+    Добро начало е да включите автоматичните обновявания на компютрите, телефоните и програмите. Преди покупка питайте докога продуктът ще получава обновявания. Подменете или изолирайте техниката, която вече не получава. Ако имате сайт или собствен софтуер, посочете имейл, на който хората да съобщават за слабости. Уговорете с разработчика кой ги отстранява. Това са предложения, а не изисквания на чл. 22.
+  en: >-
+    A good start is to turn on automatic updates on computers, phones and software. Before you buy, ask how long the product will receive updates. Replace or isolate equipment that no longer gets them. If you have a website or your own software, give an email address where people can report weaknesses. Agree with your developer who fixes them. These are suggestions and not requirements of Art. 22.
+evidence:
+  bg:
+    - "Снимка на екрана с включени автоматични обновявания"
+    - "Кратък списък с въпроси преди покупка"
+    - "Списък на откритите слабости и датата на отстраняване"
+  en:
+    - "A screenshot showing automatic updates turned on"
+    - "A short list of questions to ask before buying"
+    - "A list of weaknesses found and the date each was fixed"

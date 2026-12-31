@@ -1,0 +1,30 @@
+id: "22-2-4"
+order: 7
+article: { bg: "чл. 22, ал. 2, т. 4", en: "Art. 22(2)(4)" }
+appliesTo: [all]
+edition: "ДВ 55/2026"
+reviewed: "2026-12-23"
+approved: false
+iso27001: ["A.5.19", "A.5.20", "A.5.21", "A.5.22", "A.5.23"]
+title:
+  bg: "Сигурност при работа с доставчици"
+  en: "Security when working with suppliers"
+meaning:
+  bg: >-
+    Законът изисква мерките ви да обхващат сигурността на веригата за доставка. Това включва отношенията с преките ви доставчици на стоки и услуги, доколкото засягат сигурността. Такива са например фирмата, която поддържа компютрите ви, хостингът и доставчикът на счетоводната програма. Какво да вземете предвид при избора на мерки, е описано в чл. 22, ал. 3.
+  en: >-
+    The law asks that your measures cover the security of the supply chain. This includes your relationships with your direct suppliers and service providers, as far as they affect security. Examples are the company that maintains your computers, your hosting and the provider of your accounting software. Art. 22(3) describes what to consider when choosing these measures.
+lowCost:
+  bg: >-
+    Добро начало е таблица с доставчиците, които имат достъп до ваши системи или данни. За всеки запишете до какво има достъп и лице за контакт. При нов договор или подновяване поискайте доставчикът да ви съобщава бързо за инциденти. Спирайте достъпа, когато работата приключи. Започнете с тримата доставчици, без които не можете. Това са предложения, чл. 22 не дава готов списък с клаузи.
+  en: >-
+    A good start is a table of the suppliers that have access to your systems or data. For each one, record what they can access and a contact person. When you sign or renew a contract, ask the supplier to tell you quickly about incidents. Remove access when the work ends. Begin with the three suppliers you cannot do without. These are suggestions, Art. 22 gives no ready list of clauses.
+evidence:
+  bg:
+    - "Таблица с доставчиците и достъпа им"
+    - "Договор или имейл с уговорка за съобщаване на инциденти"
+    - "Запис за спрян достъп на бивш доставчик"
+  en:
+    - "A table of suppliers and their access"
+    - "A contract or email agreeing that incidents will be reported to you"
+    - "A record of access removed for a former supplier"

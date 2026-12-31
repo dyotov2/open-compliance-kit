@@ -1,0 +1,123 @@
+# Texts of the start page of an installed Probo. Dimitar approves every change here.
+title: { bg: "Киберсигурността на вашата фирма", en: "The cybersecurity of your company" }
+description: { bg: "Какво е свършено и какво следва.", en: "What is done and what comes next." }
+loading: { bg: "Четем какво има в Probo.", en: "Reading what is in Probo." }
+noscript: { bg: "Тази страница работи само с JavaScript. Без него може да отворите Probo.", en: "This page needs JavaScript. Without it you can open Probo." }
+openProbo: { bg: "Отворете Probo", en: "Open Probo" }
+copied: { bg: "Копирано.", en: "Copied." }
+notCopied: { bg: "Браузърът не позволи копиране. Копирайте текста от полето.", en: "The browser did not allow copying. Copy the text from the box." }
+copyBox: { bg: "Текст за копиране", en: "Text to copy" }
+
+signedOut:
+  title: { bg: "Влезте, за да започнете", en: "Sign in to start" }
+  text:
+    bg: "Тук ще видите какво е свършено и какво следва. Влизате с профила си в Probo. Паролата на собственика е в Railway, в променливата OWNER_PASSWORD."
+    en: "You will see here what is done and what comes next. Sign in with your Probo account. The owner's password is in Railway, in the variable OWNER_PASSWORD."
+  button: { bg: "Влезте", en: "Sign in" }
+failed:
+  title: { bg: "Не успяхме да прочетем данните от Probo", en: "We could not read the data from Probo" }
+  text:
+    bg: "Затова тук не показваме числа. Опитайте отново след малко."
+    en: "So no figures are shown here. Try again in a moment."
+  button: { bg: "Опитайте отново", en: "Try again" }
+noAccess:
+  title: { bg: "Нямате достъп до този преглед", en: "You do not have access to this overview" }
+  text:
+    bg: "Ролята ви в Probo дава достъп само до част от данните. Отворете Probo, за да видите своята част. Собственикът може да смени ролята ви."
+    en: "Your role in Probo opens only a part of the data. Open Probo to see your part. The owner can change your role."
+invited:
+  title: { bg: "Първо се присъединете към фирмата", en: "First join the company" }
+  text:
+    bg: "Поканени сте, но още не сте приели. Отворете Probo, натиснете Join до името на фирмата и после се върнете тук."
+    en: "You are invited but have not accepted yet. Open Probo, press Join next to the company name and then come back here."
+noCompany:
+  title: { bg: "Профилът ви още не е добавен към фирма", en: "Your account is not part of a company yet" }
+  text: { bg: "Помолете собственика да ви добави в Probo.", en: "Ask the owner to add you in Probo." }
+choose: { bg: "Коя фирма искате да видите?", en: "Which company do you want to see?" }
+
+next: { bg: "Какво следва", en: "What comes next" }
+steps:
+  result:
+    title: { bg: "Изберете какво показа проверката", en: "Choose what the check said" }
+    text:
+      bg: "Проверката на сайта ни показва дали Законът за киберсигурност важи за вас. Изберете резултата, който получихте. Ако не сте сигурни, изберете „Възможно е законът да важи за вас“. Изборът се пази само в този браузър."
+      en: "The check on our website shows whether the Bulgarian Cybersecurity Act applies to you. Choose the result you got. If you are not sure, choose “The Act may apply to you”. Your choice is kept only in this browser."
+    link: { bg: "Направете проверката", en: "Take the check" }
+    button: { bg: "Запомнете резултата", en: "Remember the result" }
+    cancel: { bg: "Отказ", en: "Cancel" }
+    missing: { bg: "Изберете резултат, за да продължите.", en: "Choose a result to continue." }
+  duties:
+    title: { bg: "Добавете задълженията по закона", en: "Add the duties under the Act" }
+    text:
+      bg: "С един бутон добавяте в Probo {n} задължения, обяснени на обикновен език. Текстът се добавя дословно от нашия файл и Claude не го пише."
+      en: "One button adds {n} duties to Probo, explained in plain language. The text is added word for word from our file and Claude does not write it."
+    button: { bg: "Добавете задълженията", en: "Add the duties" }
+    working: { bg: "Добавяме задълженията.", en: "Adding the duties." }
+    failed: { bg: "Задълженията не бяха добавени. Опитайте отново. Ако пак не стане, изтеглете файла, отворете Governance и после Frameworks в Probo, натиснете Import и го изберете.", en: "The duties were not added. Try again. If it fails again, download the file, open Governance and then Frameworks in Probo, press Import and choose it." }
+    file: { bg: "Изтеглете файла", en: "Download the file" }
+    noAccess: { bg: "Профилът ви не може да добави задълженията. Помолете собственика да го направи.", en: "Your account may not add the duties. Ask the owner to do it." }
+  connect:
+    title: { bg: "Свържете Claude с Probo", en: "Connect Claude to Probo" }
+    text:
+      bg: "Claude ще ви зададе въпроси за фирмата и ще запише в Probo рисковете, мерките, задачите и черновите на политики. Преди това ще ви покаже план и ще изчака да се съгласите."
+      en: "Claude will ask you about the company and save the risks, controls, tasks and draft policies in Probo. Before that it will show you a plan and wait for your yes."
+    privacy:
+      bg: "Когато свържете Claude, отговорите ви и записите в Probo, които Claude чете, се изпращат до Anthropic, компанията зад Claude."
+      en: "When you connect Claude, your answers and the records in Probo that Claude reads are sent to Anthropic, the company behind Claude."
+    steps:
+      - { bg: "Копирайте този адрес.", en: "Copy this address." }
+      - { bg: "Отворете връзките в Claude, натиснете Add и после Add custom connector.", en: "Open the connectors in Claude, press Add and then Add custom connector." }
+      - { bg: "Поставете адреса. Ако има поле за име, напишете Probo. Натиснете Continue и после Add.", en: "Paste the address. If there is a field for a name, type Probo. Press Continue and then Add." }
+      - { bg: "Ако видите Connect, натиснете го. Влезте в Probo, когато Claude ви попита, и разрешете достъпа.", en: "If you see Connect, press it. Sign in to Probo when Claude asks you, and allow the access." }
+    safety:
+      bg: "Claude ви пита, преди да ползва инструмент от Probo. Откажете, ако името на инструмента започва с delete, remove, revoke, archive или publish, и никога не избирайте Always allow за него."
+      en: "Claude asks you before it uses a tool from Probo. Refuse if the name of the tool begins with delete, remove, revoke, archive or publish, and never choose Always allow for it."
+    team: { bg: "Безплатният план позволява една такава връзка. В плановете Team и Enterprise я добавя собственик на организацията в Claude от Organization settings, Connectors. След това всеки натиска Connect.", en: "The free plan allows one connector of this kind. On the Team and Enterprise plans an owner of the organisation in Claude adds it under Organization settings, Connectors. After that each person presses Connect." }
+    copy: { bg: "Копирайте адреса", en: "Copy the address" }
+    open: { bg: "Връзките в Claude", en: "Connectors in Claude" }
+    button: { bg: "Свързах Claude", en: "I have connected Claude" }
+  context:
+    title: { bg: "Разкажете на Claude за фирмата", en: "Tell Claude about the company" }
+    text:
+      bg: "Копирайте съобщението и го поставете в нов разговор в Claude. Той ще ви зададе около десет въпроса. Ако не знаете някой отговор, кажете го."
+      en: "Copy the message and paste it into a new conversation in Claude. It will ask you about ten questions. If you do not know an answer, say so."
+  plan:
+    title: { bg: "Прегледайте плана и се съгласете", en: "Look at the plan and agree to it" }
+    text:
+      bg: "Claude вече е записал описанието на фирмата. Продължете същия разговор, прегледайте плана и кажете „да“, когато сте съгласни. Ако сте затворили разговора, копирайте съобщението отново. Claude ще прочете записаното и ще продължи."
+      en: "Claude has saved the description of the company. Carry on in the same conversation, look at the plan and say yes when you agree. If you have closed the conversation, copy the message again. Claude will read what is saved and carry on."
+  work:
+    title: { bg: "Свършете следващата задача", en: "Do the next task" }
+    due: { bg: "Срок {date}", en: "Due {date}" }
+    late: { bg: "Срокът беше {date}", en: "It was due {date}" }
+    noDate: { bg: "Без срок", en: "No date" }
+    text:
+      bg: "Когато я свършите, пазете доказателство, например снимка на екрана с настройката. Добавете го към мярката в Probo и после кажете на Claude, че задачата е свършена."
+      en: "When it is done, keep some proof, such as a screenshot of the setting. Add it to the control in Probo and then tell Claude that the task is done."
+    button: { bg: "Отворете задачите", en: "Open the tasks" }
+    emptyTitle: { bg: "Няма отворени задачи", en: "There are no open tasks" }
+    emptyText:
+      bg: "Това не значи, че изпълнявате всичко по закона. Попитайте Claude какво още липсва и прегледайте политиките."
+      en: "This does not mean that you do everything the Act asks. Ask Claude what is still missing and look through the policies."
+copyMessage: { bg: "Копирайте съобщението", en: "Copy the message" }
+openClaude: { bg: "Отворете Claude", en: "Open Claude" }
+
+done:
+  title: { bg: "Какво е свършено", en: "What is done" }
+  company: { bg: "Описание на фирмата", en: "Description of the company" }
+  yes: { bg: "записано", en: "saved" }
+  no: { bg: "още няма", en: "not yet" }
+  duties: { bg: "Задължения в Probo", en: "Duties in Probo" }
+  linked: { bg: "Задължения със свързана мярка", en: "Duties with a linked control" }
+  tasksDone: { bg: "Свършени задачи", en: "Tasks done" }
+  tasksOpen: { bg: "Отворени задачи", en: "Open tasks" }
+  tasksLate: { bg: "От тях закъснели", en: "Of these, late" }
+  drafts: { bg: "Документи, които чакат да ги публикувате", en: "Documents waiting for you to publish them" }
+  note:
+    bg: "Числата идват от Probo. Те показват свършената работа, а не дали спазвате закона."
+    en: "The figures come from Probo. They show the work done, not whether you comply with the law."
+explain:
+  button: { bg: "Копирайте въпрос към Claude", en: "Copy a question for Claude" }
+  help: { bg: "Поставете въпроса в Claude и той ще ви обясни какво следва.", en: "Paste the question into Claude and it will explain what comes next." }
+reconnect: { bg: "Как да свържете Claude", en: "How to connect Claude" }
+changeResult: { bg: "Сменете резултата от проверката", en: "Change the result of the check" }

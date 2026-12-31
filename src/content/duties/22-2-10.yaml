@@ -1,0 +1,30 @@
+id: "22-2-10"
+order: 13
+article: { bg: "чл. 22, ал. 2, т. 10", en: "Art. 22(2)(10)" }
+appliesTo: [all]
+edition: "ДВ 55/2026"
+reviewed: "2026-12-23"
+approved: false
+iso27001: ["A.5.14", "A.5.17", "A.8.5"]
+title:
+  bg: "Двойна проверка при вход и защитена връзка"
+  en: "Two-step sign-in and secure communication"
+meaning:
+  bg: >-
+    Законът включва в мерките многофакторно удостоверяване, тоест вход с парола и още едно потвърждение, например код от телефона. Като друга възможност посочва непрекъснато удостоверяване. Включва и защитени гласови, видео- и текстови съобщения, както и защитена връзка при спешни случаи вътре във фирмата. Текстът съдържа уточнението „когато е целесъобразно“.
+  en: >-
+    The law includes among the measures multi-factor authentication, which means signing in with a password and one more confirmation, such as a code from your phone. It names continuous authentication as another option. It also includes secure voice, video and text communication, and a secure way to communicate in emergencies inside the company. The text contains the qualifier "where appropriate".
+lowCost:
+  bg: >-
+    Добро начало е да включите двойната проверка за пощата, първо за администраторите и счетоводството, после за всички. Microsoft 365 и Google Workspace я предлагат без доплащане. Направете същото за отдалечения достъп и за други важни програми. Изберете едно служебно приложение за разговори и съобщения. Уговорете резервен начин за връзка, ако пощата спре, и дръжте разпечатан списък с телефони. Това са предложения, а не изисквания на чл. 22.
+  en: >-
+    A good start is to turn on two-step sign-in for email, first for administrators and accounting, then for everyone. Microsoft 365 and Google Workspace offer it at no extra cost. Do the same for remote access and other important software. Choose one work app for calls and messages. Agree on a backup way to reach each other if email stops, and keep a printed phone list. These are suggestions and not requirements of Art. 22.
+evidence:
+  bg:
+    - "Снимка на екрана, която показва, че двойната проверка е включена"
+    - "Списък на програмите, при които се използва"
+    - "Кратко описание на резервния начин за връзка"
+  en:
+    - "A screenshot showing two-step sign-in is on"
+    - "A list of the software where it is used"
+    - "A short description of the backup way to communicate"

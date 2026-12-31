@@ -1,0 +1,186 @@
+---
+import '@fontsource-variable/sofia-sans/wght.css';
+import '@fontsource-variable/sofia-sans-condensed/wght.css';
+import '../../src/styles/tokens.css';
+import '../../src/styles/site.css';
+import '../start.css';
+import { site } from '../../src/config/site';
+import copy from '../../src/data/copy.yaml';
+import t from '../../src/data/start.yaml';
+import type { Main } from '../../src/lib/assess';
+import { allBasics, allDuties } from '../../src/lib/content';
+import { dutyMark, frameworkName } from '../../src/lib/exports';
+import { fill, other, routes } from '../../src/lib/i18n';
+import { buildMessage, followUp } from '../../src/lib/message';
+import { type Lang, langs } from '../../src/lib/schema';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = copy.common;
+const s = t.steps;
+const paths = { bg: '/start/', en: '/start/en/' };
+const results = Object.keys(copy.results) as Main[];
+const basics = (await allBasics()).map((b) => b.title[lang]);
+const dutyCount = (await allDuties()).length;
+// Built here, so the browser gets plain texts and no code that writes them.
+const data = {
+  lang,
+  frameworks: { names: langs.map(frameworkName), marks: langs.map(dutyMark) },
+  ownFramework: frameworkName(lang),
+  messages: Object.fromEntries(results.map((result) => [result, buildMessage({ lang, result, basics })])),
+  followUp: followUp(lang),
+  due: s.work.due[lang], late: s.work.late[lang], noDate: s.work.noDate[lang],
+  yes: t.done.yes[lang], no: t.done.no[lang],
+};
+const figures = ['company', 'duties', 'linked', 'tasksDone', 'tasksOpen', 'tasksLate', 'drafts'] as const;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{`${t.title[lang]} | ${site.name[lang]}`}</title>
+    <meta name="description" content={t.description[lang]} />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/start/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">{c.skip[lang]}</a>
+    <header>
+      {site.status === 'draft' && <div class="notice" data-draft><p class="wrap">{c.draft[lang]}</p></div>}
+      <div class="wrap bar">
+        <span class="brand">{site.name[lang]}</span>
+        <a class="lang" href={paths[other(lang)]} lang={other(lang)} hreflang={other(lang)}>{c.otherLang[lang]}</a>
+      </div>
+    </header>
+    <main id="main" class="wrap start" tabindex="-1">
+      <h1>{t.title[lang]}</h1>
+      <p class="lead" data-company></p>
+      <noscript><p class="spaced">{t.noscript[lang]} <a href="/?probo=1">{t.openProbo[lang]}</a></p></noscript>
+
+      <p class="spaced" data-view="loading" hidden>{t.loading[lang]}</p>
+
+      <section class="stack" data-view="signedOut" hidden>
+        <h2 tabindex="-1">{t.signedOut.title[lang]}</h2>
+        <p>{t.signedOut.text[lang]}</p>
+        <p><a class="button" data-signin href="/auth/login">{t.signedOut.button[lang]}</a></p>
+      </section>
+
+      <section class="stack" data-view="failed" hidden>
+        <h2 tabindex="-1">{t.failed.title[lang]}</h2>
+        <p>{t.failed.text[lang]}</p>
+        <div class="actions">
+          <button class="button" type="button" data-again>{t.failed.button[lang]}</button>
+          <a class="button quiet" href="/?probo=1">{t.openProbo[lang]}</a>
+        </div>
+      </section>
+
+      {(['noAccess', 'invited', 'noCompany'] as const).map((view) => (
+        <section class="stack" data-view={view} hidden>
+          <h2 tabindex="-1">{t[view].title[lang]}</h2>
+          <p>{t[view].text[lang]}</p>
+          <p><a class:list={['button', view === 'noCompany' && 'quiet']} href="/?probo=1">{t.openProbo[lang]}</a></p>
+        </section>
+      ))}
+
+      <section class="stack" data-view="choose" hidden>
+        <h2 tabindex="-1">{t.choose[lang]}</h2>
+        <ul data-companies></ul>
+      </section>
+
+      <div data-view="ready" hidden>
+        <section class="next" aria-label={t.next[lang]}>
+          <p class="kicker">{t.next[lang]}</p>
+
+          <form class="stack" data-step="result" novalidate hidden>
+            <h2 tabindex="-1">{s.result.title[lang]}</h2>
+            <p>{s.result.text[lang]}</p>
+            {site.publicUrl && <p><a href={new URL(routes.check[lang], site.publicUrl).href}>{s.result.link[lang]}</a></p>}
+            <fieldset aria-label={s.result.title[lang]}>
+              <div class="options">
+                {results.map((r) => <label><input type="radio" name="result" value={r} /><span>{copy.results[r].title[lang]}</span></label>)}
+              </div>
+            </fieldset>
+            <p class="error" role="alert" data-text={s.result.missing[lang]}></p>
+            <div class="actions">
+              <button class="button" type="submit">{s.result.button[lang]}</button>
+              <button class="button quiet" type="button" data-cancel hidden>{s.result.cancel[lang]}</button>
+            </div>
+          </form>
+
+          <div class="stack" data-step="duties" hidden>
+            <h2 tabindex="-1">{s.duties.title[lang]}</h2>
+            <p>{fill(s.duties.text[lang], { n: dutyCount })}</p>
+            <p><button class="button" type="button" data-add data-working={s.duties.working[lang]}>{s.duties.button[lang]}</button></p>
+            <p class="error" role="alert" data-text={s.duties.failed[lang]} data-no-access={s.duties.noAccess[lang]}></p>
+            <p data-file hidden><a class="alone" href={`/start/duties/${lang}.json`} download>{s.duties.file[lang]}</a></p>
+          </div>
+
+          <div class="stack" data-step="connect" hidden>
+            <h2 tabindex="-1">{s.connect.title[lang]}</h2>
+            <p>{s.connect.text[lang]}</p>
+            <p>{s.connect.privacy[lang]}</p>
+            <ol>
+              {s.connect.steps.map((text: Record<Lang, string>, i: number) => (
+                <li>
+                  {text[lang]}
+                  {i === 0 && <><code data-address></code> <button class="button quiet" type="button" data-copy="address">{s.connect.copy[lang]}</button></>}
+                  {i === 1 && <>{' '}<a href="https://claude.ai/customize/connectors" target="_blank" rel="noopener">{s.connect.open[lang]}</a></>}
+                </li>
+              ))}
+            </ol>
+            <p>{s.connect.safety[lang]}</p>
+            <p class="small">{s.connect.team[lang]}</p>
+            <p><button class="button" type="button" data-connected>{s.connect.button[lang]}</button></p>
+          </div>
+
+          {(['context', 'plan'] as const).map((step) => (
+            <div class="stack" data-step={step} hidden>
+              <h2 tabindex="-1">{s[step].title[lang]}</h2>
+              <p>{s[step].text[lang]}</p>
+              <div class="actions">
+                <button class="button" type="button" data-copy="message">{t.copyMessage[lang]}</button>
+                <a class="button quiet" href="https://claude.ai/new" target="_blank" rel="noopener">{t.openClaude[lang]}</a>
+              </div>
+            </div>
+          ))}
+
+          <div class="stack" data-step="work" hidden>
+            <h2 tabindex="-1" data-when="open">{s.work.title[lang]}</h2>
+            <h2 tabindex="-1" data-when="empty">{s.work.emptyTitle[lang]}</h2>
+            <p class="task" data-when="open"><strong data-task></strong> <span data-due></span></p>
+            <p data-when="open">{s.work.text[lang]}</p>
+            <p data-when="empty">{s.work.emptyText[lang]}</p>
+            <p><a class="button" data-to="tasks" href="/">{s.work.button[lang]}</a></p>
+          </div>
+        </section>
+
+        <section class="stack" data-done>
+          <h2>{t.done.title[lang]}</h2>
+          <dl class="figures">
+            {figures.map((key) => <div><dt>{t.done[key][lang]}</dt><dd data-figure={key}></dd></div>)}
+          </dl>
+          <p class="small">{t.done.note[lang]}</p>
+          <div class="stack" data-explain>
+            <p><button class="button quiet" type="button" data-copy="followUp">{t.explain.button[lang]}</button></p>
+            <p class="small">{t.explain.help[lang]}</p>
+          </div>
+          <div class="actions">
+            <a class="button quiet" data-to="" href="/">{t.openProbo[lang]}</a>
+            <button class="button quiet" type="button" data-reconnect>{t.reconnect[lang]}</button>
+            <button class="button quiet" type="button" data-change>{t.changeResult[lang]}</button>
+          </div>
+        </section>
+      </div>
+
+      <p class="spaced" role="status" data-status data-copied={t.copied[lang]} data-refused={t.notCopied[lang]}></p>
+      <textarea class="copy-box" readonly rows="12" aria-label={t.copyBox[lang]} data-box hidden></textarea>
+    </main>
+    <footer><div class="wrap"><p><strong>{c.notAdvice[lang]}</strong> {c.ordinance[lang]}</p></div></footer>
+    <script type="application/json" id="data" is:inline set:html={JSON.stringify(data).replaceAll('<', '\\u003c')} />
+    <script>
+      import '../start';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,32 @@
+id: "22-2-9"
+order: 12
+article: { bg: "чл. 22, ал. 2, т. 9", en: "Art. 22(2)(9)" }
+appliesTo: [all]
+edition: "ДВ 55/2026"
+reviewed: "2026-12-23"
+approved: false
+iso27001: ["A.5.9", "A.5.11", "A.5.15", "A.5.18", "A.6.1", "A.6.5"]
+title:
+  bg: "Хора, достъп и техника"
+  en: "People, access and equipment"
+meaning:
+  bg: >-
+    Законът изисква мерките ви да обхващат три неща. Първото е сигурността, свързана с хората, които работят при вас. Второто са правила кой до какво има достъп. Третото е управлението на активите, тоест да знаете с какви устройства, програми и данни разполагате. Тази точка не дава повече подробности.
+  en: >-
+    The law asks that your measures cover three things. The first is security relating to the people who work for you. The second is rules on who has access to what. The third is managing assets, which means knowing which devices, software and data you have. This item gives no further detail.
+lowCost:
+  bg: >-
+    Добро начало е обща таблица с устройствата, програмите и служителя, който ги ползва. Давайте на всеки само достъпа, който му трябва за работата. Подгответе кратък списък какво се прави при постъпване и при напускане, например спиране на профила и връщане на лаптопа още в последния ден. Два пъти в годината прегледайте кой има администраторски права. Това са предложения, а не изисквания на чл. 22.
+  en: >-
+    A good start is a shared table of devices, software and the employee who uses them. Give each person only the access they need for their work. Prepare a short list of what to do when someone joins or leaves, such as closing the account and returning the laptop on the last day. Twice a year, review who has administrator rights. These are suggestions and not requirements of Art. 22.
+evidence:
+  bg:
+    - "Таблица с устройствата и програмите"
+    - "Правила кой одобрява и спира достъп"
+    - "Попълнен списък за напуснал служител"
+    - "Дата и резултат от последния преглед на достъпа"
+  en:
+    - "A table of devices and software"
+    - "Rules on who approves and removes access"
+    - "A completed checklist for an employee who left"
+    - "The date and result of the last access review"

@@ -1,0 +1,9 @@
+id: "backups"
+order: 5
+article: { bg: "чл. 22, ал. 2, т. 3", en: "Art. 22(2)(3)" }
+title:
+  bg: "Резервни копия с проверка"
+  en: "Backups you have tested"
+action:
+  bg: "Правете редовно резервни копия на важните данни, например всеки ден за счетоводството и поръчките. Дръжте едно копие отделно от мрежата на фирмата, за да не бъде засегнато заедно с нея. На всеки три месеца възстановете няколко файла и запишете дали е станало и колко време е отнело. Копие, което не е проверявано, може да се окаже неизползваемо."
+  en: "Back up important data regularly, for example every day for accounting and orders. Keep one copy separate from the company network, so that it is not hit together with it. Every three months, restore a few files and write down whether it worked and how long it took. A backup nobody has tested may turn out to be unusable."

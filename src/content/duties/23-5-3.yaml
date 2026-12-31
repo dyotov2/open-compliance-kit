@@ -1,0 +1,26 @@
+id: "23-5-3"
+order: 19
+article: { bg: "чл. 23, ал. 5, т. 3", en: "Art. 23(5)(3)" }
+appliesTo: [all]
+edition: "ДВ 55/2026"
+reviewed: "2026-12-23"
+approved: false
+iso27001: ["A.5.5", "A.5.26"]
+title:
+  bg: "Междинен доклад при поискване"
+  en: "Interim report on request"
+meaning:
+  bg: "Ако СЕРИКС (секторният екип за реагиране при инциденти) поиска, изпращате междинен доклад с актуална информация за инцидента. Без такова искане тази точка не изисква доклад. Законът не посочва тук срок за отговор, затова гледайте какъв срок е записан в самото искане. Има и друг случай на междинен доклад, когато инцидентът продължава дълго. Той е описан отделно."
+  en: "If the incident response team for your sector (СЕРИКС in Bulgarian) asks for it, you send an interim report with up-to-date information on the incident. Without such a request, this point does not require a report. The Act sets no time limit for the answer here, so check whether the request itself gives one. There is another case for an interim report, when an incident goes on for a long time. It is described separately."
+lowCost:
+  bg: "Добро начало е да определите един човек, който следи пощата и телефона, посочени в уведомлението, докато инцидентът продължава. Обновявайте бележките си поне веднъж дневно с това какво е възстановено, какво още не работи и какво предстои. Така междинният доклад може да бъде кратко извлечение от тях. Пазете искането и отговора си на едно място."
+  en: "A good start is to have one person watch the email and phone you gave in the notification for as long as the incident lasts. Update your notes at least once a day with what has been restored, what is still down and what comes next. The interim report can then be a short extract from them. Keep the request and your answer in one place."
+evidence:
+  bg:
+    - "Полученото искане и датата му"
+    - "Копие от изпратения междинен доклад"
+    - "Ежедневни бележки за хода на инцидента"
+  en:
+    - "The request you received and its date"
+    - "A copy of the interim report you sent"
+    - "Daily notes on how the incident developed"
